@@ -134,35 +134,47 @@ button.small{padding:5px 10px;font-size:13px}
       <div class="heroCard">
         <div class="row" style="align-items:start">
           <div>
-            <div class="heroLabel">Daily accounts &mdash; income and net</div>
+            <div class="heroLabel" id="dashHeroLabel">Accounts &mdash; income and net</div>
             <h2 id="dashHeroDate">Today</h2>
             <div id="dashHeroSub" class="heroSub"></div>
           </div>
           <div class="heroControls">
-            <div><label>Day</label><input type="date" id="dashDate"></div>
+            <div><label>Date</label><input type="date" id="dashDate"></div>
+            <div><label>Period</label><select id="dashPeriod">
+              <option value="day">Day</option>
+              <option value="week">Week</option>
+              <option value="month" selected>Month</option>
+              <option value="year">Year</option>
+              <option value="custom">Custom range</option>
+            </select></div>
+            <div id="dashCustomWrap" class="hidden">
+              <div><label>From</label><input type="date" id="dashFrom"></div>
+              <div><label>To</label><input type="date" id="dashTo"></div>
+            </div>
+            <div><label>Department</label><select id="dashDept"><option value="">All Departments</option></select></div>
             <button id="addIncomeBtn" class="gold">+ Income</button>
             <button id="addExpenseBtn" class="danger">+ Expense</button>
           </div>
         </div>
         <div class="heroGrid">
-          <div class="heroStat inc"><div class="label">Income for this day</div><div class="value" id="statDayIncome">Rs 0</div></div>
-          <div class="heroStat exp"><div class="label">Expense for this day</div><div class="value" id="statDayExpense">Rs 0</div></div>
-          <div class="heroStat net"><div class="label">Balance for this day (net)</div><div class="value" id="statDayBalance">Rs 0</div></div>
-          <div class="heroStat mon"><div class="label">Balance for this month</div><div class="value" id="statMonthBalance">Rs 0</div></div>
+          <div class="heroStat inc"><div class="label" id="statDayIncomeLabel">Income (selected period)</div><div class="value" id="statDayIncome">Rs 0</div></div>
+          <div class="heroStat exp"><div class="label" id="statDayExpenseLabel">Expense (selected period)</div><div class="value" id="statDayExpense">Rs 0</div></div>
+          <div class="heroStat net"><div class="label" id="statDayBalanceLabel">Balance (net, selected period)</div><div class="value" id="statDayBalance">Rs 0</div></div>
+          <div class="heroStat mon"><div class="label" id="statMonthBalanceLabel">Balance (selected period)</div><div class="value" id="statMonthBalance">Rs 0</div></div>
         </div>
         <div id="dashMonthLine" class="heroSub" style="margin-top:14px"></div>
       </div>
       <div class="grid" id="dashHighlights"></div>
-      <div class="card"><h3 style="margin-top:0">Department-wise summary — this month (all entries)</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:8px"></div><div id="dashDeptDay"></div></div>
+      <div class="card"><h3 style="margin-top:0" id="dashDeptHeading">Department-wise summary — selected period</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:8px"></div><div id="dashDeptDay"></div></div>
       <div class="card">
         <div class="row" style="align-items:baseline">
-          <h3 style="margin:0">Recent entries</h3>
+          <h3 style="margin:0" id="dashRecentHeading">Recent entries (selected filter)</h3>
           <div class="narrow"><button class="secondary small" data-goto="entries">View all entries</button></div>
           <div class="narrow"><button class="secondary small" data-goto="daily">Daily report</button></div>
         </div>
         <div id="dashRecent" style="margin-top:8px"></div>
       </div>
-      <div class="card"><h3 style="margin-top:0">Department-wise (total)</h3><div id="deptSummary"></div></div>
+      <div class="card"><h3 style="margin-top:0" id="dashDeptTotalHeading">Department-wise (selected period)</h3><div id="deptSummary"></div></div>
     </div>
 
     <div id="tab-entries" class="hidden">
@@ -906,13 +918,14 @@ function deptOptions(sel,allLabel,extraName){
   sel.innerHTML=(allLabel?`<option value="">${esc(allLabel)}</option>`:"")+
     names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
 }
-function deptTable(list,onlyWithEntries){
+function deptTable(list,onlyWithEntries,onlyDeptName){
   const groups=new Map(); /* exact-duplicate dept key -> display naam (ek department, ek section) */
   const reg=n=>{if(n&&!groups.has(deptKeyOf(n)))groups.set(deptKeyOf(n),canonicalDeptName(n))};
   for(const d of state.departments||[])reg(d.name);
   for(const e of list)reg(e.departmentName);
   let keys=[...groups.keys()];
   if(onlyWithEntries)keys=keys.filter(k=>list.some(e=>deptKeyOf(e.departmentName)===k));
+  if(onlyDeptName)keys=keys.filter(k=>k===deptKeyOf(onlyDeptName));
   if(!keys.length)return '<p class="muted">No entries on this day.</p>';
   const tInc=sum(list.filter(e=>e.type==="income")),tExp=sum(list.filter(e=>e.type==="expense"));
   return '<div class="tblWrap"><table><tr><th>Department</th><th class="amount">Income</th><th class="amount">Expense</th><th class="amount">Balance</th></tr>'+
@@ -2228,30 +2241,67 @@ function render(){
   $("hospitalName").textContent=state.hospitalName||"CarePlus";
   const all=entries();
 
-  /* Dashboard */
+  /* Dashboard filter: any date + period (Day/Week/Month/Year/Custom)
+     + department. Every dashboard card, department summary and recent
+     entry below is computed from this one filtered list, so totals
+     reconcile exactly (integer paisa). Eye aliases are one department. */
   const dashStr=$("dashDate").value||todayStr();
-  const day=epochDayStr(dashStr);
-  const dayList=all.filter(e=>e.dateEpochDay===day);
-  const dInc=sum(dayList.filter(e=>e.type==="income"));
-  const dExp=sum(dayList.filter(e=>e.type==="expense"));
-  const now=new Date(),mStart=epochDayStr(todayStr().slice(0,8)+"01");
-  const monthToDate=all.filter(e=>e.dateEpochDay>=mStart);
-  const mInc=sum(monthToDate.filter(e=>e.type==="income"));
-  const mExp=sum(monthToDate.filter(e=>e.type==="expense"));
-  const mBal=mInc-mExp;
+  const dashPeriod=$("dashPeriod")?$("dashPeriod").value:"month";
+  const dashDeptSel=$("dashDept")?$("dashDept").value:"";
+  if($("dashDept")){
+    const keepDashDept=$("dashDept").value;
+    deptOptions($("dashDept"),"All Departments");
+    $("dashDept").value=keepDashDept;
+  }
+  if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
+  const anchorDay=epochDayStr(dashStr);
+  const anchor=new Date(anchorDay*86400000);
+  let rangeStart=anchorDay,rangeEnd=anchorDay,periodLabel="Day";
+  if(dashPeriod==="week"){
+    const dow=(anchor.getUTCDay()+6)%7; /* Monday = 0 */
+    rangeStart=anchorDay-dow;rangeEnd=rangeStart+6;periodLabel="Week";
+  }else if(dashPeriod==="month"){
+    rangeStart=epochDayStr(dashStr.slice(0,8)+"01");
+    rangeEnd=epochDayStr(dashStr.slice(0,4)+"-"+String(Number(dashStr.slice(5,7))+1).padStart(2,"0")+"-01")-1;
+    if(Number(dashStr.slice(5,7))===12)rangeEnd=epochDayStr((Number(dashStr.slice(0,4))+1)+"-01-01")-1;
+    periodLabel="Month";
+  }else if(dashPeriod==="year"){
+    rangeStart=epochDayStr(dashStr.slice(0,4)+"-01-01");
+    rangeEnd=epochDayStr(dashStr.slice(0,4)+"-12-31");
+    periodLabel="Year";
+  }else if(dashPeriod==="custom"){
+    const fromStr=($("dashFrom")&&$("dashFrom").value)||dashStr.slice(0,8)+"01";
+    const toStr=($("dashTo")&&$("dashTo").value)||dashStr;
+    rangeStart=Math.min(epochDayStr(fromStr),epochDayStr(toStr));
+    rangeEnd=Math.max(epochDayStr(fromStr),epochDayStr(toStr));
+    periodLabel="Custom range";
+  }
+  const dashDeptName=dashDeptSel?canonicalDeptName(dashDeptSel):"All Departments";
+  const dashList=all.filter(e=>e.dateEpochDay>=rangeStart&&e.dateEpochDay<=rangeEnd&&
+    (!dashDeptSel||deptMergeKey(e.departmentName)===deptMergeKey(dashDeptSel)));
+  const dInc=sum(dashList.filter(e=>e.type==="income"));
+  const dExp=sum(dashList.filter(e=>e.type==="expense"));
+  const rangeLabel=rangeStart===rangeEnd?prettyDate(rangeStart)
+    :prettyDate(rangeStart)+" to "+prettyDate(rangeEnd);
   $("statDayIncome").textContent=fmt(dInc);$("statDayExpense").textContent=fmt(dExp);
-  $("statDayBalance").textContent=fmt(dInc-dExp);$("statMonthBalance").textContent=fmt(mBal);
-  const isToday=dashStr===todayStr();
-  $("dashHeroDate").textContent=(isToday?"Today — ":"")+prettyDate(day);
-  const dayIncCount=dayList.filter(e=>e.type==="income").length;
-  const dayExpCount=dayList.filter(e=>e.type==="expense").length;
-  $("dashHeroSub").textContent=dayList.length
-    ?dayList.length+" entries ("+dayIncCount+" income, "+dayExpCount+" expense) — net balance "+fmt(dInc-dExp)
-    :"No entries yet on this day.";
-  $("dashMonthLine").textContent="This month: income "+fmt(mInc)+" | expense "+fmt(mExp)+" | balance "+fmt(mBal);
+  $("statDayBalance").textContent=fmt(dInc-dExp);$("statMonthBalance").textContent=fmt(dInc-dExp);
+  if($("statDayIncomeLabel"))$("statDayIncomeLabel").textContent="Income ("+periodLabel+")";
+  if($("statDayExpenseLabel"))$("statDayExpenseLabel").textContent="Expense ("+periodLabel+")";
+  if($("statDayBalanceLabel"))$("statDayBalanceLabel").textContent="Balance (net, "+periodLabel+")";
+  if($("statMonthBalanceLabel"))$("statMonthBalanceLabel").textContent="Balance ("+periodLabel+")";
+  if($("dashHeroLabel"))$("dashHeroLabel").textContent=
+    (dashDeptSel?"Net income — "+dashDeptName:"Total net income (All Departments)");
+  $("dashHeroDate").textContent=periodLabel+" — "+rangeLabel;
+  const dashIncCount=dashList.filter(e=>e.type==="income").length;
+  const dashExpCount=dashList.filter(e=>e.type==="expense").length;
+  $("dashHeroSub").textContent=dashList.length
+    ?dashList.length+" entries ("+dashIncCount+" income, "+dashExpCount+" expense) — "+dashDeptName+" — net balance "+fmt(dInc-dExp)
+    :"No entries in this selection ("+periodLabel+", "+rangeLabel+", "+dashDeptName+").";
+  $("dashMonthLine").textContent=periodLabel+" ("+rangeLabel+") — "+dashDeptName+
+    ": income "+fmt(dInc)+" | expense "+fmt(dExp)+" | balance "+fmt(dInc-dExp);
   const topDept=type=>{
     const m=new Map();
-    for(const e of dayList.filter(x=>x.type===type)){
+    for(const e of dashList.filter(x=>x.type===type)){
       const k=deptMergeKey(e.departmentName);
       const cur=m.get(k)||{name:canonicalDeptName(e.departmentName),total:0};
       cur.total+=paisaOf(e);m.set(k,cur);
@@ -2259,21 +2309,28 @@ function render(){
     return[...m.values()].sort((a,b)=>b.total-a.total)[0]||null;
   };
   const topInc=topDept("income"),topExp=topDept("expense");
-  const allInc0=sum(all.filter(e=>e.type==="income")),allExp0=sum(all.filter(e=>e.type==="expense"));
   const hl=(label,value,sub,cls)=>`<div class="card highlight ${cls}"><div class="label">${esc(label)}</div>
     <div class="hlValue">${esc(value)}</div><div class="small muted">${esc(sub)}</div></div>`;
   $("dashHighlights").innerHTML=
-    hl("Highest income (this day)",topInc?topInc.name:"—",topInc?fmt(topInc.total):"No income","hlGreen")+
-    hl("Highest expense (this day)",topExp?topExp.name:"—",topExp?fmt(topExp.total):"No expense","hlRed")+
-    hl("Total balance (all days)",fmt(allInc0-allExp0),
-       "Income "+fmt(allInc0)+" | Expense "+fmt(allExp0)+" | "+all.length+" entries","hlBlue");
-  $("dashRecent").innerHTML=all.length?entriesTableHtml(all.slice(0,5))
-    :'<p class="muted">No entries yet. Add your first income or expense above.</p>';
-  const monthName=new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
-  $("dashDayTotals").textContent=monthName+" month total — Income "+fmt(mInc)+" | Expense "+fmt(mExp)+" | Net "+fmt(mBal)+
-    "  •  Selected date ("+prettyDate(day)+") Net "+fmt(dInc-dExp);
-  $("dashDeptDay").innerHTML=deptTable(monthToDate,true);
-  $("deptSummary").innerHTML=deptTable(all,false);
+    hl("Highest income ("+periodLabel+")",topInc?topInc.name:"—",topInc?fmt(topInc.total):"No income","hlGreen")+
+    hl("Highest expense ("+periodLabel+")",topExp?topExp.name:"—",topExp?fmt(topExp.total):"No expense","hlRed")+
+    hl("Total balance ("+periodLabel+")",fmt(dInc-dExp),
+       "Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | "+dashList.length+" entries","hlBlue");
+  if($("dashRecentHeading"))$("dashRecentHeading").textContent=
+    "Recent entries ("+periodLabel+", "+dashDeptName+")";
+  $("dashRecent").innerHTML=dashList.length
+    ?entriesTableHtml(dashList.slice(0,10))+
+      '<p class="small muted">Showing latest '+Math.min(10,dashList.length)+" of "+dashList.length+
+      " entries in this selection.</p>"
+    :'<p class="muted">No entries in this selection.</p>';
+  if($("dashDeptHeading"))$("dashDeptHeading").textContent=
+    "Department-wise summary — "+periodLabel+" ("+rangeLabel+")";
+  $("dashDayTotals").textContent=periodLabel+" ("+rangeLabel+") — "+dashDeptName+
+    " — Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | Net "+fmt(dInc-dExp);
+  $("dashDeptDay").innerHTML=deptTable(dashList,true,dashDeptSel||null);
+  if($("dashDeptTotalHeading"))$("dashDeptTotalHeading").textContent=
+    "Department-wise ("+periodLabel+", "+dashDeptName+")";
+  $("deptSummary").innerHTML=deptTable(dashList,false,dashDeptSel||null);
 
   /* Entries + search/filters */
   const q=$("searchBox").value,tf=$("typeFilter").value,df=$("deptFilter").value,
@@ -2746,7 +2803,7 @@ function switchTab(name){
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["searchBox","typeFilter","deptFilter","monthFilter","dateFilter","dashDate","reportMonth","reportYear","reportDept"]
+["searchBox","typeFilter","deptFilter","monthFilter","dateFilter","dashDate","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept"]
   .forEach(id=>$(id).addEventListener("input",render));
 $("clearFiltersBtn").onclick=()=>{
   $("searchBox").value="";$("typeFilter").value="";$("deptFilter").value="";
@@ -2831,6 +2888,8 @@ window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;hideInsta
 if(installButton)installButton.onclick=async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;hideInstallButton()};
 if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 $("dashDate").value=todayStr();
+if($("dashFrom"))$("dashFrom").value=todayStr().slice(0,8)+"01";
+if($("dashTo"))$("dashTo").value=todayStr();
 $("dailyDate").value=todayStr();
 $("reportMonth").value=todayStr().slice(0,7);
 $("reportYear").value=new Date().getFullYear();
