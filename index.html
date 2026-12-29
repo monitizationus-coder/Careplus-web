@@ -629,6 +629,20 @@ function canonicalDeptName(name){
   return EYE_DEPARTMENT_ALIASES.has(deptPlainKey(n))?EYE_DEPARTMENT_CANONICAL_NAME:n;
 }
 function deptMergeKey(name){return deptPlainKey(canonicalDeptName(name))}
+/* Manual Active/Deactivate rule (dost, 29 Dec 2026): newest manual
+   toggle (activeChangedAt) wins; equal stamps (legacy) = inactive
+   wins, so an old active copy can never reactivate a department
+   dost deactivated. Sirf dost ke Activate se wapas active hoga. */
+function resolveDeptActive(aActive,aChangedAt,bActive,bChangedAt){
+  aChangedAt=Number(aChangedAt||0);bChangedAt=Number(bChangedAt||0);
+  if(aChangedAt>bChangedAt)return aActive!==false;
+  if(bChangedAt>aChangedAt)return bActive!==false;
+  return aActive!==false&&bActive!==false;
+}
+function deptIsActive(name){
+  const d=(state.departments||[]).find(x=>deptMergeKey(x.name)===deptMergeKey(name));
+  return !d||d.isActive!==false;
+}
 /* Cached/local state ko canonical karo: alias departments ek row,
    har entry ka departmentName canonical. Entry kabhi delete nahi hoti. */
 function normalizeStateDepartments(st){
@@ -641,7 +655,8 @@ function normalizeStateDepartments(st){
     const old=map.get(k);
     if(!old){map.set(k,{...d,name});continue}
     old.monthlyExpenseCapPaisa=Math.max(Number(old.monthlyExpenseCapPaisa||0),Number(d.monthlyExpenseCapPaisa||0));
-    old.isActive=old.isActive!==false||d.isActive!==false;
+    old.isActive=resolveDeptActive(old.isActive,old.activeChangedAt,d.isActive,d.activeChangedAt);
+    old.activeChangedAt=Math.max(Number(old.activeChangedAt||0),Number(d.activeChangedAt||0));
     for(const f of["code","createdAt"])if((old[f]===undefined||old[f]==="")&&d[f]!==undefined)old[f]=d[f];
   }
   st.departments=[...map.values()];
@@ -666,7 +681,7 @@ function mergeStates(a,b){
   const key=deptPlainKey,dkey=deptMergeKey;
   const out={...b,...a,version:1};
   const departments=new Map();
-  for(const [side,local] of [[a,true],[b,false]])for(const item of(side.departments||[])){const n=canonicalDeptName(item.name),k=dkey(n);if(!k)continue;const old=departments.get(k);if(!old){departments.set(k,{...item,name:n,__local:local});continue}const canonical=old.__local?old:((item.updatedAt||0)>(old.updatedAt||0)?{...item,name:n,__local:local}:old);const other=canonical===old?item:old;canonical.monthlyExpenseCapPaisa=Math.max(Number(canonical.monthlyExpenseCapPaisa||0),Number(other.monthlyExpenseCapPaisa||0));canonical.isActive=!!canonical.isActive||!!other.isActive;for(const f of["code","createdAt"])if((canonical[f]===undefined||canonical[f]==="")&&other[f]!==undefined)canonical[f]=other[f];departments.set(k,canonical)}
+  for(const [side,local] of [[a,true],[b,false]])for(const item of(side.departments||[])){const n=canonicalDeptName(item.name),k=dkey(n);if(!k)continue;const old=departments.get(k);if(!old){departments.set(k,{...item,name:n,__local:local});continue}const canonical=old.__local?old:((item.updatedAt||0)>(old.updatedAt||0)?{...item,name:n,__local:local}:old);const other=canonical===old?item:old;canonical.monthlyExpenseCapPaisa=Math.max(Number(canonical.monthlyExpenseCapPaisa||0),Number(other.monthlyExpenseCapPaisa||0));canonical.isActive=resolveDeptActive(canonical.isActive,canonical.activeChangedAt,other.isActive,other.activeChangedAt);canonical.activeChangedAt=Math.max(Number(canonical.activeChangedAt||0),Number(other.activeChangedAt||0));for(const f of["code","createdAt"])if((canonical[f]===undefined||canonical[f]==="")&&other[f]!==undefined)canonical[f]=other[f];departments.set(k,canonical)}
   const canonical=new Map([...departments].map(([k,v])=>[k,canonicalDeptName(v.name)]));
   const named=(x,y)=>{const m=new Map();for(const i of[...(x||[]),...(y||[])]){const k=key(i.name);if(k&&!m.has(k))m.set(k,{...i,name:String(i.name).trim()})}return[...m.values()]};
   const ah=String(a.hospitalName||"").trim(),bh=String(b.hospitalName||"").trim();
@@ -948,14 +963,15 @@ function deptTable(list,onlyWithEntries,onlyDeptName){
     "</table></div>";
 }
 /* Dashboard department sections (dost, 29 Dec 2026): mobile app ki
-   tarah har department ka alag card — Net Income, Income, Expense,
-   +Income / +Expense (department locked) aur Monthly Report link.
-   Cards selected date/period ke totals dikhate hain; department
-   filter chuna ho to sirf wahi card. Active departments hamesha
-   aate hain; jis department ki is period me entries hain wo bhi
-   (chahe inactive ho) taake cards ka kul dashboard kul se mile.
-   Eye aliases ek hi "Eye Department" card; alag departments
-   kabhi merge nahi hote. Amounts full PKR, kabhi abbreviated nahi. */
+   tarah har ACTIVE department ka alag card — Net Income, Income,
+   Expense, +Income / +Expense (department locked) aur Monthly
+   Report link. Deactivated department ka card dashboard par nahi
+   aata, chahe us ki purani entries hon; wo entries All Departments
+   totals me shamil rehti hain taake hisaab exact rahe. Cards
+   selected date/period ke totals dikhate hain; department filter
+   chuna ho to sirf wahi card. Eye aliases ek hi "Eye Department"
+   card; alag departments kabhi merge nahi hote. Amounts full PKR,
+   kabhi abbreviated nahi. */
 function deptCardsHtml(list,onlyDeptName){
   const rows=new Map();
   const ensure=(name,isActive)=>{
@@ -964,9 +980,11 @@ function deptCardsHtml(list,onlyDeptName){
       isActive:isActive!==false,inc:0,exp:0});
     return rows.get(k);
   };
+  const activeKeys=new Set();
   for(const d of state.departments||[])
-    if(d&&d.name&&d.isActive!==false)ensure(d.name,true);
+    if(d&&d.name&&d.isActive!==false){ensure(d.name,true);activeKeys.add(deptKeyOf(d.name))}
   for(const e of list){
+    if(!activeKeys.has(deptKeyOf(e.departmentName)))continue;
     const r=ensure(e.departmentName,true);
     if(e.type==="income")r.inc+=paisaOf(e);else r.exp+=paisaOf(e);
   }
@@ -2298,12 +2316,13 @@ function render(){
      reconcile exactly (integer paisa). Eye aliases are one department. */
   const dashStr=$("dashDate").value||todayStr();
   const dashPeriod=$("dashPeriod")?$("dashPeriod").value:"month";
-  const dashDeptSel=$("dashDept")?$("dashDept").value:"";
   if($("dashDept")){
     const keepDashDept=$("dashDept").value;
     deptOptions($("dashDept"),"All Departments");
-    $("dashDept").value=keepDashDept;
+    /* Deactivated department selection se hat jaye (All Departments). */
+    $("dashDept").value=(keepDashDept&&deptIsActive(keepDashDept))?keepDashDept:"";
   }
+  const dashDeptSel=$("dashDept")?$("dashDept").value:"";
   if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
   const anchorDay=epochDayStr(dashStr);
   const anchor=new Date(anchorDay*86400000);
@@ -2451,8 +2470,8 @@ function render(){
   /* Departments */
   $("deptList").innerHTML=(state.departments||[]).length?
     '<div class="tblWrap"><table><tr><th>Department</th><th>Code</th><th>Status</th><th></th></tr>'+
-    state.departments.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.code||"")}</td>
-    <td>${d.isActive===false?"Inactive":"Active"}</td>
+    state.departments.map(d=>`<tr${d.isActive===false?' style="opacity:.55;background:#eef1f5"':""}><td>${esc(d.name)}${d.isActive===false?' <span class="badge">Inactive</span>':""}</td><td>${esc(d.code||"")}</td>
+    <td>${d.isActive===false?"Inactive — deactivated":"Active"}</td>
     <td class="actions"><button class="secondary small" data-action="toggleDept" data-name="${esc(d.name)}">${d.isActive===false?"Activate":"Deactivate"}</button></td></tr>`).join("")+"</table></div>"
     :'<p class="muted">No departments yet. Add one above, or sync from the mobile app.</p>';
 
@@ -2671,7 +2690,15 @@ document.addEventListener("click",ev=>{
   }
   else if(a==="toggleDept"){
     const d=(state.departments||[]).find(x=>x.name===b.dataset.name);if(!d)return;
-    d.isActive=d.isActive===false;d.updatedAt=Date.now();touch();
+    if(d.isActive!==false){
+      if(!confirm("Deactivate "+d.name+"?\n\nThis department section will hide from the dashboard and from new entry department lists. No data will be deleted: all entries, totals and historical reports stay safe and still count in All Departments. It will stay deactivated until you yourself activate it again here."))return;
+      d.isActive=false;
+    }else{
+      d.isActive=true;
+    }
+    d.activeChangedAt=Math.max(Date.now(),Number(d.activeChangedAt||0)+1);
+    d.updatedAt=Date.now();touch();
+    msg(d.isActive?("Department "+d.name+" activated."):("Department "+d.name+" deactivated. Entries and reports are safe."),"ok");
   }
 });
 document.querySelectorAll("[data-wa-format]").forEach(btn=>{
@@ -2724,6 +2751,10 @@ $("entryForm").addEventListener("submit",async ev=>{
   if(amountPaisa==null||amountPaisa<0){msg("Enter a valid amount, 0, or nil (for example 1500 or 1500.50).","err");return}
   if($("fDate").value>todayStr()){msg("The date cannot be in the future.","err");return}
   const old=editing.uid?findEntry(type,editing.uid):null;
+  if(!old&&!deptIsActive($("fDept").value)){
+    msg("Department "+canonicalDeptName($("fDept").value)+" is deactivated. Activate it from the Departments tab first.","err");
+    return;
+  }
   /* Purani entry ke tamam fields (na-maloom bhi) mehfooz rehte hain. */
   const entry={...(old||{}),
     uid:editing.uid||uid(),
@@ -2772,6 +2803,13 @@ $("addIncomeBtn").onclick=()=>openEntry("income");
 $("addExpenseBtn").onclick=()=>openEntry("expense");
 $("addDeptBtn").onclick=()=>{
   const name=canonicalDeptName($("newDeptName").value);if(!name)return;
+  const existingDept=(state.departments||[]).find(d=>deptMergeKey(d.name)===deptMergeKey(name));
+  if(existingDept){
+    msg(existingDept.isActive===false
+      ?("Department "+existingDept.name+" already exists and is deactivated. Use its Activate button in the list below.")
+      :("Department "+existingDept.name+" already exists."),"err");
+    return;
+  }
   if((state.departments||[]).some(d=>deptMergeKey(d.name)===deptMergeKey(name))){
     msg("This department already exists.","err");return}
   state.departments.push({name,code:$("newDeptCode").value.trim(),isActive:true,isDefault:false,createdAt:Date.now(),updatedAt:Date.now()});
