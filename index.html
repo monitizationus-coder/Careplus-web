@@ -80,6 +80,17 @@ button.small{padding:5px 10px;font-size:13px}
 .deptCard h3{margin:0 0 8px}
 .deptLine{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .deptBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dashDeptGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+@media(max-width:640px){.dashDeptGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.dashDeptCard{margin-bottom:0;border:1.5px solid #173a5e;border-top:4px solid var(--blue);background:#f4f8ff;cursor:default}
+.dashDeptCard h3{font-size:20px;color:#173a5e}
+.dashDeptNetLabel{font-weight:700;color:#173a5e;margin-top:2px}
+.dashDeptNet{font-size:26px;font-weight:800;word-break:break-word;font-variant-numeric:tabular-nums}
+.dashDeptBtns{display:flex;gap:8px;margin-top:12px}
+.dashDeptBtns button{flex:1;border-radius:999px;font-weight:700;padding:10px 8px}
+button.incBtn{background:var(--green)}
+.dashDeptReport{display:inline-block;margin-top:12px;color:var(--blue);font-weight:600;cursor:pointer;background:none;border:0;padding:0;font-size:15px}
+.dashDeptReport:hover{text-decoration:underline;filter:none}
 .periodBtns{display:flex;gap:8px;flex-wrap:wrap}
 .periodBtns button{background:#e8eef6;color:var(--blue);border-radius:999px;font-weight:600}
 .periodBtns button.active{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,.4)}
@@ -165,7 +176,7 @@ button.small{padding:5px 10px;font-size:13px}
         <div id="dashMonthLine" class="heroSub" style="margin-top:14px"></div>
       </div>
       <div class="grid" id="dashHighlights"></div>
-      <div class="card"><h3 style="margin-top:0" id="dashDeptHeading">Department-wise summary — selected period</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:8px"></div><div id="dashDeptDay"></div></div>
+      <div class="card"><h3 style="margin-top:0" id="dashDeptHeading">Departments — selected period</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:10px"></div><div id="dashDeptCards" class="dashDeptGrid"></div></div>
       <div class="card">
         <div class="row" style="align-items:baseline">
           <h3 style="margin:0" id="dashRecentHeading">Recent entries (selected filter)</h3>
@@ -174,7 +185,6 @@ button.small{padding:5px 10px;font-size:13px}
         </div>
         <div id="dashRecent" style="margin-top:8px"></div>
       </div>
-      <div class="card"><h3 style="margin-top:0" id="dashDeptTotalHeading">Department-wise (selected period)</h3><div id="deptSummary"></div></div>
     </div>
 
     <div id="tab-entries" class="hidden">
@@ -464,6 +474,7 @@ function fmt(paisa){
   const rupees=Math.floor(abs/100),rem=abs%100;
   return "Rs "+sign+rupees.toLocaleString("en-PK")+(rem?"."+String(rem).padStart(2,"0"):"");
 }
+function fmtPkr(paisa){return fmt(paisa).replace(/^Rs /,"PKR ")}
 function paisaToDecimalString(paisa){
   const n=Math.round(Number(paisa)||0);
   const sign=n<0?"-":"";const abs=Math.abs(n);
@@ -935,6 +946,46 @@ function deptTable(list,onlyWithEntries,onlyDeptName){
       return `<tr><td>${esc(n)}</td><td class="amount green">${fmt(inc)}</td><td class="amount red">${fmt(exp)}</td><td class="amount">${fmt(inc-exp)}</td></tr>`}).join("")+
     `<tr class="totalRow"><td>Total</td><td class="amount green">${fmt(tInc)}</td><td class="amount red">${fmt(tExp)}</td><td class="amount">${fmt(tInc-tExp)}</td></tr>`+
     "</table></div>";
+}
+/* Dashboard department sections (dost, 29 Dec 2026): mobile app ki
+   tarah har department ka alag card — Net Income, Income, Expense,
+   +Income / +Expense (department locked) aur Monthly Report link.
+   Cards selected date/period ke totals dikhate hain; department
+   filter chuna ho to sirf wahi card. Active departments hamesha
+   aate hain; jis department ki is period me entries hain wo bhi
+   (chahe inactive ho) taake cards ka kul dashboard kul se mile.
+   Eye aliases ek hi "Eye Department" card; alag departments
+   kabhi merge nahi hote. Amounts full PKR, kabhi abbreviated nahi. */
+function deptCardsHtml(list,onlyDeptName){
+  const rows=new Map();
+  const ensure=(name,isActive)=>{
+    const k=deptKeyOf(name);
+    if(!rows.has(k))rows.set(k,{key:k,name:canonicalDeptName(name)||"General",
+      isActive:isActive!==false,inc:0,exp:0});
+    return rows.get(k);
+  };
+  for(const d of state.departments||[])
+    if(d&&d.name&&d.isActive!==false)ensure(d.name,true);
+  for(const e of list){
+    const r=ensure(e.departmentName,true);
+    if(e.type==="income")r.inc+=paisaOf(e);else r.exp+=paisaOf(e);
+  }
+  let cards=[...rows.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  if(onlyDeptName)cards=cards.filter(r=>r.key===deptKeyOf(onlyDeptName));
+  if(!cards.length)return '<p class="muted">No departments yet. Add one from the Departments tab, or sync from the mobile app.</p>';
+  return cards.map(r=>{const net=r.inc-r.exp;return `
+    <div class="card deptCard dashDeptCard">
+      <h3>${esc(r.name)}</h3>
+      <div class="dashDeptNetLabel">Net Income</div>
+      <div class="dashDeptNet ${net>=0?"green":"red"}">${fmtPkr(net)}</div>
+      <div class="deptLine" style="margin-top:8px"><span class="muted">Income</span><b class="green">${fmtPkr(r.inc)}</b></div>
+      <div class="deptLine"><span class="muted">Expense</span><b class="red">${fmtPkr(r.exp)}</b></div>
+      <div class="dashDeptBtns">
+        <button class="incBtn" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Income</button>
+        <button class="danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Expense</button>
+      </div>
+      <button class="dashDeptReport" data-action="dashDeptMonthly" data-dept="${esc(r.name)}">Monthly Report &rsaquo;</button>
+    </div>`}).join("");
 }
 function expenseReasonBracket(e){const r=String(e.description||"").trim()||String(e.category||"").trim()||String(e.vendorPayee||"").trim()||"Expense";return "("+r+")"}
 function entryRow(e){
@@ -2324,13 +2375,10 @@ function render(){
       " entries in this selection.</p>"
     :'<p class="muted">No entries in this selection.</p>';
   if($("dashDeptHeading"))$("dashDeptHeading").textContent=
-    "Department-wise summary — "+periodLabel+" ("+rangeLabel+")";
+    "Departments — "+periodLabel+" ("+rangeLabel+")";
   $("dashDayTotals").textContent=periodLabel+" ("+rangeLabel+") — "+dashDeptName+
     " — Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | Net "+fmt(dInc-dExp);
-  $("dashDeptDay").innerHTML=deptTable(dashList,true,dashDeptSel||null);
-  if($("dashDeptTotalHeading"))$("dashDeptTotalHeading").textContent=
-    "Department-wise ("+periodLabel+", "+dashDeptName+")";
-  $("deptSummary").innerHTML=deptTable(dashList,false,dashDeptSel||null);
+  $("dashDeptCards").innerHTML=deptCardsHtml(dashList,dashDeptSel||null);
 
   /* Entries + search/filters */
   const q=$("searchBox").value,tf=$("typeFilter").value,df=$("deptFilter").value,
@@ -2480,7 +2528,7 @@ function openEntry(type,entry,lockedDept){
   $("fVendorWrap").classList.toggle("hidden",type!=="expense");
   $("fPatientWrap").classList.toggle("hidden",type!=="income");
   $("billSection").classList.toggle("hidden",type!=="expense");
-  deptOptions($("fDept"),null,entry?entry.departmentName:null);
+  deptOptions($("fDept"),null,entry?entry.departmentName:lockedDept);
   const cats=type==="income"?(state.incomeCategories||[]):(state.expenseCategories||[]);
   $("catList").innerHTML=cats.map(c=>`<option value="${esc(c.name)}">`).join("");
   $("fDate").value=entry?dayToDate(entry.dateEpochDay):($("dashDate").value||todayStr());
@@ -2567,6 +2615,16 @@ document.addEventListener("click",ev=>{
   }
   else if(a==="deptDetail"){
     selectedDeptKey=deptKeyOf(b.dataset.dept);deptDetailLimit=60;render();
+    const det=$("deptDetail");
+    if(det&&det.scrollIntoView)det.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  else if(a==="dashDeptMonthly"){
+    /* Dashboard card ka Monthly Report: dashboard par chune hue
+       mahine ki usi department ki monthly report kholo. */
+    deptPeriod="month";
+    deptMonthSel=($("dashDate").value||todayStr()).slice(0,7);
+    selectedDeptKey=deptKeyOf(b.dataset.dept);deptDetailLimit=60;
+    switchTab("deptsummary");
     const det=$("deptDetail");
     if(det&&det.scrollIntoView)det.scrollIntoView({behavior:"smooth",block:"start"});
   }
