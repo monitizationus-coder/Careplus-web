@@ -518,7 +518,9 @@ const FB=FIREBASE_CONFIG;
    ki photo nazar aaye. */
 const BILL_FIELDS=["imageBase64","base64","photoBase64","billBase64","jpegBase64","image","photo","data"];
 const BILL_MAX_B64=800000; /* ~600KB binary; Firestore 1MiB doc limit se mehfooz neeche */
-const TOMBSTONE_KEEP_MS=180*86400000;
+/* Tombstones are NEVER pruned: entries are retained for 10 years, so
+   dropping an old tombstone would let a stale device resurrect a
+   long-deleted entry. Category tombstones are likewise kept. */
 
 let session=null;
 try{session=JSON.parse(localStorage.getItem(LS.session)||"null")}catch(e){session=null}
@@ -682,24 +684,52 @@ async function fbGetDoc(url){
 async function fbWrite(url,opts){
   try{return await fbFetch(url,opts)}
   catch(e){
-    if(e.status!==404&&await refreshSession())return await fbFetch(url,opts);
+    /* A precondition failure means another device wrote first; a
+       token refresh cannot fix it — the caller re-reads and merges. */
+    if(e.status!==404&&!isPreconditionError(e)&&await refreshSession())
+      return await fbFetch(url,opts);
     throw e;
   }
+}
+function isPreconditionError(e){
+  return !!e&&(e.code==="FAILED_PRECONDITION"||e.code==="ABORTED"||
+    /FAILED_PRECONDITION|precondition/i.test(e.message||""));
 }
 function docPayload(doc){
   const p=doc&&doc.fields&&doc.fields.payload&&doc.fields.payload.stringValue;
   return p?JSON.parse(p):null;
 }
 async function fetchRemote(){return docPayload(await fbGetDoc(stateDocUrl()))}
-async function pushPayloadDoc(url,payload){
+/* Read a payload document together with its Firestore updateTime,
+   which is then sent back as a write precondition (compare-and-swap):
+   if another device wrote in between, Firestore rejects the write
+   with FAILED_PRECONDITION instead of letting this stale whole-state
+   copy overwrite the other device's changes. The caller re-reads,
+   merges again and retries. */
+async function fetchPayloadDoc(url){
+  const doc=await fbGetDoc(url);
+  if(!doc)return{payload:null,updateTime:null,exists:false};
+  return{payload:docPayload(doc),updateTime:doc.updateTime||null,exists:true};
+}
+async function pushPayloadDoc(url,payload,precondition){
   const body={fields:{payload:{stringValue:JSON.stringify(payload)},
     updatedAt:{integerValue:String(Date.now())}}};
-  await fbWrite(url+"?updateMask.fieldPaths=payload&updateMask.fieldPaths=updatedAt",
-    {method:"PATCH",body:JSON.stringify(body)});
+  let q="?updateMask.fieldPaths=payload&updateMask.fieldPaths=updatedAt";
+  if(precondition){
+    if(precondition.exists&&precondition.updateTime)
+      q+="&currentDocument.updateTime="+encodeURIComponent(precondition.updateTime);
+    else if(!precondition.exists)
+      q+="&currentDocument.exists=false";
+  }
+  await fbWrite(url+q,{method:"PATCH",body:JSON.stringify(body)});
 }
 async function fetchDeletedArchive(){
   try{archiveSyncError=null;return docPayload(await fbGetDoc(deletedDocUrl()))}
   catch(e){archiveSyncError=e.message;return null}
+}
+async function fetchDeletedArchiveDoc(){
+  try{archiveSyncError=null;return await fetchPayloadDoc(deletedDocUrl())}
+  catch(e){archiveSyncError=e.message;return{payload:null,updateTime:null,exists:false}}
 }
 
 /* ---------- Department alias (dost, 28 Dec 2026) ----------
@@ -791,8 +821,7 @@ function mergeStates(a,b){
       return!(t&&(t.deletedAt||0)>=(e.updatedAt||0))}).map(({__local,...e})=>{const k=dkey(e.departmentName);if(k&&!canonical.has(k)){canonical.set(k,canonicalDeptName(e.departmentName)||"Recovered / Unassigned Department");out.departments.push({name:canonical.get(k),code:"",isActive:true,isDefault:false,createdAt:e.createdAt||Date.now(),monthlyExpenseCapPaisa:0})}if(canonical.has(k))e.departmentName=canonical.get(k);return e})};
   out.income=mergeEntries(a.income,b.income);
   out.expenses=mergeEntries(a.expenses,b.expenses);
-  const cutoff=Date.now()-TOMBSTONE_KEEP_MS;
-  out.tombstones=[...tomb.values()].filter(t=>(t.deletedAt||0)>cutoff);
+  out.tombstones=[...tomb.values()];
   out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   return out;
 }
@@ -811,8 +840,7 @@ function mergeArchive(a,b){
     if(!old||(item.deletedAt||0)>(old.deletedAt||0)||
        ((item.deletedAt||0)===(old.deletedAt||0)&&(item.restoredAt||0)>(old.restoredAt||0)))m.set(item.uid,item);
   }
-  const cutoff=Date.now()-TOMBSTONE_KEEP_MS;
-  const items=[...m.values()].filter(i=>(i.deletedAt||0)>cutoff||(i.restoredAt||0)>cutoff);
+  const items=[...m.values()];
   return{version:1,items,updatedAt:Math.max((a&&a.updatedAt)||0,(b&&b.updatedAt)||0)};
 }
 
@@ -844,17 +872,38 @@ async function sync(showMsg,opts={}){
   try{
     do{
       syncQueued=false;
-      const remote=await fetchRemote();
-      if(!session||!stateOwner)return; /* logout ho gaya darmiyan me */
-      state=mergeStates(state,remote||emptyState());
-      const remoteArchive=await fetchDeletedArchive();
-      const mergedArchive=mergeArchive(deletedArchive,remoteArchive);
-      deletedArchive=mergedArchive;
-      saveCache();render();
-      if(!remote||canonical(state)!==canonical(remote))await pushPayloadDoc(stateDocUrl(),state);
-      if(!archiveSyncError&&(!remoteArchive||canonical(mergedArchive)!==canonical(remoteArchive))){
-        try{await pushPayloadDoc(deletedDocUrl(),mergedArchive)}
-        catch(e){archiveSyncError=e.message}
+      /* Compare-and-swap: write only if the cloud document is still
+         exactly the version we merged. On a precondition failure
+         another device wrote first — re-read, merge its changes in
+         and retry, so nothing from either device is lost. */
+      for(let attempt=1;;attempt++){
+        const remoteDoc=await fetchPayloadDoc(stateDocUrl());
+        if(!session||!stateOwner)return; /* logout ho gaya darmiyan me */
+        const remote=remoteDoc.payload;
+        state=mergeStates(state,remote||emptyState());
+        saveCache();render();
+        if(remote&&canonical(state)===canonical(remote))break;
+        try{
+          await pushPayloadDoc(stateDocUrl(),state,remoteDoc);
+          break;
+        }catch(e){
+          if(!isPreconditionError(e)||attempt>=5)throw e;
+        }
+      }
+      if(!session||!stateOwner)return;
+      for(let attempt=1;;attempt++){
+        const archiveDoc=await fetchDeletedArchiveDoc();
+        if(archiveSyncError)break;
+        const remoteArchive=archiveDoc.payload;
+        deletedArchive=mergeArchive(deletedArchive,remoteArchive);
+        if(remoteArchive&&canonical(deletedArchive)===canonical(remoteArchive))break;
+        try{
+          await pushPayloadDoc(deletedDocUrl(),deletedArchive,archiveDoc);
+          break;
+        }catch(e){
+          if(isPreconditionError(e)&&attempt<5)continue;
+          archiveSyncError=e.message;break;
+        }
       }
       localDirty=false;hasSyncedThisSession=true;lastSyncAt=Date.now();saveCache();
     }while(syncQueued);
@@ -1165,7 +1214,7 @@ function renderDeleted(){
   const items=deletedItems();
   $("deletedCount").textContent=items.length?items.length+" deleted entries":"";
   const noteEl=$("deletedNote");
-  if(noteEl)noteEl.textContent="Deleted entries are automatically cleared after 180 days."+
+  if(noteEl)noteEl.textContent="Deleted entries are kept so deletions stay deleted on every device."+
     (archiveSyncError?" (Deleted archive is not saving to cloud: "+archiveSyncError+" — it is safe in this browser.)":"");
   if(!items.length){
     $("deletedList").innerHTML='<p class="muted">No deleted entries.</p>';
@@ -3667,7 +3716,24 @@ $("billViewBtn").onclick=()=>{
     if(e)openBillViewer(e);
   }
 };
+let entrySaving=false;
 async function saveEntryForm(keepOpen){
+  /* In-flight submit guard: rapid taps on Save / Save & Add Next
+     (including while a bill photo uploads) must never save the same
+     entry twice. */
+  if(entrySaving)return false;
+  entrySaving=true;
+  const saveBtn=$("entrySaveBtn"),nextBtn=$("entrySaveNextBtn");
+  if(saveBtn)saveBtn.disabled=true;
+  if(nextBtn)nextBtn.disabled=true;
+  try{return await saveEntryFormInner(keepOpen)}
+  finally{
+    entrySaving=false;
+    if(saveBtn)saveBtn.disabled=false;
+    if(nextBtn)nextBtn.disabled=false;
+  }
+}
+async function saveEntryFormInner(keepOpen){
   if(!$("fCategory").value||$("fCategory").value===ADD_CAT_VALUE){
     msg("Please select a category, or add a new one from the dropdown.","err");return false}
   if(!$("fPay").value||$("fPay").value===ADD_CAT_VALUE){
@@ -3722,7 +3788,6 @@ async function saveEntryForm(keepOpen){
   if(!keepOpen)$("entryDialog").close();
   touch();
   if(billToUpload||billToRemove){
-    $("entrySaveBtn").disabled=true;
     try{
       if(billToUpload){await uploadBill(entry.uid,billToUpload.base64);
         msg("Entry and bill photo saved.","ok")}
@@ -3731,7 +3796,7 @@ async function saveEntryForm(keepOpen){
     }catch(e){
       msg("Entry saved, but the bill photo "+(billToUpload?"upload":"delete")+" failed: "+e.message+
         " — check your internet, edit the entry and try again.","err");
-    }finally{$("entrySaveBtn").disabled=false}
+    }
   }else msg(keepOpen?"Entry saved. Add the next entry.":"Entry saved.","ok");
   if(keepOpen){
     editing={type,uid:null};
