@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
+<!-- CarePlus Web v4.9: custom categories everywhere, Save & Add Next, Income/Expense/Summary report sheets, English UI -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -105,6 +106,7 @@ button.incBtn{background:var(--green)}
   <div class="row narrow" style="gap:8px">
     <span id="syncState" class="small"></span>
     <button id="installAppBtn" class="secondary hidden">Install CarePlus App</button>
+    <button id="calcBtn" class="secondary">Calculator</button>
     <button id="syncBtn" class="secondary hidden">Sync now</button>
     <button id="logoutBtn" class="secondary hidden">Logout</button>
   </div>
@@ -193,6 +195,8 @@ button.incBtn{background:var(--green)}
           <div><label>Search (note, department, amount, date...)</label><input id="searchBox" placeholder="Example: pharmacy, 5000, 2026-12-25, diesel"></div>
           <div><label>Type</label><select id="typeFilter"><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
           <div><label>Department</label><select id="deptFilter"><option value="">All</option></select></div>
+<div><label>Category</label><select id="catFilter"><option value="">All Categories</option></select></div>
+<div><label>Payment Method</label><select id="payFilter"><option value="">All Payment Methods</option></select></div>
 <div><label>Month</label><input type="month" id="monthFilter"></div>
 </div>
 <div class="row" style="margin-top:8px">
@@ -201,6 +205,17 @@ button.incBtn{background:var(--green)}
 <div class="narrow" style="align-self:end"><button id="exportEntriesBtn" class="secondary">CSV export</button></div>
 <div class="narrow" style="align-self:end"><span id="entriesCount" class="small muted"></span></div>
 </div>
+</div>
+<div class="card"><h3 style="margin-top:0">Scan / Import Entries (CSV)</h3>
+<p class="small muted">Choose a CSV file (same columns as CSV export: Date, Type, Department, Category, Description, Amount, Payment Method). A preview with totals and duplicate warnings appears first — <b>nothing is saved until you tap Confirm Import</b>.</p>
+<div class="row">
+<div><label>CSV file</label><input type="file" id="importFile" accept=".csv,text/csv"></div>
+<div><label>Default Type</label><select id="importType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+<div><label>Default Department</label><select id="importDept"><option value="">Default department (optional)</option></select></div>
+<div><label>Default Category</label><select id="importCategory"><option value="">Default category (optional)</option></select></div>
+<div class="narrow" style="align-self:end"><button id="importConfirmBtn" disabled>Confirm Import</button></div>
+</div>
+<div id="importPreview" style="margin-top:10px"><p class="small muted">Choose a CSV file to preview. Nothing is saved until you confirm.</p></div>
 </div>
 <div class="card"><div id="entriesTotals" style="font-weight:bold"></div><div id="entriesMonthWise" class="small muted" style="margin-top:4px"></div></div>
 <div class="card"><div id="entriesTable"></div></div>
@@ -238,7 +253,7 @@ button.incBtn{background:var(--green)}
 <div class="card">
 <div class="row">
 <div class="narrow periodBtns">
-<button data-daily-view="detail">Tafseeli report</button>
+<button data-daily-view="detail">Detailed report</button>
 <button data-daily-view="summary">Day summary (compact)</button>
 </div>
 <div id="daySummaryControls" class="hidden"><div class="row">
@@ -299,7 +314,7 @@ button.incBtn{background:var(--green)}
 
 <div id="tab-departments" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0">Naya department</h3>
+        <h3 style="margin-top:0">New Department</h3>
         <div class="row">
           <div><label>Name</label><input id="newDeptName" placeholder="Example: Pharmacy"></div>
           <div><label>Code (optional)</label><input id="newDeptCode" placeholder="PHR"></div>
@@ -307,13 +322,16 @@ button.incBtn{background:var(--green)}
         </div>
       </div>
       <div class="card"><div id="deptList"></div></div>
+      <div class="card"><h3 style="margin-top:0">Categories</h3>
+      <p class="small muted">Custom Income, Expense and Payment categories sync with the mobile app. Renaming or deleting a category does not change old entries.</p>
+      <div id="catManage" class="grid"></div></div>
     </div>
 
     <div id="tab-reports" class="hidden">
       <div class="card">
         <div class="row">
           <div><label>Month</label><input type="month" id="reportMonth"></div>
-          <div><label>Department (report header me yahi naam)</label><select id="reportDept"></select></div>
+          <div><label>Department (this name appears in the report header)</label><select id="reportDept"></select></div>
           <div><label>Year</label><input type="number" id="reportYear" min="2020" max="2100"></div>
         </div>
       </div>
@@ -324,6 +342,22 @@ button.incBtn{background:var(--green)}
 <div class="card stat"><div class="label">Income this year</div><div class="value green" id="repYearIncome">Rs 0</div></div>
 <div class="card stat"><div class="label">Expense this year</div><div class="value red" id="repYearExpense">Rs 0</div></div>
 <div class="card stat"><div class="label">Balance this year</div><div class="value" id="repYearBalance">Rs 0</div></div>
+</div>
+<div class="card"><h3 style="margin-top:0">Report Sheets — Income / Expense / Summary</h3>
+<p class="small muted">Select a sheet to preview or download only that sheet, or download the full report with all three sheets. Monthly uses the Month and Department selected above; Yearly uses the Year above.</p>
+<div class="row">
+<div><label>Report</label><select id="sheetKind"><option value="monthly">Monthly Report</option><option value="yearly">Yearly Report</option><option value="daily">Daily Report (selected day)</option></select></div>
+<div><label>Sheet</label><select id="sheetSelect"><option value="income">Income Sheet</option><option value="expense">Expense Sheet</option><option value="summary">Summary Sheet</option><option value="full">Full Report (all sheets)</option></select></div>
+</div>
+<div class="deptBtns">
+<button class="secondary" data-action="sheetPreview">Preview Sheet</button>
+<button data-action="sheetPdf">Download Sheet (PDF)</button>
+<button class="gold" data-action="sheetWord">Download Sheet (Word)</button>
+<button class="secondary" data-action="sheetExcel">Download Sheet (Excel)</button>
+<button data-action="fullPdf">Download Full Report (PDF)</button>
+<button class="gold" data-action="fullWord">Download Full Report (Word)</button>
+<button class="secondary" data-action="fullExcel">Download Full Report (Excel)</button>
+</div>
 </div>
 <div class="card"><h3 style="margin-top:0">Monthly report — date-wise entries (single page)</h3><div id="reportMonthEntries"></div>
 <p class="small muted" style="margin-bottom:6px">Download the complete report for this month — all expenses in one place with totals, income and net in the same file:</p>
@@ -369,17 +403,17 @@ button.incBtn{background:var(--green)}
   <form method="dialog" id="entryForm">
     <div class="row">
       <div><label>Date</label><input type="date" id="fDate" required></div>
-      <div><label>Amount (Rs)</label><input id="fAmount" inputmode="decimal" placeholder="0 or nil for zero"></div>
+      <div><label>Amount (Rs)</label><div class="row" style="flex-wrap:nowrap"><input id="fAmount" inputmode="decimal" placeholder="0 or nil for zero"><button type="button" class="secondary narrow" id="amountCalcBtn" title="Calculator">Calculator</button></div></div>
     </div>
     <div class="row">
       <div><label>Department</label><select id="fDept" required></select></div>
-      <div><label>Category</label><input id="fCategory" list="catList" required><datalist id="catList"></datalist></div>
+      <div><label>Category</label><select id="fCategory" required></select></div>
     </div>
     <label>Description (optional)</label><input id="fDesc">
     <div class="row">
       <div><label id="fExtraLabel">Receipt number</label><input id="fExtra"></div>
       <div><label>Payment method</label>
-        <select id="fPay"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Cheque</option><option>Other</option></select></div>
+        <select id="fPay"></select></div>
     </div>
     <div class="row">
 <div id="fVendorWrap"><label>Vendor / Payee</label><input id="fVendor"></div>
@@ -399,9 +433,50 @@ button.incBtn{background:var(--green)}
 </div>
     <div class="row" style="margin-top:16px">
       <button type="submit" id="entrySaveBtn">Save</button>
-      <button type="button" class="secondary" id="entryCancelBtn">Cancel</button>
+      <button type="button" class="gold" id="entrySaveNextBtn">Save &amp; Add Next</button>
+      <button type="button" class="secondary" id="entryCancelBtn">Close</button>
+    </div>
+    <div id="sessionList"></div>
+  </form>
+</dialog>
+
+<dialog id="categoryDialog">
+  <h3 id="catDialogTitle" style="margin-top:0">Add New Category</h3>
+  <form method="dialog" id="categoryForm">
+    <label>Category Type</label>
+    <select id="newCatKind"><option value="income">Income</option><option value="expense">Expense</option><option value="payment">Payment</option></select>
+    <label>Category Name</label><input id="newCatName" required placeholder="Example: Dialysis">
+    <p class="small muted">The new category is saved and synced with the mobile app. Duplicate names are not allowed.</p>
+    <div class="row" style="margin-top:14px">
+      <button type="submit">Save Category</button>
+      <button type="button" class="secondary" id="categoryCancelBtn">Cancel</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="calcDialog">
+  <h3 style="margin-top:0">Calculator</h3>
+  <input id="calcDisplay" inputmode="decimal" placeholder="Example: 1500+250*2" style="font-size:20px;text-align:right">
+  <div id="calcResult" style="font-size:22px;font-weight:700;text-align:right;min-height:30px;margin:8px 0"></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    <button type="button" class="secondary" data-calc="C">C</button>
+    <button type="button" class="secondary" data-calc="back">⌫</button>
+    <button type="button" class="secondary" data-calc="%">%</button>
+    <button type="button" class="secondary" data-calc="/">÷</button>
+    <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button>
+    <button type="button" class="secondary" data-calc="*">×</button>
+    <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button>
+    <button type="button" class="secondary" data-calc="-">−</button>
+    <button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button>
+    <button type="button" class="secondary" data-calc="+">+</button>
+    <button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button>
+    <button type="button" data-calc="(">(</button><button type="button" data-calc=")">)</button>
+    <button type="button" class="gold" data-calc="=" style="grid-column:span 4">=</button>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button type="button" id="calcUseBtn" class="hidden">Use in Amount</button>
+    <button type="button" class="secondary" id="calcCloseBtn">Close</button>
+  </div>
 </dialog>
 
 <dialog id="billDialog">
@@ -462,7 +537,7 @@ let daySummaryMonth="";        /* "" = sab mahine, warna "yyyy-mm" */
 let selectedSummaryDay=null;   /* din summary me khula hua din (epochDay) */
 let daySummaryLimit=60;
 
-function emptyState(){return{version:1,hospitalName:"CarePlus Medical Center",departments:[],incomeCategories:[],expenseCategories:[],income:[],expenses:[],tombstones:[],updatedAt:0}}
+function emptyState(){return{version:1,hospitalName:"CarePlus Medical Center",departments:[],incomeCategories:[],expenseCategories:[],paymentCategories:[],income:[],expenses:[],tombstones:[],updatedAt:0}}
 function msg(text,kind="info"){const m=$("msg");m.textContent=text;m.className="msg "+kind;clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.add("hidden"),7000)}
 function esc(s){return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 /* Tamam hisaab integer paisa me hota hai (Android Long amountPaisa ki
@@ -683,11 +758,11 @@ function mergeStates(a,b){
   const departments=new Map();
   for(const [side,local] of [[a,true],[b,false]])for(const item of(side.departments||[])){const n=canonicalDeptName(item.name),k=dkey(n);if(!k)continue;const old=departments.get(k);if(!old){departments.set(k,{...item,name:n,__local:local});continue}const canonical=old.__local?old:((item.updatedAt||0)>(old.updatedAt||0)?{...item,name:n,__local:local}:old);const other=canonical===old?item:old;canonical.monthlyExpenseCapPaisa=Math.max(Number(canonical.monthlyExpenseCapPaisa||0),Number(other.monthlyExpenseCapPaisa||0));canonical.isActive=resolveDeptActive(canonical.isActive,canonical.activeChangedAt,other.isActive,other.activeChangedAt);canonical.activeChangedAt=Math.max(Number(canonical.activeChangedAt||0),Number(other.activeChangedAt||0));for(const f of["code","createdAt"])if((canonical[f]===undefined||canonical[f]==="")&&other[f]!==undefined)canonical[f]=other[f];departments.set(k,canonical)}
   const canonical=new Map([...departments].map(([k,v])=>[k,canonicalDeptName(v.name)]));
-  const named=(x,y)=>{const m=new Map();for(const i of[...(x||[]),...(y||[])]){const k=key(i.name);if(k&&!m.has(k))m.set(k,{...i,name:String(i.name).trim()})}return[...m.values()]};
+  const named=mergeCategoryLists;
   const ah=String(a.hospitalName||"").trim(),bh=String(b.hospitalName||"").trim();
   out.hospitalName=((!ah||ah==="CarePlus Medical Center")&&bh&&bh!=="CarePlus Medical Center")?bh:(ah||bh||"CarePlus Medical Center");
   out.departments=[...departments.values()].map(({__local,...d})=>d);
-  out.incomeCategories=named(a.incomeCategories,b.incomeCategories);out.expenseCategories=named(a.expenseCategories,b.expenseCategories);
+  out.incomeCategories=named(a.incomeCategories,b.incomeCategories);out.expenseCategories=named(a.expenseCategories,b.expenseCategories);out.paymentCategories=named(a.paymentCategories,b.paymentCategories);
   const tomb=new Map();
   for(const t of[...(a.tombstones||[]),...(b.tombstones||[])]){
     if(!t||!t.uid)continue;
@@ -1090,7 +1165,7 @@ function renderDeleted(){
   }
   $("deletedList").innerHTML=[...groups.entries()].map(([day,list])=>{
     const head=day==="unknown"?"Deletion date unknown":
-      prettyDate(epochDayStr(day))+" ko delete hui ("+day+")";
+      "Deleted on "+prettyDate(epochDayStr(day))+" ("+day+")";
     const rows=list.map(i=>{
       const e=i.entry;
       if(!e)return `<tr><td colspan="3"><span class="muted">Entry details are not available (deleted from mobile, no snapshot received).</span>
@@ -1262,6 +1337,17 @@ function renderDeptSummary(all){
         <button class="secondary" data-action="deptExcel" data-dept="${esc(r.name)}">Excel download</button>
         <button class="whatsapp" data-action="deptWhatsApp" data-dept="${esc(r.name)}">Send on WhatsApp</button>
       </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>Report Sheet</label><select id="deptSheetSelect">
+          <option value="income">Income Sheet</option><option value="expense">Expense Sheet</option>
+          <option value="summary">Summary Sheet</option><option value="full">Full Report (all sheets)</option>
+        </select></div>
+        <div class="narrow" style="align-self:end"><button class="secondary" data-action="deptSheetPreview" data-dept="${esc(r.name)}">Preview Sheet</button></div>
+        <div class="narrow" style="align-self:end"><button data-action="deptSheetPdf" data-dept="${esc(r.name)}">Download Sheet (PDF)</button></div>
+        <div class="narrow" style="align-self:end"><button class="secondary" data-action="deptSheetExcel" data-dept="${esc(r.name)}">Excel</button></div>
+        <div class="narrow" style="align-self:end"><button class="gold" data-action="deptSheetWord" data-dept="${esc(r.name)}">Word</button></div>
+        <div class="narrow" style="align-self:end"><button data-action="deptFullPdf" data-dept="${esc(r.name)}">Download Full Report</button></div>
+      </div>
       <p class="small muted">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
       <p class="small muted">A print window will open for PDF — choose “Save as PDF” there. Excel (.xlsx) and Word (.docx) files download directly.</p>
     </div>`+
@@ -1431,7 +1517,7 @@ function buildDeptXlsx(r){
   add([S(r.hospital,2)],"K");
   add([S("Department Report — "+r.name,1)],"K");
   add([S("Period: "+r.period.label)],"K");
-  add([S("Report banayi gayi: "+fmtDateTime(r.generatedAt))],"K");
+  add([S("Generated: "+fmtDateTime(r.generatedAt))],"K");
   add([]);
   add([S("Summary",8)],"K");
   add([S("Total Income ("+r.incCount+" entries)",1),null,null,null,N(r.inc,5)]);
@@ -1616,7 +1702,7 @@ ${head}${body}</w:tbl>`;
 ${p(r.hospital,{bold:true,size:36,color:"1565C0",spaceAfter:60})}
 ${p("Department Report — "+r.name,{bold:true,size:28,spaceAfter:60})}
 ${p("Period: "+r.period.label,{size:20,spaceAfter:40})}
-${p("Report banayi gayi: "+fmtDateTime(r.generatedAt),{size:18,color:"5B6B7D",spaceAfter:200})}
+${p("Generated: "+fmtDateTime(r.generatedAt),{size:18,color:"5B6B7D",spaceAfter:200})}
 ${summary}
 ${p("Date-wise summary",{bold:true,size:24,color:"1565C0",spaceAfter:80})}
 ${dateWise}
@@ -1670,10 +1756,10 @@ function sampleLedgerRowsHtml(list,showDept){
 <td class="amt bal${balance<0?" neg":""}">${fmtPlain(balance)}</td></tr>`;
   }).join("");
 }
-function sampleReportHtml(o){
+function sampleReportDocument(title,framesHtml){
   return `<!DOCTYPE html>
-<html lang="ur"><head><meta charset="UTF-8">
-<title>${esc(o.hospital)} \u2014 ${esc(o.banner)} \u2014 ${esc(o.department)}</title>
+<html lang="en"><head><meta charset="UTF-8">
+<title>${esc(title)}</title>
 <style>
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:'Liberation Sans','DejaVu Sans',Arial,sans-serif;color:#1a1a2e;margin:24px;background:#fff}
@@ -1707,12 +1793,17 @@ color:#777;border-top:1px solid #ddd;padding-top:10px;margin-top:36px}
 border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
 .muted{color:#5b6b7d}
 @page{size:A4 portrait;margin:12mm}
-@media print{.toolbar{display:none}body{margin:0}thead{display:table-header-group}
+.sheetPage{margin-bottom:28px}
+@media print{.toolbar{display:none}body{margin:0}.sheetPage{page-break-after:always;margin-bottom:0}.sheetPage:last-child{page-break-after:auto}thead{display:table-header-group}
 tr{page-break-inside:avoid}.netbar,.signs{page-break-inside:avoid}}
 </style></head><body>
 <div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button>
-<span class="muted"> Choose \u201cSave as PDF\u201d in the print dialog.</span></div>
-<div class="frame">
+<span class="muted"> Scroll to preview every sheet. Choose \u201cSave as PDF\u201d in the print dialog.</span></div>
+${framesHtml}
+</body></html>`;
+}
+function sampleReportFrame(o){
+  return `<div class="frame">
 <h1>${esc(o.hospital)}</h1>
 ${o.address?`<div class="addr">${esc(o.address)}</div>`:""}
 <div class="banner"><span>${esc(o.banner)}</span></div>
@@ -1726,7 +1817,7 @@ ${o.address?`<div class="addr">${esc(o.address)}</div>`:""}
 <th class="amt">Balance (PKR)</th></tr></thead>
 <tbody>${o.rowsHtml}
 <tr class="total"><td colspan="2">${esc(o.totalLabel)}</td>
-<td class="amt">${fmtPlain(o.inc)}</td><td class="amt">${fmtPlain(o.exp)}</td>
+<td class="amt">${o.inc==null?"\u2014":fmtPlain(o.inc)}</td><td class="amt">${o.exp==null?"\u2014":fmtPlain(o.exp)}</td>
 <td class="amt"></td></tr></tbody></table>
 <div class="netbar"><span>${esc(o.netLabel)}</span>
 <span>PKR ${fmtPlain(o.net)}</span></div>
@@ -1739,8 +1830,11 @@ ${o.extraHtml||""}
 <div><div class="line">Approved by<br><span class="sub">Medical Superintendent</span></div></div>
 </div>
 <div class="footer"><span>${esc(o.footer)}</span><span>CarePlus</span></div>
-</div>
-</body></html>`;
+</div>`;
+}
+function sampleReportHtml(o){
+  return sampleReportDocument(o.hospital+" \u2014 "+o.banner+" \u2014 "+o.department,
+    '<div class="sheetPage">'+sampleReportFrame(o)+'</div>');
 }
 function deptReportHtml(r){
   const banner=r.period.key==="year"?"YEARLY REPORT"
@@ -1881,7 +1975,7 @@ function buildPeriodXlsx(r){
     merges.push("A"+row+":I"+row);return row};
   add([S(r.hospital,2)],"J");
   add([S(r.title+" — "+r.periodLabel,1)],"J");
-  add([S("Report banayi gayi: "+fmtDateTime(r.generatedAt))],"J");
+  add([S("Generated: "+fmtDateTime(r.generatedAt))],"J");
   add([]);
   add([S("Summary",8)],"J");
   summaryRow("Total Income ("+r.incCount+" entries)",r.inc);
@@ -2087,7 +2181,7 @@ ${head}${body}</w:tbl>`;
 <w:body>
 ${p(r.hospital,{bold:true,size:36,color:"1565C0",spaceAfter:60})}
 ${p(r.title+" — "+r.periodLabel,{bold:true,size:28,spaceAfter:60})}
-${p("Report banayi gayi: "+fmtDateTime(r.generatedAt),{size:18,color:"5B6B7D",spaceAfter:200})}
+${p("Generated: "+fmtDateTime(r.generatedAt),{size:18,color:"5B6B7D",spaceAfter:200})}
 ${summary}
 ${heading("Expenses — "+r.periodLabel+" ("+r.expCount+" entries)")}
 ${entryTable(r.expenses,"TOTAL EXPENSES",r.exp,"No expense entries in this period.")}
@@ -2154,7 +2248,7 @@ function periodReportHtml(r){
   const dateRows=r.byDate.map(d=>`<tr><td>${prettyDate(d.day)} (${dayToDate(d.day)})</td>
     ${moneyCell(d.inc)}${moneyCell(d.exp)}${moneyCell(d.net)}<td class="amt">${d.count}</td></tr>`).join("");
   return `<!DOCTYPE html>
-<html lang="ur"><head><meta charset="UTF-8">
+<html lang="en"><head><meta charset="UTF-8">
 <title>${esc(r.hospital)} — ${esc(r.title)} ${esc(r.periodLabel)}</title>
 <style>
 body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#17212e;margin:24px}
@@ -2175,7 +2269,7 @@ tr{page-break-inside:avoid}}
 <span class="muted"> Choose “Save as PDF” in the print dialog.</span></div>
 <h1>${esc(r.hospital)}</h1>
 <h2>${esc(r.title)} — ${esc(r.periodLabel)}</h2>
-<div class="muted">Report banayi gayi: ${esc(fmtDateTime(r.generatedAt))}</div>
+<div class="muted">Generated: ${esc(fmtDateTime(r.generatedAt))}</div>
 <h3>Summary</h3>
 <table><tr><th>Summary</th><th class="amt">Amount</th></tr>
 <tr><td>Total Income (${r.incCount} entries)</td>${moneyCell(r.inc)}</tr>
@@ -2213,7 +2307,7 @@ function previewHtml(html){
     msg("Preview window did not open (popups blocked) — report downloaded as HTML file.","info");
     return;}
   w.document.open();w.document.write(html);w.document.close();w.focus();
-  msg("Report preview is open — page-wise dekhen, Print / Save as PDF wahan se hoga.","ok");
+  msg("Report preview is open — scroll page by page; Print / Save as PDF is available there.","ok");
 }
 function printPeriodReport(r){
   const html=periodReportHtml(r);
@@ -2246,6 +2340,244 @@ function exportPeriodReport(kind,format,arg){
   }catch(e){
     msg("Report download failed: "+e.message,"err");
   }
+}
+
+/* ---------- Report sheets: Income / Expense / Summary (v4.9) ----------
+   Every report (daily/monthly/yearly period report and department
+   report) can be downloaded as one selected sheet only, or as the
+   full report with all three sheets. Sample 1 style, department
+   header, full amounts, expense reason in brackets. Totals come
+   from the same integer-paisa lists as the screen. */
+function sheetModel(r){
+  const isDept=!!r.name&&!!r.period;
+  const list=r.list||[];
+  const incomes=r.incomes||list.filter(e=>e.type==="income");
+  const expenses=r.expenses||list.filter(e=>e.type==="expense");
+  const inc=sum(incomes),exp=sum(expenses);
+  let deptRows=r.deptRows||null;
+  if(!deptRows){
+    deptRows=[{name:r.name,inc,exp,net:inc-exp,
+      incCount:incomes.length,expCount:expenses.length}];
+  }
+  const bannerBase=isDept
+    ?(r.period.key==="year"?"YEARLY":r.period.key==="month"?"MONTHLY":"DEPARTMENT")
+    :(r.kind==="daily"?"DAILY":r.kind==="yearly"?"YEARLY":"MONTHLY");
+  return{isDept,list,incomes,expenses,inc,exp,net:inc-exp,deptRows,
+    byDate:r.byDate||[],hospital:r.hospital||state.hospitalName||"CarePlus",
+    department:isDept?r.name:(r.deptName||"All Departments"),
+    periodLabel:isDept?r.period.label:r.periodLabel,
+    bannerBase,generatedAt:r.generatedAt||Date.now(),
+    reportNoBase:"CP/"+(isDept?r.period.slug:r.slug)+"-"+
+      ((isDept?r.name:r.deptName||"ALL").replace(/[^A-Za-z0-9]/g,"").slice(0,4).toUpperCase()||"ALL"),
+    filenameBase:isDept?deptReportFilename(r,"").replace(/\.$/,""):r.filenameBase,
+    showDept:!isDept&&!r.deptName};
+}
+function sheetTotals(m){
+  return{income:sum(m.incomes),expense:sum(m.expenses),
+    net:sum(m.incomes)-sum(m.expenses),
+    incomeCount:m.incomes.length,expenseCount:m.expenses.length};
+}
+function summaryRowsHtml(m){
+  if(!m.deptRows.length)return '<tr><td colspan="5">No entries in this period.</td></tr>';
+  return m.deptRows.map((d,i)=>`<tr class="${i%2?"zebra":""}">
+<td class="nowrap">—</td><td><b>${esc(d.name)}</b>
+<div class="small">${d.incCount} income, ${d.expCount} expense entries</div></td>
+<td class="amt">${fmtPlain(d.inc)}</td><td class="amt">${fmtPlain(d.exp)}</td>
+<td class="amt bal${d.net<0?" neg":""}">${fmtPlain(d.net)}</td></tr>`).join("");
+}
+function sheetFrame(m,sheet){
+  const t=sheetTotals(m);
+  const common={hospital:m.hospital,department:m.department,
+    period:m.periodLabel,generated:fmtDateTime(m.generatedAt),
+    footer:m.hospital+" \u2014 "+m.bannerBase+" REPORT ("+m.department+") \u2014 "+m.periodLabel};
+  if(sheet==="income")return sampleReportFrame({...common,
+    banner:m.bannerBase+" INCOME SHEET",
+    reportNo:m.reportNoBase+"-INC",
+    rowsHtml:sampleLedgerRowsHtml(m.incomes,m.showDept),
+    totalLabel:"TOTAL INCOME — "+m.department.toUpperCase(),
+    inc:t.income,exp:null,net:t.income,netLabel:"TOTAL INCOME"});
+  if(sheet==="expense")return sampleReportFrame({...common,
+    banner:m.bannerBase+" EXPENSE SHEET",
+    reportNo:m.reportNoBase+"-EXP",
+    rowsHtml:sampleLedgerRowsHtml(m.expenses,m.showDept),
+    totalLabel:"TOTAL EXPENSE — "+m.department.toUpperCase(),
+    inc:null,exp:t.expense,net:t.expense,netLabel:"TOTAL EXPENSE"});
+  const dateRows=m.byDate.map(d=>`<tr><td>${prettyDate(d.day)} (${dayToDate(d.day)})</td>
+    <td class="amt">${fmtPlain(d.inc)}</td><td class="amt">${fmtPlain(d.exp)}</td>
+    <td class="amt">${fmtPlain(d.net)}</td><td class="amt">${d.count}</td></tr>`).join("");
+  const extraHtml=m.byDate.length?`<h3>Date-wise summary</h3>
+<table class="ledger"><thead><tr><th>Date</th><th class="amt">Income</th>
+<th class="amt">Expense</th><th class="amt">Net</th>
+<th class="amt">Entries</th></tr></thead>
+<tbody>${dateRows}
+<tr class="total"><td>Total</td><td class="amt">${fmtPlain(t.income)}</td>
+<td class="amt">${fmtPlain(t.expense)}</td><td class="amt">${fmtPlain(t.net)}</td>
+<td class="amt">${t.incomeCount+t.expenseCount}</td></tr></tbody></table>`:"";
+  return sampleReportFrame({...common,
+    banner:m.bannerBase+" SUMMARY SHEET",
+    reportNo:m.reportNoBase+"-SUM",
+    rowsHtml:summaryRowsHtml(m),
+    totalLabel:"TOTAL — "+m.department.toUpperCase(),
+    inc:t.income,exp:t.expense,net:t.net,
+    netLabel:"NET INCOME FOR THE PERIOD",extraHtml});
+}
+function sheetsHtml(r,sheet){
+  const m=sheetModel(r);
+  const sheets=sheet==="full"?["income","expense","summary"]:[sheet];
+  const title=m.hospital+" \u2014 "+m.bannerBase+" REPORT \u2014 "+m.department+
+    (sheet==="full"?" (Full Report)":" ("+sheet[0].toUpperCase()+sheet.slice(1)+" Sheet)");
+  return sampleReportDocument(title,
+    sheets.map(s=>`<div class="sheetPage">${sheetFrame(m,s)}</div>`).join(""));
+}
+function sheetFilename(r,sheet,ext){
+  const m=sheetModel(r);
+  return m.filenameBase+"_"+(sheet==="full"?"Full_Report":
+    sheet[0].toUpperCase()+sheet.slice(1)+"_Sheet")+"."+ext;
+}
+function buildSheetsXlsx(r,sheet){
+  const m=sheetModel(r),t=sheetTotals(m);
+  const S=(v,s)=>({v:String(v??""),t:"s",s:s||0});
+  const N=(paisa,s)=>({v:paisaToDecimalString(paisa),t:"n",s:s==null?4:s});
+  const entryRows=(list,totalLabel,total)=>{
+    const rows=[[S(m.hospital,2)],[S(m.bannerBase+" REPORT — "+m.department,1)],
+      [S("Period: "+m.periodLabel)],[S("Generated: "+fmtDateTime(m.generatedAt))],[],
+      ["Date","Department","Category","Description","Receipt/Voucher","Vendor/Payee","Payment Method","Amount (Rs)"].map(h=>S(h,3))];
+    for(const e of list)rows.push([S(dayToDate(e.dateEpochDay),6),S(e.departmentName,7),
+      S(e.category,7),S(e.type==="expense"?"Expense "+expenseReasonBracket(e):(e.description||e.category||"Income"),7),
+      S(e.receiptNumber||e.voucherNumber||"",6),S(e.vendorPayee||"",7),
+      S(e.paymentMethod||"",6),N(paisaOf(e))]);
+    rows.push([S(totalLabel+" ("+list.length+" entries)",8),S("",8),S("",8),S("",8),
+      S("",8),S("",8),S("",8),N(total,5)]);
+    return rows;
+  };
+  const summaryRows=()=>{
+    const rows=[[S(m.hospital,2)],[S(m.bannerBase+" SUMMARY SHEET — "+m.department,1)],
+      [S("Period: "+m.periodLabel)],[S("Generated: "+fmtDateTime(m.generatedAt))],[],
+      ["Department","Income (Rs)","Expense (Rs)","Net (Rs)","Entries"].map(h=>S(h,3))];
+    for(const d of m.deptRows)rows.push([S(d.name,7),N(d.inc),N(d.exp),N(d.net),
+      S(String(d.incCount+d.expCount),6)]);
+    rows.push([S("TOTAL",8),N(t.income,5),N(t.expense,5),N(t.net,5),
+      S(String(t.incomeCount+t.expenseCount),6)]);
+    rows.push([],[S("Date-wise summary",1)],
+      ["Date","Income (Rs)","Expense (Rs)","Net (Rs)","Entries"].map(h=>S(h,3)));
+    for(const d of m.byDate)rows.push([S(dayToDate(d.day),6),N(d.inc),N(d.exp),
+      N(d.net),S(String(d.count),6)]);
+    return rows;
+  };
+  const defs={income:{name:"Income Sheet",rows:()=>entryRows(m.incomes,"TOTAL INCOME",t.income),
+      widths:[13,24,20,44,16,20,16,16]},
+    expense:{name:"Expense Sheet",rows:()=>entryRows(m.expenses,"TOTAL EXPENSE",t.expense),
+      widths:[13,24,20,44,16,20,16,16]},
+    summary:{name:"Summary Sheet",rows:summaryRows,widths:[30,18,18,18,12]}};
+  const keys=sheet==="full"?["income","expense","summary"]:[sheet];
+  const colName=i=>{let s="";i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+  const sheetXml=def=>{
+    const rows=def.rows();
+    const body=rows.map((row,ri)=>`<row r="${ri+1}">`+row.map((c,ci)=>{
+      const ref=colName(ci)+(ri+1);
+      return c.t==="n"?`<c r="${ref}" s="${c.s}"><v>${c.v}</v></c>`
+        :`<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(c.v)}</t></is></c>`;
+    }).join("")+"</row>").join("");
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${def.widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${body}</sheetData><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  };
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF1565C0"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1565C0"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EFF8"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFD7DEE8"/></left><right style="thin"><color rgb="FFD7DEE8"/></right><top style="thin"><color rgb="FFD7DEE8"/></top><bottom style="thin"><color rgb="FFD7DEE8"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files=[
+    {name:"[Content_Types].xml",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${keys.map((k,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {name:"_rels/.rels",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:"xl/workbook.xml",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${keys.map((k,i)=>`<sheet name="${defs[k].name}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`},
+    {name:"xl/_rels/workbook.xml.rels",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${keys.map((k,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${keys.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    ...keys.map((k,i)=>({name:"xl/worksheets/sheet"+(i+1)+".xml",text:sheetXml(defs[k])})),
+    {name:"xl/styles.xml",text:styles}];
+  return zipStore(files);
+}
+function buildSheetsDocx(r,sheet){
+  const m=sheetModel(r),t=sheetTotals(m);
+  const p=(text,o)=>{o=o||{};
+    const rPr=(o.bold?"<w:b/>":"")+(o.size?`<w:sz w:val="${o.size}"/>`:"")+
+      (o.color?`<w:color w:val="${o.color}"/>`:"");
+    const pPr=(o.align?`<w:jc w:val="${o.align}"/>`:"")+
+      (o.spaceAfter!=null?`<w:spacing w:after="${o.spaceAfter}"/>`:"")+
+      (o.pageBreakBefore?"<w:pageBreakBefore/>":"");
+    return `<w:p>${pPr?`<w:pPr>${pPr}</w:pPr>`:""}<w:r>${rPr?`<w:rPr>${rPr}</w:rPr>`:""}<w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`};
+  const cell=(paras,o)=>{o=o||{};
+    const tcPr=(o.width?`<w:tcW w:w="${o.width}" w:type="dxa"/>`:"")+
+      (o.shade?`<w:shd w:val="clear" w:fill="${o.shade}"/>`:"");
+    return `<w:tc>${tcPr?`<w:tcPr>${tcPr}</w:tcPr>`:""}${paras.join("")}</w:tc>`};
+  const table=(headers,bodyRows,widths)=>{
+    const head=`<w:tr>${headers.map((h,i)=>cell(
+      [p(h,{bold:true,size:18,color:"FFFFFF",align:"center",spaceAfter:0})],
+      {width:widths[i],shade:"0B2A5B"})).join("")}</w:tr>`;
+    const body=bodyRows.map(row=>`<w:tr>${row.cells.map((c,i)=>cell(c,
+      {width:widths[i],shade:row.shade})).join("")}</w:tr>`).join("");
+    return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(b=>`<w:${b} w:val="single" w:sz="4" w:color="D7DEE8"/>`).join("")}</w:tblBorders></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${head}${body}</w:tbl>`};
+  const money=(paisa,bold)=>[p(fmt(paisa),{bold:!!bold,size:18,align:"right",spaceAfter:0})];
+  const text=(txt,bold,align)=>[p(txt,{bold:!!bold,size:18,align:align||"left",spaceAfter:0})];
+  const head=(title,first)=>p(m.hospital,{bold:true,size:36,color:"0B2A5B",spaceAfter:60,pageBreakBefore:!first})+
+    p(title+" — "+m.department,{bold:true,size:28,spaceAfter:60})+
+    p("Period: "+m.periodLabel,{size:20,spaceAfter:40})+
+    p("Generated: "+fmtDateTime(m.generatedAt),{size:18,color:"5B6B7D",spaceAfter:200});
+  const entrySheet=(title,list,total,first)=>head(title,first)+
+    table(["Date","Department","Description","Amount"],
+      (list.length?list.map(e=>({cells:[text(dayToDate(e.dateEpochDay)),
+        text(e.departmentName),
+        [p(e.type==="expense"?"Expense "+expenseReasonBracket(e):(e.description||e.category||"Income"),{bold:true,size:18,spaceAfter:0})]
+          .concat(entryDetailLines(e).map(l=>p(l,{size:16,color:"5B6B7D",spaceAfter:0}))),
+        money(paisaOf(e))]}))
+        :[{cells:[text("No entries in this period."),text(""),text(""),text("")]}])
+      .concat([{cells:[text("TOTAL ("+list.length+" entries)",true),text(""),text(""),
+        money(total,true)],shade:"E8EFF8"}]),
+      [1800,2800,6200,2200]);
+  const summarySheet=first=>head(m.bannerBase+" SUMMARY SHEET",first)+
+    table(["Department","Income","Expense","Net","Entries"],
+      m.deptRows.map(d=>({cells:[text(d.name),money(d.inc),money(d.exp),money(d.net),
+        text(String(d.incCount+d.expCount),false,"center")]}))
+      .concat([{cells:[text("TOTAL",true),money(t.income,true),money(t.expense,true),
+        money(t.net,true),text(String(t.incomeCount+t.expenseCount),true,"center")],
+        shade:"E8EFF8"}]),
+      [4200,2400,2400,2400,1400])+
+    p("NET INCOME FOR THE PERIOD: "+fmt(t.net),{bold:true,size:22,color:"0B2A5B",spaceAfter:80});
+  const keys=sheet==="full"?["income","expense","summary"]:[sheet];
+  const body=keys.map((k,i)=>k==="income"
+    ?entrySheet(m.bannerBase+" INCOME SHEET",m.incomes,t.income,i===0)
+    :k==="expense"?entrySheet(m.bannerBase+" EXPENSE SHEET",m.expenses,t.expense,i===0)
+    :summarySheet(i===0)).join("")+
+    p("CarePlus Hospital Accounts — deleted entries are not included in this report.",
+      {size:16,color:"5B6B7D",spaceAfter:0});
+  const documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567"/></w:sectPr></w:body></w:document>`;
+  return zipStore([
+    {name:"[Content_Types].xml",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
+    {name:"_rels/.rels",text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+    {name:"word/document.xml",text:documentXml}]);
+}
+function exportSheets(r,sheet,format){
+  try{
+    if(format==="preview"){previewHtml(sheetsHtml(r,sheet));return}
+    if(format==="pdf"){
+      const html=sheetsHtml(r,sheet);
+      const w=window.open("","_blank");
+      if(!w){downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
+          sheetFilename(r,sheet,"html"));
+        msg("The print window did not open (popups are blocked), so the report was downloaded as an HTML file. Open it and use Print / Save as PDF.","info");
+        return}
+      w.document.open();w.document.write(html);w.document.close();
+      setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400);
+      msg("The PDF print window is open — choose “Save as PDF” there.","ok");
+    }else if(format==="excel"){
+      downloadBlob(new Blob([buildSheetsXlsx(r,sheet)],{type:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
+        sheetFilename(r,sheet,"xlsx"));
+      msg("Excel report downloaded ("+(sheet==="full"?"full report, 3 sheets":sheet+" sheet only")+").","ok");
+    }else{
+      downloadBlob(new Blob([buildSheetsDocx(r,sheet)],{type:
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),
+        sheetFilename(r,sheet,"docx"));
+      msg("Word report downloaded ("+(sheet==="full"?"full report, 3 sheets":sheet+" sheet only")+").","ok");
+    }
+  }catch(e){msg("Report download failed: "+e.message,"err")}
+}
+function currentSheetReport(){
+  const kind=$("sheetKind")?$("sheetKind").value:"monthly";
+  return periodReport(kind);
 }
 
 /* ---------- WhatsApp share (format picker: PDF / Excel / Word) ----------
@@ -2400,9 +2732,13 @@ function render(){
   $("dashDeptCards").innerHTML=deptCardsHtml(dashList,dashDeptSel||null);
 
   /* Entries + search/filters */
+  renderCategories();
   const q=$("searchBox").value,tf=$("typeFilter").value,df=$("deptFilter").value,
-        mf=$("monthFilter").value,dtf=$("dateFilter").value;
+        mf=$("monthFilter").value,dtf=$("dateFilter").value,
+        cf=$("catFilter")?$("catFilter").value:"",pf=$("payFilter")?$("payFilter").value:"";
   const filtered=all.filter(e=>(!tf||e.type===tf)&&(!df||deptMergeKey(e.departmentName)===deptMergeKey(df))&&
+    (!cf||catKeyOf(e.category)===catKeyOf(cf))&&
+    (!pf||catKeyOf(e.paymentMethod)===catKeyOf(pf))&&
     (!mf||dayToDate(e.dateEpochDay).startsWith(mf))&&
     (!dtf||dayToDate(e.dateEpochDay)===dtf)&&entryMatches(e,q));
   const CAP=1000;
@@ -2433,7 +2769,7 @@ function render(){
   const selDay=epochDayStr(dailyStr);
   const selList=all.filter(e=>e.dateEpochDay===selDay);
   const sInc=sum(selList.filter(e=>e.type==="income")),sExp=sum(selList.filter(e=>e.type==="expense"));
-  $("dailyHeading").textContent=prettyDate(selDay)+" ("+dailyStr+") ka hisaab";
+  $("dailyHeading").textContent=prettyDate(selDay)+" ("+dailyStr+") — Daily Accounts";
   $("dailyInc").textContent=fmt(sInc);$("dailyExp").textContent=fmt(sExp);
   $("dailyBal").textContent=fmt(sInc-sExp);
   $("dailyDeptTable").innerHTML=deptTable(selList,true);
@@ -2538,18 +2874,346 @@ function exportCsv(list,filename){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
+/* ---------- Custom categories everywhere (v4.9) ----------
+   Income / Expense / Payment categories live in the synced state:
+   incomeCategories, expenseCategories, paymentCategories (same JSON
+   document as Android). Every category dropdown offers
+   "+ Add New Category". Names are unique case-insensitively.
+   Rename/delete only changes the category list — old entries keep
+   their original category text. A deleted/renamed category stays in
+   the list as a tombstone (deleted:true, newer updatedAt) so the
+   change syncs and merge cannot resurrect it. */
+const CAT_KEYS={income:"incomeCategories",expense:"expenseCategories",payment:"paymentCategories"};
+const CAT_LABELS={income:"Income",expense:"Expense",payment:"Payment"};
+const PAYMENT_DEFAULTS=["Cash","Bank Transfer","Card","Cheque","Other"];
+const ADD_CAT_VALUE="__add_new_category__";
+function catKeyOf(name){return String(name??"").trim().toLowerCase().replace(/\s+/g," ")}
+function catRawList(kind){const k=CAT_KEYS[kind];if(!Array.isArray(state[k]))state[k]=[];return state[k]}
+function catIsDeleted(c){return !!(c&&(c.deleted===true||c.isActive===false))}
+function catNames(kind){
+  const names=[],seen=new Set();
+  const push=n=>{const name=String(n??"").trim(),k=catKeyOf(name);
+    if(name&&!seen.has(k)){seen.add(k);names.push(name)}};
+  if(kind==="payment")for(const n of PAYMENT_DEFAULTS){
+    const tomb=catRawList(kind).find(c=>catKeyOf(c.name)===catKeyOf(n));
+    if(!catIsDeleted(tomb))push(n);
+  }
+  for(const c of catRawList(kind))if(c&&!catIsDeleted(c))push(c.name);
+  return names;
+}
+function catExists(kind,name){
+  const k=catKeyOf(name);
+  return catNames(kind).some(n=>catKeyOf(n)===k);
+}
+function addCategory(kind,name){
+  name=String(name??"").trim().replace(/\s+/g," ");
+  if(!name)return{ok:false,error:"Enter a category name."};
+  if(catExists(kind,name))
+    return{ok:false,error:"This "+CAT_LABELS[kind].toLowerCase()+" category already exists: "+name};
+  const now=Date.now(),list=catRawList(kind);
+  const old=list.find(c=>catKeyOf(c.name)===catKeyOf(name));
+  if(old){old.name=name;old.deleted=false;old.isActive=true;old.custom=true;old.updatedAt=now}
+  else list.push({name,isActive:true,custom:true,createdAt:now,updatedAt:now});
+  return{ok:true,name};
+}
+function renameCategory(kind,oldName,newName){
+  newName=String(newName??"").trim().replace(/\s+/g," ");
+  if(!newName)return{ok:false,error:"Enter a category name."};
+  if(catKeyOf(newName)===catKeyOf(oldName))return{ok:true,name:oldName};
+  if(catExists(kind,newName))
+    return{ok:false,error:"This category already exists: "+newName};
+  const now=Date.now(),list=catRawList(kind);
+  let old=list.find(c=>catKeyOf(c.name)===catKeyOf(oldName));
+  if(!old){old={name:oldName,createdAt:now};list.push(old)}
+  old.deleted=true;old.isActive=false;old.updatedAt=now;
+  const res=addCategory(kind,newName);
+  return res.ok?{ok:true,name:newName}:res;
+}
+function deleteCategory(kind,name){
+  const now=Date.now(),list=catRawList(kind);
+  let old=list.find(c=>catKeyOf(c.name)===catKeyOf(name));
+  if(!old){old={name,createdAt:now};list.push(old)}
+  old.deleted=true;old.isActive=false;old.updatedAt=now;
+  return{ok:true};
+}
+function mergeCategoryLists(x,y){
+  const m=new Map();
+  for(const i of[...(x||[]),...(y||[])]){
+    if(!i)continue;
+    const k=catKeyOf(i.name);if(!k)continue;
+    const item={...i,name:String(i.name).trim()};
+    const old=m.get(k);
+    if(!old){m.set(k,item);continue}
+    const iu=Number(item.updatedAt||0),ou=Number(old.updatedAt||0);
+    if(iu>ou||(iu===ou&&catIsDeleted(item)&&!catIsDeleted(old)))m.set(k,item);
+  }
+  return[...m.values()];
+}
+function fillCatSelect(sel,kind,opts){
+  if(!sel)return;
+  opts=opts||{};
+  const names=catNames(kind);
+  if(opts.extra&&!names.some(n=>catKeyOf(n)===catKeyOf(opts.extra)))names.push(opts.extra);
+  sel.innerHTML=(opts.allLabel?`<option value="">${esc(opts.allLabel)}</option>`:"")+
+    (opts.placeholder?`<option value="">${esc(opts.placeholder)}</option>`:"")+
+    names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")+
+    `<option value="${ADD_CAT_VALUE}">+ Add New Category</option>`;
+  sel.dataset.catKind=kind;
+  if(opts.selected!=null)sel.value=opts.selected;
+  sel.dataset.prev=sel.value||"";
+}
+let pendingCatTarget=null; /* {kind,selectId} */
+function openAddCategory(kind,selectId){
+  pendingCatTarget={kind,selectId};
+  $("catDialogTitle").textContent="Add New "+CAT_LABELS[kind]+" Category";
+  $("newCatKind").value=kind;
+  $("newCatName").value="";
+  const d=$("categoryDialog");
+  if(d&&d.showModal&&!d.open)d.showModal();
+  setTimeout(()=>{try{$("newCatName").focus()}catch(e){}},50);
+}
+function refillCatTarget(kind,selectId,name){
+  const sel=selectId?$(selectId):null;
+  if(sel){
+    if(selectId==="catFilter")fillCatFilter(name);
+    else if(selectId==="payFilter")fillCatSelect(sel,"payment",{allLabel:"All Payment Methods",selected:name});
+    else if(selectId==="fCategory")fillCatSelect(sel,editing?editing.type:"income",{placeholder:"Select category",selected:name,extra:name});
+    else if(selectId==="fPay")fillCatSelect(sel,"payment",{selected:name,extra:name});
+    else if(selectId==="importCategory")fillCatSelect(sel,$("importType").value,{placeholder:"Default category (optional)",selected:name,extra:name});
+    else fillCatSelect(sel,kind,{selected:name,extra:name});
+    sel.value=name;sel.dataset.prev=name;
+  }
+  render();
+}
+function fillCatFilter(selected){
+  const sel=$("catFilter");if(!sel)return;
+  const tf=$("typeFilter")?$("typeFilter").value:"";
+  const kinds=tf?[tf]:["income","expense"];
+  const names=[],seen=new Set();
+  for(const kind of kinds)for(const n of catNames(kind)){
+    const k=catKeyOf(n);if(!seen.has(k)){seen.add(k);names.push(n)}}
+  const keep=selected!=null?selected:sel.value;
+  sel.innerHTML=`<option value="">All Categories</option>`+
+    names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")+
+    `<option value="${ADD_CAT_VALUE}">+ Add New Category</option>`;
+  sel.dataset.catKind=tf||"income";
+  if(keep===ADD_CAT_VALUE){sel.value=ADD_CAT_VALUE;return}
+  sel.value=names.some(n=>catKeyOf(n)===catKeyOf(keep))?keep:"";
+  sel.dataset.prev=sel.value;
+}
+function renderCategories(){
+  fillCatFilter();
+  const pay=$("payFilter");
+  if(pay){const keep=pay.value,prev=pay.dataset.prev||"";
+    fillCatSelect(pay,"payment",{allLabel:"All Payment Methods"});
+    if(keep===ADD_CAT_VALUE){pay.value=ADD_CAT_VALUE;pay.dataset.prev=prev}
+    else{pay.value=catNames("payment").some(n=>catKeyOf(n)===catKeyOf(keep))?keep:"";
+      pay.dataset.prev=pay.value}}
+  const imp=$("importCategory");
+  if(imp&&document.activeElement!==imp){const keep=imp.value;
+    fillCatSelect(imp,($("importType")&&$("importType").value)||"expense",
+      {placeholder:"Default category (optional)"});
+    imp.value=keep;imp.dataset.prev=keep;}
+  const impDept=$("importDept");
+  if(impDept&&document.activeElement!==impDept){const keep=impDept.value;
+    deptOptions(impDept,"Default department (optional)");impDept.value=keep;}
+  const box=$("catManage");if(!box)return;
+  box.innerHTML=["income","expense","payment"].map(kind=>{
+    const rows=catNames(kind).map(n=>{
+      const isDefault=kind==="payment"&&PAYMENT_DEFAULTS.some(d=>catKeyOf(d)===catKeyOf(n));
+      return `<tr><td>${esc(n)}${isDefault?' <span class="small muted">(built-in)</span>':""}</td>
+      <td class="actions">${isDefault?"":`<button type="button" class="secondary small" data-action="catRename" data-kind="${kind}" data-name="${esc(n)}">Rename</button>
+      <button type="button" class="danger small" data-action="catDelete" data-kind="${kind}" data-name="${esc(n)}">Delete</button>`}</td></tr>`;
+    }).join("");
+    return `<div><h4 style="margin:6px 0">${CAT_LABELS[kind]} Categories</h4>
+    <div class="tblWrap"><table>${rows||'<tr><td class="muted">No categories yet.</td></tr>'}</table></div>
+    <button type="button" class="secondary small" style="margin-top:8px" data-action="catAdd" data-kind="${kind}">+ Add New Category</button></div>`;
+  }).join("");
+}
+
+/* ---------- One-tab continuous entries (Save & Add Next) ----------
+   Each entry is saved to state + local cache immediately (offline
+   safe, syncs when online). The session list (uids) is kept in
+   localStorage per user/type, so closing the dialog loses nothing. */
+let sessionSaved={income:[],expense:[]};
+function sessionKey(type){return "careplus_session_"+(stateOwner||"local")+"_"+type}
+function loadSession(type){
+  try{const v=JSON.parse(localStorage.getItem(sessionKey(type))||"[]");
+    sessionSaved[type]=Array.isArray(v)?v:[]}catch(e){sessionSaved[type]=[]}
+  return sessionSaved[type];
+}
+function saveSession(type){
+  try{localStorage.setItem(sessionKey(type),JSON.stringify(sessionSaved[type]))}catch(e){}
+}
+function sessionEntries(type){
+  return loadSession(type).map(u=>findEntry(type,u)).filter(Boolean);
+}
+function renderSessionList(){
+  const box=$("sessionList");if(!box||!editing)return;
+  const type=editing.type,list=sessionEntries(type);
+  const total=sum(list);
+  box.innerHTML=`<h4 style="margin:14px 0 6px">Saved in this session (${list.length}) — Total ${fmt(total)}</h4>`+
+    (list.length?`<div class="tblWrap" style="max-height:220px;overflow:auto"><table>`+
+      list.map(e=>`<tr><td>✓</td><td>${prettyDate(e.dateEpochDay)}</td>
+        <td><b>${esc(e.description||e.category||"")}</b><div class="small muted">${esc(e.departmentName||"")} — ${esc(e.category||"")}</div></td>
+        <td class="amount">${fmt(paisaOf(e))}</td>
+        <td class="actions"><button type="button" class="secondary small" data-session-edit="${esc(e.uid)}">Edit</button>
+        <button type="button" class="danger small" data-session-delete="${esc(e.uid)}">Delete</button></td></tr>`).join("")+
+      `<tr class="totalRow"><td colspan="3">Running total</td><td class="amount">${fmt(total)}</td><td></td></tr></table></div>
+      <button type="button" class="secondary small" id="sessionClearBtn" style="margin-top:8px">Clear list (entries stay saved)</button>`
+    :'<p class="small muted" style="margin:0">Use “Save &amp; Add Next” to keep adding entries here without closing this tab.</p>');
+  const clear=$("sessionClearBtn");
+  if(clear)clear.onclick=()=>{sessionSaved[type]=[];saveSession(type);renderSessionList()};
+}
+function isDuplicateEntry(type,cand,excludeUid){
+  const key=type==="income"?"income":"expenses";
+  return (state[key]||[]).some(e=>e.uid!==excludeUid&&
+    e.dateEpochDay===cand.dateEpochDay&&
+    deptMergeKey(e.departmentName)===deptMergeKey(cand.departmentName)&&
+    catKeyOf(e.category)===catKeyOf(cand.category)&&
+    paisaOf(e)===cand.amountPaisa&&
+    catKeyOf(e.description)===catKeyOf(cand.description));
+}
+
+/* ---------- Calculator (safe parser, no eval) ---------- */
+function calcEval(expr){
+  const s=String(expr??"").replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+  if(!s||!/^[0-9+\-*/().%]+$/.test(s))throw new Error("Invalid expression");
+  let i=0;
+  const peek=()=>s[i];
+  function parseExpr(){let v=parseTerm();
+    while(peek()==="+"||peek()==="-"){const op=s[i++];const r=parseTerm();v=op==="+"?v+r:v-r}
+    return v}
+  function parseTerm(){let v=parseFactor();
+    while(peek()==="*"||peek()==="/"||peek()==="%"){const op=s[i++];const r=parseFactor();
+      if(op==="*")v=v*r;else if(op==="/"){if(r===0)throw new Error("Cannot divide by zero");v=v/r}
+      else{if(r===0)throw new Error("Cannot divide by zero");v=v%r}}
+    return v}
+  function parseFactor(){
+    if(peek()==="+"){i++;return parseFactor()}
+    if(peek()==="-"){i++;return -parseFactor()}
+    if(peek()==="("){i++;const v=parseExpr();
+      if(peek()!==")")throw new Error("Missing closing bracket");i++;return v}
+    const m=/^\d*\.?\d+/.exec(s.slice(i));
+    if(!m)throw new Error("Invalid expression");
+    i+=m[0].length;return Number(m[0]);
+  }
+  const v=parseExpr();
+  if(i!==s.length||!isFinite(v))throw new Error("Invalid expression");
+  return Math.round(v*100)/100;
+}
+let calcTargetId=null;
+function openCalculator(targetId){
+  calcTargetId=targetId||null;
+  $("calcDisplay").value=targetId&&$(targetId)?$(targetId).value||"":"";
+  $("calcResult").textContent="";
+  $("calcUseBtn").classList.toggle("hidden",!targetId);
+  const d=$("calcDialog");if(d&&d.showModal&&!d.open)d.showModal();
+}
+
+/* ---------- Scan / Import (CSV) — preview first, Confirm only ----------
+   Nothing is saved until Confirm Import is tapped. Duplicate rows
+   (same date/department/category/amount/description as an existing
+   entry or an earlier row) are flagged and skipped on confirm. */
+let importRows=[];
+function parseCsv(text){
+  const rows=[];let row=[],cell="",quoted=false;
+  const s=String(text??"").replace(/^\ufeff/,"");
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(quoted){
+      if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++}else quoted=false}
+      else cell+=ch;
+    }else if(ch==='"')quoted=true;
+    else if(ch===","){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&s[i+1]==="\n")i++;
+      row.push(cell);cell="";
+      if(row.some(c=>String(c).trim()!==""))rows.push(row);
+      row=[];
+    }else cell+=ch;
+  }
+  row.push(cell);
+  if(row.some(c=>String(c).trim()!==""))rows.push(row);
+  return rows;
+}
+function importRowToEntry(cells,head,defaults){
+  const get=(...names)=>{for(const n of names){const idx=head.indexOf(n);
+    if(idx>=0&&cells[idx]!=null&&String(cells[idx]).trim()!=="")return String(cells[idx]).trim()}return ""};
+  const typeRaw=get("type").toLowerCase();
+  const type=typeRaw.startsWith("inc")?"income":typeRaw.startsWith("exp")?"expense":defaults.type;
+  const dateRaw=get("date");
+  let dateStr="";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(dateRaw))dateStr=dateRaw;
+  else{const m=/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(dateRaw);
+    if(m)dateStr=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}
+  const amountPaisa=parseAmountToPaisa(get("amount (rs)","amount","amountpkr","rs"));
+  return{type,dateStr,
+    departmentName:canonicalDeptName(get("department","dept")||defaults.department),
+    category:get("category")||defaults.category,
+    description:get("description","note","details"),
+    amountPaisa,
+    paymentMethod:get("payment method","payment")||defaults.payment||"Cash",
+    receiptNumber:get("receipt/voucher","receipt","voucher")||null,
+    voucherNumber:get("receipt/voucher","voucher","receipt")||null,
+    vendorPayee:get("vendor/payee","vendor","payee")||null,
+    notes:get("notes")||null};
+}
+function validateImportRows(rows){
+  const seen=new Set();
+  for(const r of rows){
+    r.error="";
+    if(!r.dateStr)r.error="Missing/invalid date";
+    else if(r.dateStr>todayStr())r.error="Future date";
+    else if(r.amountPaisa==null||r.amountPaisa<0)r.error="Invalid amount";
+    else if(!r.departmentName)r.error="Missing department";
+    else if(!r.category)r.error="Missing category";
+    const cand={dateEpochDay:r.dateStr?epochDayStr(r.dateStr):0,
+      departmentName:r.departmentName,category:r.category,
+      amountPaisa:r.amountPaisa,description:r.description};
+    const sig=r.type+"|"+cand.dateEpochDay+"|"+deptMergeKey(cand.departmentName)+"|"+
+      catKeyOf(cand.category)+"|"+cand.amountPaisa+"|"+catKeyOf(cand.description);
+    r.duplicate=!r.error&&(seen.has(sig)||isDuplicateEntry(r.type,cand,null));
+    seen.add(sig);
+  }
+  return rows;
+}
+function renderImportPreview(){
+  const box=$("importPreview");if(!box)return;
+  const ok=importRows.filter(r=>!r.error&&!r.duplicate);
+  const dup=importRows.filter(r=>r.duplicate);
+  const bad=importRows.filter(r=>r.error);
+  const inc=sum(ok.filter(r=>r.type==="income").map(r=>({amountPaisa:r.amountPaisa})));
+  const exp=sum(ok.filter(r=>r.type==="expense").map(r=>({amountPaisa:r.amountPaisa})));
+  box.innerHTML=importRows.length?
+    `<p class="small"><b>Preview only — nothing is saved yet.</b> ${ok.length} row(s) ready
+     (Income ${fmt(inc)} | Expense ${fmt(exp)}), ${dup.length} duplicate(s) will be skipped,
+     ${bad.length} invalid row(s) will be skipped. Tap <b>Confirm Import</b> to save.</p>
+     <div class="tblWrap" style="max-height:300px;overflow:auto"><table>
+     <tr><th>Date</th><th>Type</th><th>Department</th><th>Category</th><th>Description</th><th class="amount">Amount</th><th>Status</th></tr>`+
+     importRows.slice(0,200).map(r=>`<tr><td>${esc(r.dateStr||"—")}</td><td>${esc(r.type)}</td>
+       <td>${esc(r.departmentName)}</td><td>${esc(r.category)}</td><td>${esc(r.description)}</td>
+       <td class="amount">${r.amountPaisa==null?"—":fmt(r.amountPaisa)}</td>
+       <td>${r.error?'<span class="red">'+esc(r.error)+"</span>":r.duplicate?'<span class="red">Duplicate — skip</span>':'<span class="green">Ready</span>'}</td></tr>`).join("")+
+     `</table></div>`+(importRows.length>200?'<p class="small muted">Showing first 200 rows; totals cover all rows.</p>':"")
+    :'<p class="small muted">Choose a CSV file to preview. Nothing is saved until you confirm.</p>';
+  const btn=$("importConfirmBtn");
+  if(btn)btn.disabled=!ok.length;
+}
+
 /* ---------- Entry add/edit/delete/restore ---------- */
 function openEntry(type,entry,lockedDept){
   editing={type,uid:entry?entry.uid:null};
   pendingBill=null;removeBillFlag=false;
-  $("entryTitle").textContent=(entry?"Edit ":"Nayi ")+(type==="income"?"Income":"Expense");
+  $("entryTitle").textContent=(entry?"Edit ":"New ")+(type==="income"?"Income":"Expense");
   $("fExtraLabel").textContent=type==="income"?"Receipt number":"Voucher number";
   $("fVendorWrap").classList.toggle("hidden",type!=="expense");
   $("fPatientWrap").classList.toggle("hidden",type!=="income");
   $("billSection").classList.toggle("hidden",type!=="expense");
   deptOptions($("fDept"),null,entry?entry.departmentName:lockedDept);
-  const cats=type==="income"?(state.incomeCategories||[]):(state.expenseCategories||[]);
-  $("catList").innerHTML=cats.map(c=>`<option value="${esc(c.name)}">`).join("");
+  fillCatSelect($("fCategory"),type,{placeholder:"Select category",
+    extra:entry?entry.category||"":""});
+  fillCatSelect($("fPay"),"payment",{extra:entry?entry.paymentMethod||"":""});
   $("fDate").value=entry?dayToDate(entry.dateEpochDay):($("dashDate").value||todayStr());
   $("fDate").max=todayStr();
   $("fAmount").value=entry?paisaToDecimalString(paisaOf(entry)):"";
@@ -2558,11 +3222,13 @@ function openEntry(type,entry,lockedDept){
      parta (dost, 25 Dec 2026). Save fDept.value hi parhta hai. */
   $("fDept").disabled=!!lockedDept;
   $("fCategory").value=entry?entry.category||"":"";
+  $("fCategory").dataset.prev=$("fCategory").value;
   $("fDesc").value=entry?entry.description||"":"";
   $("fExtra").value=entry?(type==="income"?entry.receiptNumber:entry.voucherNumber)||"":"";
   $("fVendor").value=entry?entry.vendorPayee||"":"";
   $("fPatient").value=entry&&entry.patientCount!=null?entry.patientCount:"";
   $("fPay").value=entry?entry.paymentMethod||"Cash":"Cash";
+  $("fPay").dataset.prev=$("fPay").value;
   $("fNotes").value=entry?entry.notes||"":"";
   $("fBill").value="";
   $("billPreview").classList.add("hidden");$("billPreview").removeAttribute("src");
@@ -2573,7 +3239,9 @@ function openEntry(type,entry,lockedDept){
     :"Choose a photo to attach a bill (optional).";
   $("billViewBtn").classList.toggle("hidden",!entry);
   $("billRemoveBtn").classList.toggle("hidden",!hasBill);
-  $("entryDialog").showModal();
+  loadSession(type);renderSessionList();
+  const dlg=$("entryDialog");
+  if(!dlg.open)dlg.showModal();
 }
 function findEntry(type,u){
   return (state[type==="income"?"income":"expenses"]||[]).find(e=>e.uid===u);
@@ -2688,6 +3356,31 @@ document.addEventListener("click",ev=>{
     dailyView="detail";$("dailyDate").value=ds;dailyFilter=ds;dailyLimit=60;render();
     window.scrollTo({top:0,behavior:"smooth"});
   }
+  else if(a==="catAdd")openAddCategory(b.dataset.kind,null);
+  else if(a==="catRename"){
+    const nn=prompt("Rename "+CAT_LABELS[b.dataset.kind]+" category (old entries keep the old name):",b.dataset.name);
+    if(nn==null)return;
+    const res=renameCategory(b.dataset.kind,b.dataset.name,nn);
+    if(!res.ok){msg(res.error,"err");return}
+    touch();msg("Category renamed to "+res.name+". Old entries are unchanged.","ok");
+  }
+  else if(a==="catDelete"){
+    if(!confirm("Delete category \""+b.dataset.name+"\"?\n\nOld entries keep this category name; it will only disappear from dropdowns."))return;
+    deleteCategory(b.dataset.kind,b.dataset.name);
+    touch();msg("Category deleted. Old entries are unchanged.","ok");
+  }
+  else if(a==="sheetPreview")exportSheets(currentSheetReport(),$("sheetSelect").value,"preview");
+  else if(a==="sheetPdf")exportSheets(currentSheetReport(),$("sheetSelect").value,"pdf");
+  else if(a==="sheetExcel")exportSheets(currentSheetReport(),$("sheetSelect").value,"excel");
+  else if(a==="sheetWord")exportSheets(currentSheetReport(),$("sheetSelect").value,"word");
+  else if(a==="fullPdf")exportSheets(currentSheetReport(),"full","pdf");
+  else if(a==="fullExcel")exportSheets(currentSheetReport(),"full","excel");
+  else if(a==="fullWord")exportSheets(currentSheetReport(),"full","word");
+  else if(a==="deptSheetPreview")exportSheets(deptReport(b.dataset.dept),$("deptSheetSelect").value,"preview");
+  else if(a==="deptSheetPdf")exportSheets(deptReport(b.dataset.dept),$("deptSheetSelect").value,"pdf");
+  else if(a==="deptSheetExcel")exportSheets(deptReport(b.dataset.dept),$("deptSheetSelect").value,"excel");
+  else if(a==="deptSheetWord")exportSheets(deptReport(b.dataset.dept),$("deptSheetSelect").value,"word");
+  else if(a==="deptFullPdf")exportSheets(deptReport(b.dataset.dept),"full","pdf");
   else if(a==="toggleDept"){
     const d=(state.departments||[]).find(x=>x.name===b.dataset.name);if(!d)return;
     if(d.isActive!==false){
@@ -2743,17 +3436,20 @@ $("billViewBtn").onclick=()=>{
     if(e)openBillViewer(e);
   }
 };
-$("entryForm").addEventListener("submit",async ev=>{
-  ev.preventDefault();
-  if(!(state.departments||[]).length){msg("Please add a department first.","err");return}
+async function saveEntryForm(keepOpen){
+  if(!$("fCategory").value||$("fCategory").value===ADD_CAT_VALUE){
+    msg("Please select a category, or add a new one from the dropdown.","err");return false}
+  if(!$("fPay").value||$("fPay").value===ADD_CAT_VALUE){
+    msg("Please select a payment method, or add a new one from the dropdown.","err");return false}
+  if(!(state.departments||[]).length){msg("Please add a department first.","err");return false}
   const type=editing.type,key=type==="income"?"income":"expenses",now=Date.now();
   const amountPaisa=parseAmountToPaisa($("fAmount").value);
-  if(amountPaisa==null||amountPaisa<0){msg("Enter a valid amount, 0, or nil (for example 1500 or 1500.50).","err");return}
-  if($("fDate").value>todayStr()){msg("The date cannot be in the future.","err");return}
+  if(amountPaisa==null||amountPaisa<0){msg("Enter a valid amount, 0, or nil (for example 1500 or 1500.50).","err");return false}
+  if($("fDate").value>todayStr()){msg("The date cannot be in the future.","err");return false}
   const old=editing.uid?findEntry(type,editing.uid):null;
   if(!old&&!deptIsActive($("fDept").value)){
     msg("Department "+canonicalDeptName($("fDept").value)+" is deactivated. Activate it from the Departments tab first.","err");
-    return;
+    return false;
   }
   /* Purani entry ke tamam fields (na-maloom bhi) mehfooz rehte hain. */
   const entry={...(old||{}),
@@ -2775,28 +3471,70 @@ $("entryForm").addEventListener("submit",async ev=>{
     entry.voucherNumber=$("fExtra").value.trim()||null;
     entry.vendorPayee=$("fVendor").value.trim()||null;
   }
-  const catsKey=type==="income"?"incomeCategories":"expenseCategories";
-  state[catsKey]=state[catsKey]||[];
-  if(entry.category&&!state[catsKey].some(c=>String(c.name).toLowerCase()===entry.category.toLowerCase()))
-    state[catsKey].push({name:entry.category,isActive:true,updatedAt:now});
+  if(isDuplicateEntry(type,entry,old?entry.uid:null)&&
+     !confirm("Possible duplicate entry: same date, department, category, amount and description already exist.\n\nSave anyway?"))
+    return false;
+  if(entry.category&&!catExists(type,entry.category))addCategory(type,entry.category);
+  if(entry.paymentMethod&&!catExists("payment",entry.paymentMethod))
+    addCategory("payment",entry.paymentMethod);
+  if(!Array.isArray(state[key]))state[key]=[];
   const i=state[key].findIndex(e=>e.uid===entry.uid);
   if(i>=0)state[key][i]=entry;else state[key].push(entry);
   const billToUpload=type==="expense"?pendingBill:null;
   const billToRemove=type==="expense"&&removeBillFlag&&!pendingBill;
   pendingBill=null;removeBillFlag=false;
-  $("entryDialog").close();touch();
+  loadSession(type);
+  if(!sessionSaved[type].includes(entry.uid))sessionSaved[type].push(entry.uid);
+  saveSession(type);
+  const carry={date:$("fDate").value,dept:$("fDept").value,
+    category:entry.category,pay:entry.paymentMethod,locked:$("fDept").disabled};
+  if(!keepOpen)$("entryDialog").close();
+  touch();
   if(billToUpload||billToRemove){
     $("entrySaveBtn").disabled=true;
     try{
       if(billToUpload){await uploadBill(entry.uid,billToUpload.base64);
         msg("Entry and bill photo saved.","ok")}
-      else{await deleteBillDoc(entry.uid);msg("Entry save, bill photo hat gayi.","ok")}
+      else{await deleteBillDoc(entry.uid);msg("Entry saved, bill photo removed.","ok")}
       render();
     }catch(e){
       msg("Entry saved, but the bill photo "+(billToUpload?"upload":"delete")+" failed: "+e.message+
         " — check your internet, edit the entry and try again.","err");
     }finally{$("entrySaveBtn").disabled=false}
-  }else msg("Entry saved.","ok");
+  }else msg(keepOpen?"Entry saved. Add the next entry.":"Entry saved.","ok");
+  if(keepOpen){
+    editing={type,uid:null};
+    $("entryTitle").textContent="New "+(type==="income"?"Income":"Expense");
+    $("fDate").value=carry.date;
+    deptOptions($("fDept"),null,carry.dept);
+    $("fDept").value=carry.dept;$("fDept").disabled=carry.locked;
+    fillCatSelect($("fCategory"),type,{placeholder:"Select category",selected:carry.category,extra:carry.category});
+    fillCatSelect($("fPay"),"payment",{selected:carry.pay,extra:carry.pay});
+    $("fAmount").value="";$("fDesc").value="";$("fExtra").value="";
+    $("fVendor").value="";$("fPatient").value="";$("fNotes").value="";
+    $("fBill").value="";$("billPreview").classList.add("hidden");
+    $("billStatus").textContent="Choose a photo to attach a bill (optional).";
+    $("billViewBtn").classList.add("hidden");$("billRemoveBtn").classList.add("hidden");
+    renderSessionList();
+    setTimeout(()=>{try{$("fAmount").focus()}catch(e){}},30);
+  }
+  return true;
+}
+$("entryForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  await saveEntryForm(false);
+});
+$("entrySaveNextBtn").onclick=async()=>{await saveEntryForm(true)};
+$("sessionList").addEventListener("click",ev=>{
+  const ed=ev.target.closest?ev.target.closest("[data-session-edit]"):null;
+  const del=ev.target.closest?ev.target.closest("[data-session-delete]"):null;
+  if(ed){const e=findEntry(editing.type,ed.dataset.sessionEdit);
+    if(e)openEntry(editing.type,e,$("fDept").disabled?e.departmentName:null);return}
+  if(del){const type=editing.type,u=del.dataset.sessionDelete;
+    deleteEntry(type,u);
+    if(!findEntry(type,u)){
+      sessionSaved[type]=loadSession(type).filter(x=>x!==u);saveSession(type)}
+    renderSessionList()}
 });
 $("entryCancelBtn").onclick=()=>$("entryDialog").close();
 $("addIncomeBtn").onclick=()=>openEntry("income");
@@ -2844,6 +3582,108 @@ $("billViewerFile").addEventListener("change",async()=>{
     $("billMeta").textContent="Upload failed: "+e.message;
   }finally{$("billViewerFile").value=""}
 });
+
+/* Category dropdowns: "+ Add New Category" opens the add dialog */
+document.addEventListener("change",ev=>{
+  const sel=ev.target;
+  if(!sel||sel.tagName!=="SELECT"||!sel.dataset||!sel.dataset.catKind)return;
+  if(sel.value===ADD_CAT_VALUE){
+    const kind=sel.id==="catFilter"
+      ?(($("typeFilter")&&$("typeFilter").value)||"income"):sel.dataset.catKind;
+    sel.value=sel.dataset.prev||"";
+    openAddCategory(kind,sel.id);
+  }else sel.dataset.prev=sel.value;
+});
+$("categoryCancelBtn").onclick=()=>{
+  pendingCatTarget=null;$("categoryDialog").close();
+};
+$("categoryForm").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const kind=$("newCatKind").value;
+  const res=addCategory(kind,$("newCatName").value);
+  if(!res.ok){msg(res.error,"err");return}
+  const target=pendingCatTarget;pendingCatTarget=null;
+  $("categoryDialog").close();
+  touch();
+  if(target)refillCatTarget(kind,target.selectId,res.name);
+  msg(CAT_LABELS[kind]+" category saved: "+res.name,"ok");
+});
+/* Calculator */
+$("calcBtn").onclick=()=>openCalculator(null);
+$("amountCalcBtn").onclick=()=>openCalculator("fAmount");
+$("calcCloseBtn").onclick=()=>$("calcDialog").close();
+function calcCompute(){
+  try{const v=calcEval($("calcDisplay").value);
+    $("calcResult").textContent="= "+v;return v}
+  catch(e){$("calcResult").textContent=e.message;return null}
+}
+document.querySelectorAll("[data-calc]").forEach(b=>{
+  b.onclick=()=>{
+    const k=b.dataset.calc,d=$("calcDisplay");
+    if(k==="C"){d.value="";$("calcResult").textContent=""}
+    else if(k==="back")d.value=d.value.slice(0,-1);
+    else if(k==="="){const v=calcCompute();if(v!=null)d.value=String(v)}
+    else d.value+=k;
+  };
+});
+$("calcDisplay").addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"){ev.preventDefault();const v=calcCompute();if(v!=null)$("calcDisplay").value=String(v)}
+});
+$("calcUseBtn").onclick=()=>{
+  const v=calcCompute();if(v==null)return;
+  if(calcTargetId&&$(calcTargetId))$(calcTargetId).value=String(v);
+  $("calcDialog").close();
+};
+/* Scan / Import CSV */
+$("importType").addEventListener("change",()=>renderCategories());
+$("importFile").addEventListener("change",async()=>{
+  const file=$("importFile").files&&$("importFile").files[0];
+  if(!file)return;
+  try{
+    const text=await file.text();
+    const rows=parseCsv(text);
+    if(!rows.length){msg("The CSV file is empty.","err");return}
+    const head=rows[0].map(h=>String(h).trim().toLowerCase());
+    const hasHead=head.some(h=>["date","type","department","category","description"].includes(h)||h.startsWith("amount"));
+    const defaults={type:$("importType").value,
+      department:$("importDept").value||"",
+      category:($("importCategory").value===ADD_CAT_VALUE?"":$("importCategory").value)||"",
+      payment:"Cash"};
+    const dataRows=hasHead?rows.slice(1):rows;
+    const useHead=hasHead?head:["date","type","department","category","description","amount (rs)"];
+    importRows=validateImportRows(dataRows.map(c=>importRowToEntry(c,useHead,defaults)));
+    renderImportPreview();
+    msg("Import preview ready — nothing is saved until you tap Confirm Import.","info");
+  }catch(e){msg("Could not read the CSV file: "+e.message,"err")}
+});
+$("importConfirmBtn").onclick=()=>{
+  const ok=importRows.filter(r=>!r.error&&!r.duplicate);
+  if(!ok.length){msg("No rows are ready to import.","err");return}
+  if(!confirm("Import "+ok.length+" entries now? Duplicates and invalid rows will be skipped."))return;
+  const now=Date.now();
+  if(!Array.isArray(state.income))state.income=[];
+  if(!Array.isArray(state.expenses))state.expenses=[];
+  if(!Array.isArray(state.departments))state.departments=[];
+  for(const r of ok){
+    if(r.departmentName&&!(state.departments||[]).some(d=>deptMergeKey(d.name)===deptMergeKey(r.departmentName)))
+      state.departments.push({name:r.departmentName,code:"",isActive:true,isDefault:false,createdAt:now,updatedAt:now});
+    if(r.category&&!catExists(r.type,r.category))addCategory(r.type,r.category);
+    if(r.paymentMethod&&!catExists("payment",r.paymentMethod))addCategory("payment",r.paymentMethod);
+    const entry={uid:uid(),dateEpochDay:epochDayStr(r.dateStr),
+      departmentName:r.departmentName,category:r.category,
+      description:r.description,amountPaisa:r.amountPaisa,
+      paymentMethod:r.paymentMethod,notes:r.notes,
+      createdAt:now,updatedAt:now};
+    if(r.type==="income"){entry.receiptNumber=r.receiptNumber;entry.patientCount=null;
+      state.income.push(entry)}
+    else{entry.voucherNumber=r.voucherNumber;entry.vendorPayee=r.vendorPayee;
+      state.expenses.push(entry)}
+  }
+  const skipped=importRows.length-ok.length;
+  importRows=[];$("importFile").value="";renderImportPreview();
+  touch();
+  msg("Import complete: "+ok.length+" entries saved"+(skipped?", "+skipped+" skipped (duplicate/invalid)":"")+".","ok");
+};
 
 /* ---------- Auth / setup ---------- */
 function showApp(){
@@ -2899,16 +3739,20 @@ function switchTab(name){
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["searchBox","typeFilter","deptFilter","monthFilter","dateFilter","dashDate","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept"]
+["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept"]
   .forEach(id=>$(id).addEventListener("input",render));
 $("clearFiltersBtn").onclick=()=>{
   $("searchBox").value="";$("typeFilter").value="";$("deptFilter").value="";
+  if($("catFilter"))$("catFilter").value="";if($("payFilter"))$("payFilter").value="";
   $("monthFilter").value="";$("dateFilter").value="";render();
 };
 $("exportEntriesBtn").onclick=()=>{
   const q=$("searchBox").value,tf=$("typeFilter").value,df=$("deptFilter").value,
         mf=$("monthFilter").value,dtf=$("dateFilter").value;
+  const cf=$("catFilter")?$("catFilter").value:"",pf=$("payFilter")?$("payFilter").value:"";
   const list=entries().filter(e=>(!tf||e.type===tf)&&(!df||deptMergeKey(e.departmentName)===deptMergeKey(df))&&
+    (!cf||catKeyOf(e.category)===catKeyOf(cf))&&
+    (!pf||catKeyOf(e.paymentMethod)===catKeyOf(pf))&&
     (!mf||dayToDate(e.dateEpochDay).startsWith(mf))&&
     (!dtf||dayToDate(e.dateEpochDay)===dtf)&&entryMatches(e,q));
   exportCsv(list,"careplus-entries-"+todayStr()+".csv");
