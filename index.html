@@ -131,7 +131,6 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
   <div class="row narrow" style="gap:8px">
     <span id="syncState" class="small"></span>
     <button id="installAppBtn" class="secondary hidden">Install CarePlus App</button>
-    <button id="calcBtn" class="secondary">Calculator</button>
     <button id="syncBtn" class="secondary hidden">Sync now</button>
     <button id="logoutBtn" class="secondary hidden">Logout</button>
   </div>
@@ -165,6 +164,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
       <button data-tab="departments">Departments</button>
       <button data-tab="reports">Reports</button>
       <button data-tab="charts">Charts</button>
+      <button data-tab="calculator">Calculator</button>
       <button data-tab="deptsummary">Dept Summary</button>
       <button data-tab="deleted">Deleted</button>
     </div>
@@ -295,6 +295,35 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <div id="dailyGroups"></div>
 <div style="text-align:center;margin-bottom:14px"><button id="dailyMoreBtn" class="secondary hidden">Show more days</button></div>
 </div>
+
+    <div id="tab-calculator" class="hidden">
+      <div class="card" style="max-width:520px;margin:0 auto">
+        <h3 style="margin-top:0">Calculator</h3>
+        <p class="small muted">Calculate any amount here — for example 1500+250*2. This section is only for calculation; it does not add income or expense entries.</p>
+        <input id="calcDisplay" inputmode="decimal" placeholder="Example: 1500+250*2" style="font-size:20px;text-align:right">
+        <div id="calcResult" style="font-size:22px;font-weight:700;text-align:right;min-height:30px;margin:8px 0"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          <button type="button" class="secondary" data-calc="C">C</button>
+          <button type="button" class="secondary" data-calc="back">⌫</button>
+          <button type="button" class="secondary" data-calc="%">%</button>
+          <button type="button" class="secondary" data-calc="/">÷</button>
+          <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button>
+          <button type="button" class="secondary" data-calc="*">×</button>
+          <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button>
+          <button type="button" class="secondary" data-calc="-">−</button>
+          <button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button>
+          <button type="button" class="secondary" data-calc="+">+</button>
+          <button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button>
+          <button type="button" data-calc="(">(</button><button type="button" data-calc=")">)</button>
+          <button type="button" class="gold" data-calc="=" style="grid-column:span 4">=</button>
+        </div>
+        <div id="calcHistoryWrap" class="hidden" style="margin-top:14px">
+          <div class="row" style="align-items:center"><b style="flex:1">History</b>
+          <button type="button" class="secondary small narrow" id="calcClearHistoryBtn">Clear History</button></div>
+          <div id="calcHistory" class="small" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </div>
 
 <div id="tab-deptsummary" class="hidden">
       <div class="card">
@@ -480,7 +509,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
   <form method="dialog" id="entryForm">
     <div class="row">
       <div><label>Date</label><input type="date" id="fDate" required></div>
-      <div><label>Amount (Rs)</label><div class="row" style="flex-wrap:nowrap"><input id="fAmount" inputmode="decimal" placeholder="0 or nil for zero"><button type="button" class="secondary narrow" id="amountCalcBtn" title="Calculator">Calculator</button></div></div>
+      <div><label>Amount (Rs)</label><div class="row" style="flex-wrap:nowrap"><input id="fAmount" inputmode="decimal" placeholder="0 or nil for zero"></div></div>
     </div>
     <div class="row">
       <div><label>Department</label><select id="fDept" required></select></div>
@@ -529,31 +558,6 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
       <button type="button" class="secondary" id="categoryCancelBtn">Cancel</button>
     </div>
   </form>
-</dialog>
-
-<dialog id="calcDialog">
-  <h3 style="margin-top:0">Calculator</h3>
-  <input id="calcDisplay" inputmode="decimal" placeholder="Example: 1500+250*2" style="font-size:20px;text-align:right">
-  <div id="calcResult" style="font-size:22px;font-weight:700;text-align:right;min-height:30px;margin:8px 0"></div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-    <button type="button" class="secondary" data-calc="C">C</button>
-    <button type="button" class="secondary" data-calc="back">⌫</button>
-    <button type="button" class="secondary" data-calc="%">%</button>
-    <button type="button" class="secondary" data-calc="/">÷</button>
-    <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button>
-    <button type="button" class="secondary" data-calc="*">×</button>
-    <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button>
-    <button type="button" class="secondary" data-calc="-">−</button>
-    <button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button>
-    <button type="button" class="secondary" data-calc="+">+</button>
-    <button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button>
-    <button type="button" data-calc="(">(</button><button type="button" data-calc=")">)</button>
-    <button type="button" class="gold" data-calc="=" style="grid-column:span 4">=</button>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <button type="button" id="calcUseBtn" class="hidden">Use in Amount</button>
-    <button type="button" class="secondary" id="calcCloseBtn">Close</button>
-  </div>
 </dialog>
 
 <dialog id="billDialog">
@@ -3633,14 +3637,6 @@ function calcEval(expr){
   if(i!==s.length||!isFinite(v))throw new Error("Invalid expression");
   return Math.round(v*100)/100;
 }
-let calcTargetId=null;
-function openCalculator(targetId){
-  calcTargetId=targetId||null;
-  $("calcDisplay").value=targetId&&$(targetId)?$(targetId).value||"":"";
-  $("calcResult").textContent="";
-  $("calcUseBtn").classList.toggle("hidden",!targetId);
-  const d=$("calcDialog");if(d&&d.showModal&&!d.open)d.showModal();
-}
 
 /* ---------- Scan / Import (CSV) — preview first, Confirm only ----------
    Nothing is saved until Confirm Import is tapped. Duplicate rows
@@ -4187,10 +4183,14 @@ $("categoryForm").addEventListener("submit",ev=>{
   if(target)refillCatTarget(kind,target.selectId,res.name);
   msg(CAT_LABELS[kind]+" category saved: "+res.name,"ok");
 });
-/* Calculator */
-$("calcBtn").onclick=()=>openCalculator(null);
-$("amountCalcBtn").onclick=()=>openCalculator("fAmount");
-$("calcCloseBtn").onclick=()=>$("calcDialog").close();
+/* Calculator section (dedicated tab only) */
+let calcHistory=[];
+function calcAddHistory(expr,v){
+  calcHistory.unshift(expr+" = "+v);
+  $("calcHistory").innerHTML=calcHistory.map(h=>"<div>"+esc(h)+"</div>").join("");
+  $("calcHistoryWrap").classList.remove("hidden");
+}
+$("calcClearHistoryBtn").onclick=()=>{calcHistory=[];$("calcHistory").innerHTML="";$("calcHistoryWrap").classList.add("hidden")};
 function calcCompute(){
   try{const v=calcEval($("calcDisplay").value);
     $("calcResult").textContent="= "+v;return v}
@@ -4201,18 +4201,13 @@ document.querySelectorAll("[data-calc]").forEach(b=>{
     const k=b.dataset.calc,d=$("calcDisplay");
     if(k==="C"){d.value="";$("calcResult").textContent=""}
     else if(k==="back")d.value=d.value.slice(0,-1);
-    else if(k==="="){const v=calcCompute();if(v!=null)d.value=String(v)}
+    else if(k==="="){const expr=d.value;const v=calcCompute();if(v!=null){calcAddHistory(expr,v);d.value=String(v)}}
     else d.value+=k;
   };
 });
 $("calcDisplay").addEventListener("keydown",ev=>{
-  if(ev.key==="Enter"){ev.preventDefault();const v=calcCompute();if(v!=null)$("calcDisplay").value=String(v)}
+  if(ev.key==="Enter"){ev.preventDefault();const expr=$("calcDisplay").value;const v=calcCompute();if(v!=null){calcAddHistory(expr,v);$("calcDisplay").value=String(v)}}
 });
-$("calcUseBtn").onclick=()=>{
-  const v=calcCompute();if(v==null)return;
-  if(calcTargetId&&$(calcTargetId))$(calcTargetId).value=String(v);
-  $("calcDialog").close();
-};
 /* Scan / Import CSV */
 $("importType").addEventListener("change",()=>renderCategories());
 $("importFile").addEventListener("change",async()=>{
@@ -4313,7 +4308,7 @@ $("syncBtn").onclick=()=>sync(true,{refreshBills:true});
 /* ---------- Tabs / filters / daily controls ---------- */
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
-  ["dashboard","entries","daily","departments","reports","charts","deptsummary","deleted"]
+  ["dashboard","entries","daily","departments","reports","charts","calculator","deptsummary","deleted"]
     .forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==name));
   render();
 }
