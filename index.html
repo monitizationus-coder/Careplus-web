@@ -106,6 +106,22 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 .deptTypeViewCard h3{word-break:break-word}
 .deptTypeViewCard td{word-break:break-word}
 .deptTypeViewCard td.amount{word-break:normal}
+.chartCard{border-top:4px solid var(--gold)}
+.chartHero{background:linear-gradient(125deg,#0b2a5b 0%,#123f7b 60%,#0d47a1 115%);color:#fff;border-radius:20px;padding:22px;margin-bottom:14px;box-shadow:0 10px 28px rgba(11,42,91,.35)}
+.chartHero h2{margin:4px 0;font-size:28px;line-height:1.15;word-break:break-word}
+.chartHero .chartPeriod{color:#f5c542;font-weight:700;font-size:17px}
+.chartTotalLine{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:18px;padding:3px 0}
+.chartTotalLine b{font-variant-numeric:tabular-nums;word-break:break-word}
+.chartBarRow{margin:0 0 12px}
+.chartBarHead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline}
+.chartBarHead .chartLabel{word-break:break-word}
+.chartBarHead .chartAmount{font-weight:800;color:#0b2a5b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chartTrack{height:18px;border-radius:9px;background:#e8eef6;overflow:hidden;margin-top:4px}
+.chartFillInc{height:100%;border-radius:9px;background:linear-gradient(90deg,#0b2a5b,#1565c0)}
+.chartFillExp{height:100%;border-radius:9px;background:linear-gradient(90deg,#9a7b16,#f5c542)}
+.chartGroupHead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-weight:700;color:#0b2a5b;margin:14px 0 6px}
+.chartLegend{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.chartDot{display:inline-block;width:22px;height:14px;border-radius:4px;vertical-align:middle;margin-right:6px}
 .deptTypeDayHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;background:#e8eff8;border-radius:10px;padding:8px 12px;margin:14px 0 6px}
 </style>
 </head>
@@ -148,6 +164,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
       <button data-tab="daily">Daily Report</button>
       <button data-tab="departments">Departments</button>
       <button data-tab="reports">Reports</button>
+      <button data-tab="charts">Charts</button>
       <button data-tab="deptsummary">Dept Summary</button>
       <button data-tab="deleted">Deleted</button>
     </div>
@@ -336,6 +353,36 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
       <div class="card"><h3 style="margin-top:0">Categories</h3>
       <p class="small muted">Custom Income, Expense and Payment categories sync with the mobile app. Renaming or deleting a category does not change old entries.</p>
       <div id="catManage" class="grid"></div></div>
+    </div>
+
+    <div id="tab-charts" class="hidden">
+      <div class="chartHero">
+        <div class="heroLabel">Income vs Expense</div>
+        <h2 id="chartHeroDept">All Departments</h2>
+        <div class="chartPeriod" id="chartHeroPeriod"></div>
+        <div style="margin-top:14px">
+          <div class="chartTotalLine"><span>Total Income</span><b id="chartTotalIncome">Rs 0</b></div>
+          <div class="chartTotalLine"><span>Total Expense</span><b id="chartTotalExpense">Rs 0</b></div>
+          <div class="chartTotalLine"><span>Net Balance</span><b id="chartTotalNet" style="color:#f5c542">Rs 0</b></div>
+          <div class="small" id="chartEntryCounts" style="opacity:.9"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div><label>Department</label><select id="chartDept"><option value="">All Departments</option></select></div>
+          <div><label>Month</label><input type="month" id="chartMonth"></div>
+          <div><label>Period</label><select id="chartPeriod">
+            <option value="month" selected>Selected Month</option>
+            <option value="year">Selected Year</option>
+            <option value="all">All Time</option>
+          </select></div>
+        </div>
+        <div class="chartLegend" style="margin-top:12px">
+          <span><span class="chartDot" style="background:linear-gradient(90deg,#0b2a5b,#1565c0)"></span>Income</span>
+          <span><span class="chartDot" style="background:linear-gradient(90deg,#9a7b16,#f5c542)"></span>Expense</span>
+        </div>
+      </div>
+      <div id="chartBody"></div>
     </div>
 
     <div id="tab-reports" class="hidden">
@@ -3124,8 +3171,125 @@ function render(){
 
   renderDeptSummary(all);
   renderDeptTypeView();
+  renderCharts(all);
   renderDeleted();
   const keep=$("deptFilter").value;deptOptions($("deptFilter"),"All");$("deptFilter").value=keep;
+}
+
+/* ---------- Charts: income vs expense (v4.9) ----------
+   Native HTML/CSS bars (no chart library, light and fast). Every
+   label is the full amount, never abbreviated, and all totals come
+   from the same entries() list as the reports, so chart totals
+   reconcile exactly (integer paisa). Eye aliases are one department. */
+function chartData(all,deptName,monthStr,period){
+  const year=parseInt((monthStr||todayStr().slice(0,7)).slice(0,4),10);
+  const inDept=e=>!deptName||deptMergeKey(e.departmentName)===deptMergeKey(deptName);
+  const inPeriod=e=>{
+    const d=dayToDate(e.dateEpochDay);
+    if(period==="month")return d.startsWith(monthStr);
+    if(period==="year")return d.startsWith(year+"-");
+    return true;
+  };
+  const months=[];
+  for(let m=1;m<=12;m++){
+    const key=year+"-"+String(m).padStart(2,"0");
+    const list=all.filter(e=>inDept(e)&&dayToDate(e.dateEpochDay).startsWith(key));
+    months.push({key,label:["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]+" "+year,
+      inc:sum(list.filter(e=>e.type==="income")),
+      exp:sum(list.filter(e=>e.type==="expense"))});
+  }
+  const periodList=all.filter(e=>inDept(e)&&inPeriod(e));
+  const catBars=type=>{
+    const map=new Map();
+    for(const e of periodList)if(e.type===type){
+      const name=String(e.category||"").trim()||"Uncategorised";
+      const old=map.get(name)||{name,amount:0,count:0};
+      old.amount+=paisaOf(e);old.count++;map.set(name,old);
+    }
+    return[...map.values()].sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name));
+  };
+  const deptMap=new Map();
+  for(const e of all)if(inPeriod(e)){
+    const name=canonicalDeptName(e.departmentName)||"Other Department";
+    const old=deptMap.get(name)||{name,inc:0,exp:0};
+    if(e.type==="income")old.inc+=paisaOf(e);else old.exp+=paisaOf(e);
+    deptMap.set(name,old);
+  }
+  const deptRows=[...deptMap.values()]
+    .sort((a,b)=>b.inc-a.inc||b.exp-a.exp||a.name.localeCompare(b.name));
+  const inc=sum(periodList.filter(e=>e.type==="income"));
+  const exp=sum(periodList.filter(e=>e.type==="expense"));
+  return{year,months,incomeCats:catBars("income"),expenseCats:catBars("expense"),
+    deptRows,totals:{inc,exp,net:inc-exp,
+      incCount:periodList.filter(e=>e.type==="income").length,
+      expCount:periodList.filter(e=>e.type==="expense").length}};
+}
+function chartBarHtml(label,amount,max,kind){
+  const pct=amount>0&&max>0?Math.max(2,Math.round(amount*10000/max)/100):0;
+  return `<div class="chartBarRow"><div class="chartBarHead">`+
+    `<span class="chartLabel">${esc(label)}</span>`+
+    `<span class="chartAmount">${fmt(amount)}</span></div>`+
+    `<div class="chartTrack"><div class="${kind==="inc"?"chartFillInc":"chartFillExp"}" style="width:${pct}%"></div></div></div>`;
+}
+function chartPairHtml(headLabel,inc,exp,max){
+  const net=inc-exp;
+  return `<div class="chartGroupHead"><span>${esc(headLabel)}</span>`+
+    `<span style="color:${net>=0?"var(--green)":"var(--red)"}">Net ${fmt(net)}</span></div>`+
+    chartBarHtml("Income",inc,max,"inc")+chartBarHtml("Expense",exp,max,"exp");
+}
+function renderCharts(all){
+  const body=$("chartBody");if(!body)return;
+  if($("chartDept")){
+    const keep=$("chartDept").value;
+    deptOptions($("chartDept"),"All Departments");
+    $("chartDept").value=keep;
+  }
+  if($("chartMonth")&&!$("chartMonth").value)
+    $("chartMonth").value=todayStr().slice(0,7);
+  const deptName=$("chartDept")?$("chartDept").value:"";
+  const monthStr=($("chartMonth")&&$("chartMonth").value)||todayStr().slice(0,7);
+  const period=$("chartPeriod")?$("chartPeriod").value:"month";
+  const d=chartData(all||entries(),deptName,monthStr,period);
+  const deptLabel=deptName?canonicalDeptName(deptName):"All Departments";
+  const monthParts=monthStr.split("-");
+  const monthLabel=["January","February","March","April","May","June","July","August","September","October","November","December"][parseInt(monthParts[1],10)-1]+" "+monthParts[0];
+  const periodLabel=period==="month"?monthLabel:period==="year"?"Year "+d.year:"All Time";
+  if($("chartHeroDept"))$("chartHeroDept").textContent="Charts — "+deptLabel;
+  if($("chartHeroPeriod"))$("chartHeroPeriod").textContent=periodLabel;
+  if($("chartTotalIncome"))$("chartTotalIncome").textContent=fmt(d.totals.inc);
+  if($("chartTotalExpense"))$("chartTotalExpense").textContent=fmt(d.totals.exp);
+  if($("chartTotalNet"))$("chartTotalNet").textContent=fmt(d.totals.net);
+  if($("chartEntryCounts"))$("chartEntryCounts").textContent=
+    d.totals.incCount+" income entries, "+d.totals.expCount+" expense entries";
+  const monthMax=Math.max(0,...d.months.map(m=>Math.max(m.inc,m.exp)));
+  const deptMax=Math.max(0,...d.deptRows.map(r=>Math.max(r.inc,r.exp)));
+  const catSection=(title,cats,kind,emptyText)=>{
+    if(!cats.length)return `<h4>${title}</h4><p class="muted">${emptyText}</p>`;
+    const max=Math.max(...cats.map(c=>c.amount));
+    return `<h4>${title}</h4>`+cats.map(c=>chartBarHtml(
+      c.name+" ("+c.count+(c.count===1?" entry)":" entries)"),
+      c.amount,max,kind)).join("");
+  };
+  const grandInc=d.deptRows.reduce((s,r)=>s+r.inc,0);
+  const grandExp=d.deptRows.reduce((s,r)=>s+r.exp,0);
+  body.innerHTML=
+    `<div class="card chartCard"><h3 style="margin-top:0">Month-Wise Income vs Expense — ${d.year}</h3>`+
+    `<p class="small muted">${esc(deptLabel)}</p>`+
+    (monthMax>0?d.months.map(m=>chartPairHtml(m.label,m.inc,m.exp,monthMax)).join("")
+      :`<p class="muted">No entries in ${d.year} for ${esc(deptLabel)}.</p>`)+`</div>`+
+    `<div class="card chartCard"><h3 style="margin-top:0">Category-Wise Breakdown</h3>`+
+    `<p class="small muted">${esc(deptLabel)} — ${esc(periodLabel)}</p>`+
+    catSection("Income Categories",d.incomeCats,"inc","No income entries in this period.")+
+    catSection("Expense Categories",d.expenseCats,"exp","No expense entries in this period.")+
+    `</div>`+
+    `<div class="card chartCard"><h3 style="margin-top:0">All Departments Comparison</h3>`+
+    `<p class="small muted">${esc(periodLabel)}</p>`+
+    (d.deptRows.length&&deptMax>0
+      ?d.deptRows.map(r=>chartPairHtml(r.name,r.inc,r.exp,deptMax)).join("")+
+       `<div class="chartTotalLine"><span>All Departments Income</span><b>${fmt(grandInc)}</b></div>`+
+       `<div class="chartTotalLine"><span>All Departments Expense</span><b>${fmt(grandExp)}</b></div>`+
+       `<div class="chartTotalLine"><span>All Departments Net</span><b>${fmt(grandInc-grandExp)}</b></div>`
+      :`<p class="muted">No department entries in this period.</p>`)+`</div>`;
 }
 
 /* ---------- CSV export ---------- */
@@ -4030,12 +4194,12 @@ $("syncBtn").onclick=()=>sync(true,{refreshBills:true});
 /* ---------- Tabs / filters / daily controls ---------- */
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
-  ["dashboard","entries","daily","departments","reports","deptsummary","deleted"]
+  ["dashboard","entries","daily","departments","reports","charts","deptsummary","deleted"]
     .forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==name));
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept"]
+["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod"]
   .forEach(id=>$(id).addEventListener("input",render));
 $("clearFiltersBtn").onclick=()=>{
   $("searchBox").value="";$("typeFilter").value="";$("deptFilter").value="";
