@@ -21,7 +21,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .stat .label{color:var(--muted);font-size:13px}.stat .value{font-size:24px;font-weight:700;margin-top:4px}
 .green{color:var(--green)}.red{color:var(--red)}.muted{color:var(--muted)}
 button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer}
-button.secondary{background:#e8eef6;color:var(--blue)}button.danger{background:var(--red)}button.gold{background:var(--gold)}button.whatsapp{background:#128c7e;color:#fff;font-weight:600}
+button.secondary{background:#e8eef6;color:var(--blue)}button.danger{background:var(--red)}button.gold{background:var(--gold)}button.whatsapp{background:#128c7e;color:#fff;font-weight:600}button.shareBtn{background:#fff;color:var(--blue);border:2px solid var(--blue);font-weight:700}
 button:disabled{opacity:.55;cursor:wait}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
 label{font-size:13px;color:var(--muted);display:block;margin:8px 0 4px}
@@ -273,6 +273,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <button class="gold" data-action="dailyWord">Daily Word</button>
 <button class="secondary" data-action="dailyExcel">Daily Excel</button>
 <button class="whatsapp" data-action="dailyWhatsApp">Send on WhatsApp</button>
+<button class="shareBtn" data-action="dailyShare">Share Report</button>
 </div>
 <p class="small muted" style="margin:6px 0 0">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
 <p id="dailyAllTotals" class="small muted" style="margin-bottom:0"></p>
@@ -412,9 +413,11 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <button data-action="sheetPdf">Download Sheet (PDF)</button>
 <button class="gold" data-action="sheetWord">Download Sheet (Word)</button>
 <button class="secondary" data-action="sheetExcel">Download Sheet (Excel)</button>
+<button class="shareBtn" data-action="sheetShare">Share Sheet</button>
 <button data-action="fullPdf">Download Full Report (PDF)</button>
 <button class="gold" data-action="fullWord">Download Full Report (Word)</button>
 <button class="secondary" data-action="fullExcel">Download Full Report (Excel)</button>
+<button class="shareBtn" data-action="fullShare">Share Full Report</button>
 </div>
 </div>
 <div class="card"><h3 style="margin-top:0">Monthly report — date-wise entries (single page)</h3><div id="reportMonthEntries"></div>
@@ -425,6 +428,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <button class="gold" data-action="monthlyWord">Monthly Word</button>
 <button class="secondary" data-action="monthlyExcel">Monthly Excel</button>
 <button class="whatsapp" data-action="monthlyWhatsApp">Send on WhatsApp</button>
+<button class="shareBtn" data-action="monthlyShare">Share Report</button>
 <button id="exportMonthBtn" class="secondary">Export this month as CSV</button>
 </div>
 <p class="small muted" style="margin:6px 0 0">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
@@ -436,6 +440,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <button class="gold" data-action="yearlyWord">Yearly Word</button>
 <button class="secondary" data-action="yearlyExcel">Yearly Excel</button>
 <button class="whatsapp" data-action="yearlyWhatsApp">Send on WhatsApp</button>
+<button class="shareBtn" data-action="yearlyShare">Share Report</button>
 </div>
 <p class="small muted" style="margin:6px 0 0">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
 </div>
@@ -453,6 +458,20 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
     <button class="whatsapp" data-wa-format="excel">Excel Report</button>
     <button class="gold" data-wa-format="word">Word Report</button>
     <button class="secondary" id="whatsAppCancelBtn">Close</button>
+  </div>
+</dialog>
+
+<dialog id="shareDialog">
+  <h3 style="margin-top:0">Share — Choose Format</h3>
+  <p class="small muted">Which format should be shared? The report file will open in
+  the share sheet — send it to any app (WhatsApp, Gmail, Drive, Bluetooth and more).
+  If sharing is not available in this browser, the file will download instead.
+  PDF shares as a print-ready HTML file (open it and use Print / Save as PDF).</p>
+  <div class="deptBtns" style="flex-direction:column;align-items:stretch">
+    <button data-share-format="pdf">PDF Report</button>
+    <button class="whatsapp" data-share-format="excel">Excel Report</button>
+    <button class="gold" data-share-format="word">Word Report</button>
+    <button class="secondary" id="shareCancelBtn">Close</button>
   </div>
 </dialog>
 
@@ -1592,6 +1611,7 @@ function renderDeptSummary(all){
         <button class="gold" data-action="deptWord" data-dept="${esc(r.name)}">Word download</button>
         <button class="secondary" data-action="deptExcel" data-dept="${esc(r.name)}">Excel download</button>
         <button class="whatsapp" data-action="deptWhatsApp" data-dept="${esc(r.name)}">Send on WhatsApp</button>
+        <button class="shareBtn" data-action="deptShare" data-dept="${esc(r.name)}">Share Report</button>
       </div>
       <div class="row" style="margin-top:10px">
         <div><label>Report Sheet</label><select id="deptSheetSelect">
@@ -1603,6 +1623,8 @@ function renderDeptSummary(all){
         <div class="narrow" style="align-self:end"><button class="secondary" data-action="deptSheetExcel" data-dept="${esc(r.name)}">Excel</button></div>
         <div class="narrow" style="align-self:end"><button class="gold" data-action="deptSheetWord" data-dept="${esc(r.name)}">Word</button></div>
         <div class="narrow" style="align-self:end"><button data-action="deptFullPdf" data-dept="${esc(r.name)}">Download Full Report</button></div>
+        <div class="narrow" style="align-self:end"><button class="shareBtn" data-action="deptSheetShare" data-dept="${esc(r.name)}">Share Sheet</button></div>
+        <div class="narrow" style="align-self:end"><button class="shareBtn" data-action="deptFullShare" data-dept="${esc(r.name)}">Share Full Report</button></div>
       </div>
       <p class="small muted">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
       <p class="small muted">A print window will open for PDF — choose “Save as PDF” there. Excel (.xlsx) and Word (.docx) files download directly.</p>
@@ -1678,7 +1700,8 @@ function renderDaySummary(all){
            <button class="secondary small" data-action="dayPdf" data-day="${d.day}">This Day PDF</button>
            <button class="secondary small" data-action="dayWord" data-day="${d.day}">This Day Word</button>
            <button class="secondary small" data-action="dayExcel" data-day="${d.day}">This Day Excel</button>
-           <button class="whatsapp small" data-action="dayWhatsApp" data-day="${d.day}">Send on WhatsApp</button></div>
+           <button class="whatsapp small" data-action="dayWhatsApp" data-day="${d.day}">Send on WhatsApp</button>
+           <button class="shareBtn small" data-action="dayShare" data-day="${d.day}">Share Report</button></div>
            <h4 style="margin:6px 0">Department split</h4>${deptTable(d.list,true)}
            <h4 style="margin:12px 0 6px">Entries</h4>${entriesTableHtml(d.list)}
          </td></tr>`:"");
@@ -2971,6 +2994,83 @@ function sendWhatsAppReport(format){
   }
 }
 
+/* ---------- Generic Share (v5.0): any platform ----------
+   Share button har report par: format picker (PDF/Excel/Word), phir
+   Web Share API se file seedha kisi bhi app ko (WhatsApp, Gmail,
+   Drive, Bluetooth...). Jahan share available nahi, file download
+   ho jati hai. PDF browser me print se banta hai, is liye PDF share
+   print-ready HTML file hai (Print / Save as PDF). */
+let pendingShare=null;
+function shareCaption(hospital,title,periodLabel,inc,exp,incCount,expCount){
+  return ["🏥 "+hospital,"📊 "+title+" — "+periodLabel,
+    "Income: "+fmt(inc)+" ("+incCount+" entries)",
+    "Expense: "+fmt(exp)+" ("+expCount+" entries)",
+    "Net (Income - Expense): "+fmt(inc-exp),
+    "The complete report file is attached. — CarePlus"].join("\n");
+}
+async function shareBlobFile(blob,filename,title,text){
+  try{
+    if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
+      const file=new File([blob],filename,{type:blob.type||"application/octet-stream"});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:title,text:text});
+        msg("Report shared ("+filename+").","ok");
+        return "shared";
+      }
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError"){msg("Sharing cancelled.","info");return "cancelled"}
+  }
+  downloadBlob(blob,filename);
+  msg("Sharing is not available in this browser, so the report file downloaded ("+filename+") — send it to any app from Downloads.","info");
+  return "downloaded";
+}
+function openSharePicker(pending){
+  pendingShare=pending;
+  const d=$("shareDialog");
+  if(d&&d.showModal)d.showModal();else sendShareReport("pdf");
+}
+function shareReportPicker(kind,arg){openSharePicker({type:"period",kind:kind,arg:arg||null})}
+function shareDeptPicker(name){openSharePicker({type:"dept",name:name})}
+function shareSheetsPicker(sheet,deptName){
+  openSharePicker({type:"sheets",sheet:sheet,dept:deptName||null});
+}
+async function sendShareReport(format){
+  const pending=pendingShare;pendingShare=null;
+  if(!pending)return;
+  const f=WA_FORMATS[format]||WA_FORMATS.pdf;
+  const XLSX="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  try{
+    if(pending.type==="dept"){
+      const r=deptReport(pending.name);
+      const title="Department Report — "+r.name;
+      const text=shareCaption(r.hospital,title,r.period.label,r.inc,r.exp,r.incCount,r.expCount);
+      if(format==="excel")await shareBlobFile(new Blob([buildDeptXlsx(r)],{type:XLSX}),deptReportFilename(r,"xlsx"),title,text);
+      else if(format==="word")await shareBlobFile(new Blob([buildDeptDocx(r)],{type:DOCX}),deptReportFilename(r,"docx"),title,text);
+      else await shareBlobFile(new Blob([deptReportHtml(r)],{type:"text/html;charset=utf-8"}),deptReportFilename(r,"html"),title,text);
+    }else if(pending.type==="sheets"){
+      const r=pending.dept?deptReport(pending.dept):currentSheetReport();
+      const m=sheetModel(r),t=sheetTotals(m);
+      const sheetLabel=pending.sheet==="full"?"Full Report":
+        pending.sheet[0].toUpperCase()+pending.sheet.slice(1)+" Sheet";
+      const title=m.bannerBase+" Report — "+m.department+" ("+sheetLabel+")";
+      const text=shareCaption(m.hospital,title,m.periodLabel,t.income,t.expense,t.incomeCount,t.expenseCount);
+      if(format==="excel")await shareBlobFile(new Blob([buildSheetsXlsx(r,pending.sheet)],{type:XLSX}),sheetFilename(r,pending.sheet,"xlsx"),title,text);
+      else if(format==="word")await shareBlobFile(new Blob([buildSheetsDocx(r,pending.sheet)],{type:DOCX}),sheetFilename(r,pending.sheet,"docx"),title,text);
+      else await shareBlobFile(new Blob([sheetsHtml(r,pending.sheet)],{type:"text/html;charset=utf-8"}),sheetFilename(r,pending.sheet,"html"),title,text);
+    }else{
+      const r=periodReport(pending.kind,pending.arg||undefined);
+      const text=shareCaption(r.hospital,r.title,r.periodLabel,r.inc,r.exp,r.incCount,r.expCount);
+      if(format==="excel")await shareBlobFile(new Blob([buildPeriodXlsx(r)],{type:XLSX}),periodReportFilename(r,"xlsx"),r.title,text);
+      else if(format==="word")await shareBlobFile(new Blob([buildPeriodDocx(r)],{type:DOCX}),periodReportFilename(r,"docx"),r.title,text);
+      else await shareBlobFile(new Blob([periodReportHtml(r)],{type:"text/html;charset=utf-8"}),periodReportFilename(r,"html"),r.title,text);
+    }
+  }catch(e){
+    msg("Could not prepare report to share: "+e.message,"err");
+  }
+}
+
 function render(){
   if(!$("hospitalName"))return;
   $("hospitalName").textContent=state.hospitalName||"CarePlus";
@@ -3780,6 +3880,15 @@ document.addEventListener("click",ev=>{
   else if(a==="yearlyWhatsApp")shareWhatsAppReport("yearly");
   else if(a==="deptWhatsApp")shareWhatsAppDept(b.dataset.dept);
   else if(a==="dayWhatsApp")shareWhatsAppReport("daily",dayToDate(Number(b.dataset.day)));
+  else if(a==="dailyShare")shareReportPicker("daily");
+  else if(a==="monthlyShare")shareReportPicker("monthly");
+  else if(a==="yearlyShare")shareReportPicker("yearly");
+  else if(a==="deptShare")shareDeptPicker(b.dataset.dept);
+  else if(a==="dayShare")shareReportPicker("daily",dayToDate(Number(b.dataset.day)));
+  else if(a==="sheetShare")shareSheetsPicker($("sheetSelect").value);
+  else if(a==="fullShare")shareSheetsPicker("full");
+  else if(a==="deptSheetShare")shareSheetsPicker($("deptSheetSelect").value,b.dataset.dept);
+  else if(a==="deptFullShare")shareSheetsPicker("full",b.dataset.dept);
   else if(a==="dayPdf")exportPeriodReport("daily","pdf",dayToDate(Number(b.dataset.day)));
   else if(a==="dayExcel")exportPeriodReport("daily","excel",dayToDate(Number(b.dataset.day)));
   else if(a==="dayWord")exportPeriodReport("daily","word",dayToDate(Number(b.dataset.day)));
@@ -3847,6 +3956,16 @@ document.querySelectorAll("[data-wa-format]").forEach(btn=>{
 $("whatsAppCancelBtn").onclick=()=>{
   pendingWhatsApp=null;
   const d=$("whatsAppDialog");if(d&&d.close)d.close();
+};
+document.querySelectorAll("[data-share-format]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const d=$("shareDialog");if(d&&d.close)d.close();
+    sendShareReport(btn.dataset.shareFormat);
+  });
+});
+$("shareCancelBtn").onclick=()=>{
+  pendingShare=null;
+  const d=$("shareDialog");if(d&&d.close)d.close();
 };
 $("fBill").addEventListener("change",async()=>{
   const file=$("fBill").files&&$("fBill").files[0];
