@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v4.9: custom categories everywhere, Save & Add Next, Income/Expense/Summary report sheets, English UI, department Income View / Expense View -->
+<!-- CarePlus Web v4.9: custom categories everywhere, Save & Add Next, Balance/Income/Expense/Summary report sheets, English UI, department Income View / Expense View -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -354,11 +354,11 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <div class="card stat"><div class="label">Expense this year</div><div class="value red" id="repYearExpense">Rs 0</div></div>
 <div class="card stat"><div class="label">Balance this year</div><div class="value" id="repYearBalance">Rs 0</div></div>
 </div>
-<div class="card"><h3 style="margin-top:0">Report Sheets — Income / Expense / Summary</h3>
-<p class="small muted">Select a sheet to preview or download only that sheet, or download the full report with all three sheets. Monthly uses the Month and Department selected above; Yearly uses the Year above.</p>
+<div class="card"><h3 style="margin-top:0">Report Sheets — Balance / Income / Expense / Summary</h3>
+<p class="small muted">Select a sheet to preview or download only that sheet, or download the full report with all four sheets (Balance Sheet included). Monthly uses the Month and Department selected above; Yearly uses the Year above.</p>
 <div class="row">
 <div><label>Report</label><select id="sheetKind"><option value="monthly">Monthly Report</option><option value="yearly">Yearly Report</option><option value="daily">Daily Report (selected day)</option></select></div>
-<div><label>Sheet</label><select id="sheetSelect"><option value="income">Income Sheet</option><option value="expense">Expense Sheet</option><option value="summary">Summary Sheet</option><option value="full">Full Report (all sheets)</option></select></div>
+<div><label>Sheet</label><select id="sheetSelect"><option value="balance">Balance Sheet</option><option value="income">Income Sheet</option><option value="expense">Expense Sheet</option><option value="summary">Summary Sheet</option><option value="full">Full Report (all sheets)</option></select></div>
 </div>
 <div class="deptBtns">
 <button class="secondary" data-action="sheetPreview">Preview Sheet</button>
@@ -1499,7 +1499,7 @@ function renderDeptSummary(all){
       </div>
       <div class="row" style="margin-top:10px">
         <div><label>Report Sheet</label><select id="deptSheetSelect">
-          <option value="income">Income Sheet</option><option value="expense">Expense Sheet</option>
+          <option value="balance">Balance Sheet</option><option value="income">Income Sheet</option><option value="expense">Expense Sheet</option>
           <option value="summary">Summary Sheet</option><option value="full">Full Report (all sheets)</option>
         </select></div>
         <div class="narrow" style="align-self:end"><button class="secondary" data-action="deptSheetPreview" data-dept="${esc(r.name)}">Preview Sheet</button></div>
@@ -2502,12 +2502,18 @@ function exportPeriodReport(kind,format,arg){
   }
 }
 
-/* ---------- Report sheets: Income / Expense / Summary (v4.9) ----------
+/* ---------- Report sheets: Balance / Income / Expense / Summary (v4.9) ----------
    Every report (daily/monthly/yearly period report and department
    report) can be downloaded as one selected sheet only, or as the
-   full report with all three sheets. Sample 1 style, department
-   header, full amounts, expense reason in brackets. Totals come
-   from the same integer-paisa lists as the screen. */
+   full report with all four sheets. The Balance Sheet is the old
+   Sample 1 report exactly as before (Date | Description | Income |
+   Expense | running Balance, TOTAL row, NET INCOME bar; department
+   reports keep their date-wise summary) — Income/Expense/Summary
+   sheets are additional, they do not replace it. The old monthly /
+   department report buttons above/below also stay unchanged.
+   Sample 1 style, department header, full amounts, expense reason
+   in brackets. Totals come from the same integer-paisa lists as
+   the screen. */
 function sheetModel(r){
   const isDept=!!r.name&&!!r.period;
   const list=r.list||[];
@@ -2522,7 +2528,10 @@ function sheetModel(r){
   const bannerBase=isDept
     ?(r.period.key==="year"?"YEARLY":r.period.key==="month"?"MONTHLY":"DEPARTMENT")
     :(r.kind==="daily"?"DAILY":r.kind==="yearly"?"YEARLY":"MONTHLY");
-  return{isDept,list,incomes,expenses,inc,exp,net:inc-exp,deptRows,
+  const ledger=[...list].sort((a,b)=>a.dateEpochDay-b.dateEpochDay||
+    (a.createdAt||0)-(b.createdAt||0)||(a.updatedAt||0)-(b.updatedAt||0));
+  return{isDept,kind:isDept?"department":(r.kind||"monthly"),
+    periodKey:isDept?r.period.key:null,list,ledger,incomes,expenses,inc,exp,net:inc-exp,deptRows,
     byDate:r.byDate||[],hospital:r.hospital||state.hospitalName||"CarePlus",
     department:isDept?r.name:(r.deptName||"All Departments"),
     periodLabel:isDept?r.period.label:r.periodLabel,
@@ -2550,6 +2559,34 @@ function sheetFrame(m,sheet){
   const common={hospital:m.hospital,department:m.department,
     period:m.periodLabel,generated:fmtDateTime(m.generatedAt),
     footer:m.hospital+" \u2014 "+m.bannerBase+" REPORT ("+m.department+") \u2014 "+m.periodLabel};
+  if(sheet==="balance"){
+    /* Purani Balance Sheet bilkul waisi hi: wahi Sample 1 frame,
+       running-balance ledger rows, TOTAL aur NET INCOME bar.
+       Department report me date-wise summary bhi waisa hi rehta hai
+       jaisa purane department report me tha. */
+    const dateRows=m.byDate.map(d=>`<tr><td>${prettyDate(d.day)} (${dayToDate(d.day)})</td>
+    <td class="amt">${fmtPlain(d.inc)}</td><td class="amt">${fmtPlain(d.exp)}</td>
+    <td class="amt">${fmtPlain(d.net)}</td><td class="amt">${d.count}</td></tr>`).join("");
+    const extraHtml=m.isDept&&m.byDate.length?`<h3>Date-wise summary</h3>
+<table class="ledger"><thead><tr><th>Date</th><th class="amt">Income</th>
+<th class="amt">Expense</th><th class="amt">Net</th>
+<th class="amt">Entries</th></tr></thead>
+<tbody>${dateRows}
+<tr class="total"><td>Total</td><td class="amt">${fmtPlain(t.income)}</td>
+<td class="amt">${fmtPlain(t.expense)}</td><td class="amt">${fmtPlain(t.net)}</td>
+<td class="amt">${t.incomeCount+t.expenseCount}</td></tr></tbody></table>`:"";
+    return sampleReportFrame({...common,
+      banner:m.bannerBase+" BALANCE SHEET",
+      reportNo:m.reportNoBase+"-BAL",
+      rowsHtml:sampleLedgerRowsHtml(m.ledger,m.showDept),
+      totalLabel:m.isDept?("TOTAL \u2014 "+m.department.toUpperCase())
+        :("TOTAL FOR "+m.periodLabel.split(" (")[0].toUpperCase()),
+      inc:t.income,exp:t.expense,net:t.net,
+      netLabel:m.kind==="monthly"?"NET INCOME FOR THE MONTH"
+        :m.kind==="yearly"||m.periodKey==="year"?"NET INCOME FOR THE YEAR"
+        :m.kind==="daily"?"NET INCOME FOR THE DAY":"NET INCOME FOR THE PERIOD",
+      extraHtml});
+  }
   if(sheet==="income")return sampleReportFrame({...common,
     banner:m.bannerBase+" INCOME SHEET",
     reportNo:m.reportNoBase+"-INC",
@@ -2583,7 +2620,7 @@ function sheetFrame(m,sheet){
 }
 function sheetsHtml(r,sheet){
   const m=sheetModel(r);
-  const sheets=sheet==="full"?["income","expense","summary"]:[sheet];
+  const sheets=sheet==="full"?["balance","income","expense","summary"]:[sheet];
   const title=m.hospital+" \u2014 "+m.bannerBase+" REPORT \u2014 "+m.department+
     (sheet==="full"?" (Full Report)":" ("+sheet[0].toUpperCase()+sheet.slice(1)+" Sheet)");
   return sampleReportDocument(title,
@@ -2624,12 +2661,33 @@ function buildSheetsXlsx(r,sheet){
       N(d.net),S(String(d.count),6)]);
     return rows;
   };
-  const defs={income:{name:"Income Sheet",rows:()=>entryRows(m.incomes,"TOTAL INCOME",t.income),
+  const balanceRows=()=>{
+    const rows=[[S(m.hospital,2)],[S(m.bannerBase+" BALANCE SHEET — "+m.department,1)],
+      [S("Period: "+m.periodLabel)],[S("Generated: "+fmtDateTime(m.generatedAt))],[],
+      ["Date","Department","Category","Description","Income (Rs)","Expense (Rs)","Balance (Rs)"].map(h=>S(h,3))];
+    let balance=0;
+    for(const e of m.ledger){
+      const amt=paisaOf(e);
+      balance+=e.type==="income"?amt:-amt;
+      rows.push([S(dayToDate(e.dateEpochDay),6),S(e.departmentName,7),S(e.category,7),
+        S(e.type==="expense"?"Expense "+expenseReasonBracket(e):(e.description||e.category||"Income"),7),
+        e.type==="income"?N(amt):S("",6),e.type==="expense"?N(amt):S("",6),N(balance)]);
+    }
+    if(!m.ledger.length)rows.push([S("No entries in this period.",7)]);
+    rows.push([S("TOTAL ("+m.ledger.length+" entries)",8),S("",8),S("",8),S("",8),
+      N(t.income,5),N(t.expense,5),N(t.net,5)]);
+    rows.push([S("NET INCOME (Income - Expense)",8),S("",8),S("",8),S("",8),
+      S("",8),S("",8),N(t.net,5)]);
+    return rows;
+  };
+  const defs={balance:{name:"Balance Sheet",rows:balanceRows,
+      widths:[13,24,20,44,16,16,16]},
+    income:{name:"Income Sheet",rows:()=>entryRows(m.incomes,"TOTAL INCOME",t.income),
       widths:[13,24,20,44,16,20,16,16]},
     expense:{name:"Expense Sheet",rows:()=>entryRows(m.expenses,"TOTAL EXPENSE",t.expense),
       widths:[13,24,20,44,16,20,16,16]},
     summary:{name:"Summary Sheet",rows:summaryRows,widths:[30,18,18,18,12]}};
-  const keys=sheet==="full"?["income","expense","summary"]:[sheet];
+  const keys=sheet==="full"?["balance","income","expense","summary"]:[sheet];
   const colName=i=>{let s="";i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
   const sheetXml=def=>{
     const rows=def.rows();
@@ -2687,6 +2745,25 @@ function buildSheetsDocx(r,sheet){
       .concat([{cells:[text("TOTAL ("+list.length+" entries)",true),text(""),text(""),
         money(total,true)],shade:"E8EFF8"}]),
       [1800,2800,6200,2200]);
+  const balanceSheet=first=>{
+    let balance=0;
+    const rows=m.ledger.length?m.ledger.map(e=>{
+      const amt=paisaOf(e);
+      balance+=e.type==="income"?amt:-amt;
+      return{cells:[text(dayToDate(e.dateEpochDay)),text(e.departmentName),
+        [p(e.type==="expense"?"Expense "+expenseReasonBracket(e):(e.description||e.category||"Income"),{bold:true,size:18,spaceAfter:0})]
+          .concat(entryDetailLines(e).map(l=>p(l,{size:16,color:"5B6B7D",spaceAfter:0}))),
+        e.type==="income"?money(amt):text("—",false,"right"),
+        e.type==="expense"?money(amt):text("—",false,"right"),
+        money(balance)]};
+    }):[{cells:[text("No entries in this period."),text(""),text(""),text(""),text(""),text("")]}];
+    return head(m.bannerBase+" BALANCE SHEET",first)+
+      table(["Date","Department","Description","Income","Expense","Balance"],
+        rows.concat([{cells:[text("TOTAL ("+m.ledger.length+" entries)",true),text(""),text(""),
+          money(t.income,true),money(t.expense,true),money(t.net,true)],shade:"E8EFF8"}]),
+        [1700,2400,4700,1700,1700,1800])+
+      p("NET INCOME FOR THE PERIOD: "+fmt(t.net),{bold:true,size:22,color:"0B2A5B",spaceAfter:80});
+  };
   const summarySheet=first=>head(m.bannerBase+" SUMMARY SHEET",first)+
     table(["Department","Income","Expense","Net","Entries"],
       m.deptRows.map(d=>({cells:[text(d.name),money(d.inc),money(d.exp),money(d.net),
@@ -2696,8 +2773,9 @@ function buildSheetsDocx(r,sheet){
         shade:"E8EFF8"}]),
       [4200,2400,2400,2400,1400])+
     p("NET INCOME FOR THE PERIOD: "+fmt(t.net),{bold:true,size:22,color:"0B2A5B",spaceAfter:80});
-  const keys=sheet==="full"?["income","expense","summary"]:[sheet];
-  const body=keys.map((k,i)=>k==="income"
+  const keys=sheet==="full"?["balance","income","expense","summary"]:[sheet];
+  const body=keys.map((k,i)=>k==="balance"?balanceSheet(i===0)
+    :k==="income"
     ?entrySheet(m.bannerBase+" INCOME SHEET",m.incomes,t.income,i===0)
     :k==="expense"?entrySheet(m.bannerBase+" EXPENSE SHEET",m.expenses,t.expense,i===0)
     :summarySheet(i===0)).join("")+
@@ -2726,12 +2804,12 @@ function exportSheets(r,sheet,format){
       downloadBlob(new Blob([buildSheetsXlsx(r,sheet)],{type:
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
         sheetFilename(r,sheet,"xlsx"));
-      msg("Excel report downloaded ("+(sheet==="full"?"full report, 3 sheets":sheet+" sheet only")+").","ok");
+      msg("Excel report downloaded ("+(sheet==="full"?"full report, 4 sheets":sheet+" sheet only")+").","ok");
     }else{
       downloadBlob(new Blob([buildSheetsDocx(r,sheet)],{type:
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),
         sheetFilename(r,sheet,"docx"));
-      msg("Word report downloaded ("+(sheet==="full"?"full report, 3 sheets":sheet+" sheet only")+").","ok");
+      msg("Word report downloaded ("+(sheet==="full"?"full report, 4 sheets":sheet+" sheet only")+").","ok");
     }
   }catch(e){msg("Report download failed: "+e.message,"err")}
 }
