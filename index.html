@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v4.9: custom categories everywhere, Save & Add Next, Income/Expense/Summary report sheets, English UI -->
+<!-- CarePlus Web v4.9: custom categories everywhere, Save & Add Next, Income/Expense/Summary report sheets, English UI, department Income View / Expense View -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -98,6 +98,15 @@ button.incBtn{background:var(--green)}
 .badge{display:inline-block;background:#fde8e7;color:#7a1712;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;vertical-align:middle}
 .dayRowTr{cursor:pointer}
 .dayDetail{background:#fbfcfe}
+.deptViewBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.deptViewBtns button{flex:1 1 130px;border-radius:999px;font-weight:700;padding:10px 8px;white-space:normal;word-break:normal}
+button.viewIncBtn{background:#e2f3e8;color:var(--green);border:1.5px solid var(--green)}
+button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--red)}
+.deptTypeViewCard{border-top:4px solid var(--gold)}
+.deptTypeViewCard h3{word-break:break-word}
+.deptTypeViewCard td{word-break:break-word}
+.deptTypeViewCard td.amount{word-break:normal}
+.deptTypeDayHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;background:#e8eff8;border-radius:10px;padding:8px 12px;margin:14px 0 6px}
 </style>
 </head>
 <body>
@@ -179,6 +188,7 @@ button.incBtn{background:var(--green)}
       </div>
       <div class="grid" id="dashHighlights"></div>
       <div class="card"><h3 style="margin-top:0" id="dashDeptHeading">Departments — selected period</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:10px"></div><div id="dashDeptCards" class="dashDeptGrid"></div></div>
+      <div id="dashDeptTypeView"></div>
       <div class="card">
         <div class="row" style="align-items:baseline">
           <h3 style="margin:0" id="dashRecentHeading">Recent entries (selected filter)</h3>
@@ -300,6 +310,7 @@ button.incBtn{background:var(--green)}
         <p id="deptPeriodLabel" class="small muted" style="margin-bottom:0"></p>
       </div>
       <div id="deptCards" class="deptGrid"></div>
+      <div id="deptTypeView"></div>
       <div id="deptDetail"></div>
     </div>
 
@@ -536,6 +547,7 @@ let dailyView="detail";        /* detail = tafseeli daily report, summary = comp
 let daySummaryMonth="";        /* "" = sab mahine, warna "yyyy-mm" */
 let selectedSummaryDay=null;   /* din summary me khula hua din (epochDay) */
 let daySummaryLimit=60;
+let deptTypeView=null;          /* {dept,type,source,search,limit} khula hua Income/Expense View */
 
 function emptyState(){return{version:1,hospitalName:"CarePlus Medical Center",departments:[],incomeCategories:[],expenseCategories:[],paymentCategories:[],income:[],expenses:[],tombstones:[],updatedAt:0}}
 function msg(text,kind="info"){const m=$("msg");m.textContent=text;m.className="msg "+kind;clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.add("hidden"),7000)}
@@ -601,7 +613,7 @@ function loadCacheFor(userId,allowLegacyMigration){
   stateOwner=userId;state=emptyState();
   deletedArchive={version:1,items:[],updatedAt:0};lastSyncAt=0;
   billIndex=new Set();billIndexLoaded=false;
-  selectedDeptKey=null;selectedSummaryDay=null;hasSyncedThisSession=false;
+  selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;hasSyncedThisSession=false;
   try{
     let raw=localStorage.getItem(LS.cache(userId));
     if(!raw){
@@ -1077,6 +1089,10 @@ function deptCardsHtml(list,onlyDeptName){
         <button class="incBtn" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Income</button>
         <button class="danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Expense</button>
       </div>
+      <div class="deptViewBtns">
+        <button class="viewIncBtn" data-action="deptIncomeView" data-source="dashboard" data-dept="${esc(r.name)}">Income View</button>
+        <button class="viewExpBtn" data-action="deptExpenseView" data-source="dashboard" data-dept="${esc(r.name)}">Expense View</button>
+      </div>
       <button class="dashDeptReport" data-action="dashDeptMonthly" data-dept="${esc(r.name)}">Monthly Report &rsaquo;</button>
     </div>`}).join("");
 }
@@ -1273,6 +1289,146 @@ function deptReport(name){
     incCount:row.incCount,expCount:row.expCount,count:list.length,
     hospital:state.hospitalName||"CarePlus",generatedAt:Date.now()};
 }
+
+/* ---------- Department Income View / Expense View (v4.9 update) ----------
+   Har department card/section par "Income View" aur "Expense View"
+   button: sirf usi department ki sirf income ya sirf expense entries,
+   date-wise, category/description/amount ke sath, total ke sath.
+   Dashboard se khule to dashboard ka selected date/period filter
+   follow karta hai (Day/Week/Month/Year/Custom); Dept Summary se
+   khule to wahan ka selected period (Today/Monthly/Yearly/All days/
+   Date range). Period badle to khula view khud update ho jata hai,
+   kyun ke render() har dafa renderDeptTypeView() chalata hai.
+   Search, Edit, Delete (aur expense par Bill) yahin se chalte hain;
+   tamam hisaab integer paisa me, amounts hamesha full. */
+function dashPeriodRange(){
+  const dashStr=($("dashDate")&&$("dashDate").value)||todayStr();
+  const dashPeriod=$("dashPeriod")?$("dashPeriod").value:"month";
+  const anchorDay=epochDayStr(dashStr);
+  const anchor=new Date(anchorDay*86400000);
+  let from=anchorDay,to=anchorDay,periodLabel="Day";
+  if(dashPeriod==="week"){
+    const dow=(anchor.getUTCDay()+6)%7; /* Monday = 0 */
+    from=anchorDay-dow;to=from+6;periodLabel="Week";
+  }else if(dashPeriod==="month"){
+    from=epochDayStr(dashStr.slice(0,8)+"01");
+    to=epochDayStr(dashStr.slice(0,4)+"-"+String(Number(dashStr.slice(5,7))+1).padStart(2,"0")+"-01")-1;
+    if(Number(dashStr.slice(5,7))===12)to=epochDayStr((Number(dashStr.slice(0,4))+1)+"-01-01")-1;
+    periodLabel="Month";
+  }else if(dashPeriod==="year"){
+    from=epochDayStr(dashStr.slice(0,4)+"-01-01");
+    to=epochDayStr(dashStr.slice(0,4)+"-12-31");
+    periodLabel="Year";
+  }else if(dashPeriod==="custom"){
+    const fromStr=($("dashFrom")&&$("dashFrom").value)||dashStr.slice(0,8)+"01";
+    const toStr=($("dashTo")&&$("dashTo").value)||dashStr;
+    from=Math.min(epochDayStr(fromStr),epochDayStr(toStr));
+    to=Math.max(epochDayStr(fromStr),epochDayStr(toStr));
+    periodLabel="Custom range";
+  }
+  const rangeLabel=from===to?prettyDate(from):prettyDate(from)+" to "+prettyDate(to);
+  return{from,to,periodLabel,rangeLabel,label:periodLabel+" — "+rangeLabel};
+}
+function deptTypeViewPeriod(source){
+  return source==="deptsummary"?deptPeriodInfo():dashPeriodRange();
+}
+function deptTypeViewData(deptName,type,period,search){
+  const all=entries().filter(e=>e.type===type&&
+    deptKeyOf(e.departmentName)===deptKeyOf(deptName)&&
+    (period.from==null||e.dateEpochDay>=period.from)&&
+    (period.to==null||e.dateEpochDay<=period.to));
+  /* entries() naya din pehle deta hai; date-wise groups bhi wahi tartib. */
+  const list=search?all.filter(e=>entryMatches(e,search)):all;
+  const groups=[];const byDay=new Map();
+  for(const e of list){
+    if(!byDay.has(e.dateEpochDay)){
+      const g={day:e.dateEpochDay,list:[],total:0};
+      byDay.set(e.dateEpochDay,g);groups.push(g);
+    }
+    const g=byDay.get(e.dateEpochDay);
+    g.list.push(e);g.total+=paisaOf(e);
+  }
+  return{name:canonicalDeptName(deptName)||String(deptName||"General"),type,period,
+    all,list,groups,total:sum(all),shownTotal:sum(list)};
+}
+function deptTypeViewRow(e){
+  const billBtn=e.type==="expense"
+    ?`<button class="secondary small" data-action="bill" data-uid="${esc(e.uid)}">${billIndex.has(e.uid)?"Bill ✓":"Bill"}</button> `:"";
+  const desc=e.type==="expense"?expenseReasonBracket(e):(e.description||"");
+  const extra=[e.notes,e.receiptNumber||e.voucherNumber,e.vendorPayee,e.paymentMethod]
+    .filter(v=>v!=null&&String(v).trim()!=="").join(" — ");
+  return `<tr><td style="white-space:nowrap">${prettyDate(e.dateEpochDay)}<div class="small muted">${dayToDate(e.dateEpochDay)}</div></td>
+  <td>${esc(e.category||"")}</td>
+  <td><b>${esc(desc)}</b>${extra?`<div class="small muted">${esc(extra)}</div>`:""}</td>
+  <td class="amount ${e.type==="income"?"green":"red"}">${e.type==="income"?"+":"−"} ${fmt(e.amountPaisa)}</td>
+  <td class="actions">${billBtn}<button class="secondary small" data-action="edit" data-type="${e.type}" data-uid="${esc(e.uid)}">Edit</button>
+  <button class="danger small" data-action="delete" data-type="${e.type}" data-uid="${esc(e.uid)}">Delete</button></td></tr>`;
+}
+function deptTypeViewHtml(){
+  if(!deptTypeView)return "";
+  const type=deptTypeView.type==="expense"?"expense":"income";
+  const typeLabel=type==="income"?"Income":"Expense";
+  const period=deptTypeViewPeriod(deptTypeView.source);
+  const search=deptTypeView.search||"";
+  const d=deptTypeViewData(deptTypeView.dept,type,period,search);
+  const limit=deptTypeView.limit||500;
+  let shown=0;const shownGroups=[];
+  for(const g of d.groups){
+    if(shown>=limit)break;
+    const take=g.list.slice(0,limit-shown);
+    shown+=take.length;
+    shownGroups.push({day:g.day,list:take,total:g.total,partial:take.length<g.list.length});
+  }
+  const groupsHtml=shownGroups.map(g=>
+    `<div class="deptTypeDayHead"><b>${prettyDate(g.day)} <span class="small muted">(${dayToDate(g.day)})</span></b>
+     <span class="small">${g.list.length} ${typeLabel.toLowerCase()} ${g.list.length===1?"entry":"entries"}${g.partial?" shown":""} — <b class="${type==="income"?"green":"red"}">${fmt(g.total)}</b></span></div>
+     <div class="tblWrap"><table><tr><th>Date</th><th>Category</th><th>Description</th><th class="amount">Amount</th><th></th></tr>`+
+     g.list.map(deptTypeViewRow).join("")+"</table></div>").join("");
+  const emptyHtml=d.all.length
+    ?'<p class="muted">No entries match your search in this view.</p>'
+    :`<p class="muted">No ${typeLabel.toLowerCase()} entries for this department in this period.</p>`;
+  return `<div class="card deptTypeViewCard" id="deptTypeViewCard">
+    <div class="row" style="align-items:start">
+      <h3 style="margin:0">${esc(d.name)} — ${typeLabel} View</h3>
+      <div class="narrow"><button class="secondary small" data-action="deptTypeViewClose">Close</button></div>
+    </div>
+    <p class="small muted" style="margin:6px 0">Period: ${esc(period.label)} | ${d.all.length} ${typeLabel.toLowerCase()} ${d.all.length===1?"entry":"entries"} in this period</p>
+    <div style="font-size:1.25em;margin:6px 0"><b>Total ${typeLabel}: <span class="${type==="income"?"green":"red"}">${fmt(d.total)}</span></b></div>
+    <div class="row" style="margin-top:8px">
+      <div><label>Search in this view</label><input id="deptTypeViewSearch" placeholder="Search category, description, amount, date..." value="${esc(search)}"></div>
+      <div class="narrow" style="align-self:end"><button class="${type==="income"?"gold":"danger"}" data-action="${type==="income"?"deptAddIncome":"deptAddExpense"}" data-dept="${esc(d.name)}">+ Add ${typeLabel}</button></div>
+    </div>
+    ${search.trim()?`<p class="small muted">Showing ${d.list.length} of ${d.all.length} entries for your search — search total <b>${fmt(d.shownTotal)}</b>. The Total ${typeLabel} above covers the full period.</p>`:""}
+    ${d.list.length?groupsHtml:emptyHtml}
+    ${d.list.length>shown?`<div style="text-align:center;margin-top:12px"><button class="secondary" data-action="deptTypeViewMore">Show more entries (${d.list.length-shown} remaining)</button></div>
+    <p class="small muted" style="text-align:center">Showing the first ${shown} entries on screen. The total above covers the full period; use search to narrow down.</p>`:""}
+  </div>`;
+}
+function renderDeptTypeView(){
+  const dash=$("dashDeptTypeView"),dept=$("deptTypeView");
+  if(!dash&&!dept)return;
+  /* Search likhte waqt render aaye to focus/caret na khoye. */
+  const active=document.activeElement;
+  const keepFocus=!!(active&&active.id==="deptTypeViewSearch");
+  const pos=keepFocus&&active.selectionStart!=null?active.selectionStart:null;
+  if(dash)dash.innerHTML=deptTypeView&&deptTypeView.source!=="deptsummary"?deptTypeViewHtml():"";
+  if(dept)dept.innerHTML=deptTypeView&&deptTypeView.source==="deptsummary"?deptTypeViewHtml():"";
+  if(keepFocus){
+    const el=$("deptTypeViewSearch");
+    if(el&&el.focus){el.focus();
+      if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(e){}}
+  }
+}
+function openDeptTypeView(dept,type,source){
+  const same=deptTypeView&&deptTypeView.dept===dept&&deptTypeView.type===type&&
+    deptTypeView.source===source;
+  deptTypeView={dept,type,source:source==="deptsummary"?"deptsummary":"dashboard",
+    search:same?(deptTypeView.search||""):"",limit:500};
+  render();
+  const card=$("deptTypeViewCard");
+  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function renderDeptSummary(all){
   if(!$("deptCards"))return;
   const period=deptPeriodInfo();
@@ -1298,6 +1454,8 @@ function renderDeptSummary(all){
       <div class="deptBtns">
         <button class="small" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Income</button>
         <button class="small danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Expense</button>
+        <button class="small viewIncBtn" data-action="deptIncomeView" data-source="deptsummary" data-dept="${esc(r.name)}">Income View</button>
+        <button class="small viewExpBtn" data-action="deptExpenseView" data-source="deptsummary" data-dept="${esc(r.name)}">Expense View</button>
         <button class="small" data-action="deptMonthly" data-dept="${esc(r.name)}">Monthly Report</button>
         <button class="small" data-action="deptYearly" data-dept="${esc(r.name)}">Yearly Report</button>
         <button class="secondary small" data-action="deptPdf" data-dept="${esc(r.name)}">PDF</button>
@@ -1331,6 +1489,8 @@ function renderDeptSummary(all){
       <div class="deptBtns">
         <button class="gold" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Add Income</button>
         <button class="danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Add Expense</button>
+        <button class="viewIncBtn" data-action="deptIncomeView" data-source="deptsummary" data-dept="${esc(r.name)}">Income View</button>
+        <button class="viewExpBtn" data-action="deptExpenseView" data-source="deptsummary" data-dept="${esc(r.name)}">Expense View</button>
         <button class="secondary" data-action="deptPreview" data-dept="${esc(r.name)}">Preview Report (page-wise)</button>
         <button data-action="deptPdf" data-dept="${esc(r.name)}">PDF download</button>
         <button class="gold" data-action="deptWord" data-dept="${esc(r.name)}">Word download</button>
@@ -2656,35 +2816,14 @@ function render(){
   }
   const dashDeptSel=$("dashDept")?$("dashDept").value:"";
   if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
-  const anchorDay=epochDayStr(dashStr);
-  const anchor=new Date(anchorDay*86400000);
-  let rangeStart=anchorDay,rangeEnd=anchorDay,periodLabel="Day";
-  if(dashPeriod==="week"){
-    const dow=(anchor.getUTCDay()+6)%7; /* Monday = 0 */
-    rangeStart=anchorDay-dow;rangeEnd=rangeStart+6;periodLabel="Week";
-  }else if(dashPeriod==="month"){
-    rangeStart=epochDayStr(dashStr.slice(0,8)+"01");
-    rangeEnd=epochDayStr(dashStr.slice(0,4)+"-"+String(Number(dashStr.slice(5,7))+1).padStart(2,"0")+"-01")-1;
-    if(Number(dashStr.slice(5,7))===12)rangeEnd=epochDayStr((Number(dashStr.slice(0,4))+1)+"-01-01")-1;
-    periodLabel="Month";
-  }else if(dashPeriod==="year"){
-    rangeStart=epochDayStr(dashStr.slice(0,4)+"-01-01");
-    rangeEnd=epochDayStr(dashStr.slice(0,4)+"-12-31");
-    periodLabel="Year";
-  }else if(dashPeriod==="custom"){
-    const fromStr=($("dashFrom")&&$("dashFrom").value)||dashStr.slice(0,8)+"01";
-    const toStr=($("dashTo")&&$("dashTo").value)||dashStr;
-    rangeStart=Math.min(epochDayStr(fromStr),epochDayStr(toStr));
-    rangeEnd=Math.max(epochDayStr(fromStr),epochDayStr(toStr));
-    periodLabel="Custom range";
-  }
+  const dashRange=dashPeriodRange();
+  const rangeStart=dashRange.from,rangeEnd=dashRange.to;
+  const periodLabel=dashRange.periodLabel,rangeLabel=dashRange.rangeLabel;
   const dashDeptName=dashDeptSel?canonicalDeptName(dashDeptSel):"All Departments";
   const dashList=all.filter(e=>e.dateEpochDay>=rangeStart&&e.dateEpochDay<=rangeEnd&&
     (!dashDeptSel||deptMergeKey(e.departmentName)===deptMergeKey(dashDeptSel)));
   const dInc=sum(dashList.filter(e=>e.type==="income"));
   const dExp=sum(dashList.filter(e=>e.type==="expense"));
-  const rangeLabel=rangeStart===rangeEnd?prettyDate(rangeStart)
-    :prettyDate(rangeStart)+" to "+prettyDate(rangeEnd);
   $("statDayIncome").textContent=fmt(dInc);$("statDayExpense").textContent=fmt(dExp);
   $("statDayBalance").textContent=fmt(dInc-dExp);$("statMonthBalance").textContent=fmt(dInc-dExp);
   if($("statDayIncomeLabel"))$("statDayIncomeLabel").textContent="Income ("+periodLabel+")";
@@ -2857,6 +2996,7 @@ function render(){
   $("reportYearDeptTable").innerHTML=deptTable(yearList,false);
 
   renderDeptSummary(all);
+  renderDeptTypeView();
   renderDeleted();
   const keep=$("deptFilter").value;deptOptions($("deptFilter"),"All");$("deptFilter").value=keep;
 }
@@ -3323,6 +3463,13 @@ document.addEventListener("click",ev=>{
   }
   else if(a==="deptAddIncome")openEntry("income",null,b.dataset.dept);
   else if(a==="deptAddExpense")openEntry("expense",null,b.dataset.dept);
+  else if(a==="deptIncomeView")openDeptTypeView(b.dataset.dept,"income",b.dataset.source);
+  else if(a==="deptExpenseView")openDeptTypeView(b.dataset.dept,"expense",b.dataset.source);
+  else if(a==="deptTypeViewClose"){deptTypeView=null;render()}
+  else if(a==="deptTypeViewMore"){
+    if(deptTypeView)deptTypeView.limit=(deptTypeView.limit||500)+500;
+    render();
+  }
   else if(a==="deptPdf")exportDeptReport(b.dataset.dept,"pdf");
   else if(a==="deptExcel")exportDeptReport(b.dataset.dept,"excel");
   else if(a==="deptWord")exportDeptReport(b.dataset.dept,"word");
@@ -3393,6 +3540,12 @@ document.addEventListener("click",ev=>{
     d.updatedAt=Date.now();touch();
     msg(d.isActive?("Department "+d.name+" activated."):("Department "+d.name+" deactivated. Entries and reports are safe."),"ok");
   }
+});
+document.addEventListener("input",ev=>{
+  if(!ev.target||ev.target.id!=="deptTypeViewSearch"||!deptTypeView)return;
+  deptTypeView.search=ev.target.value;
+  deptTypeView.limit=500;
+  renderDeptTypeView();
 });
 document.querySelectorAll("[data-wa-format]").forEach(btn=>{
   btn.addEventListener("click",()=>{
@@ -3726,7 +3879,7 @@ $("logoutBtn").onclick=()=>{
   state=emptyState();stateOwner=null;
   deletedArchive={version:1,items:[],updatedAt:0};
   billIndex=new Set();billIndexLoaded=false;
-  selectedDeptKey=null;selectedSummaryDay=null;
+  selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;
   showAuth();msg("Logged out. Log in again to view your data.","ok");
 };
 $("syncBtn").onclick=()=>sync(true,{refreshBills:true});
