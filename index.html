@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v4.9: custom categories everywhere, Save & Add Next, Balance/Income/Expense/Summary report sheets, English UI, department Income View / Expense View -->
+<!-- CarePlus Web v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Specific Day / Custom period select with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -122,6 +122,10 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 .chartGroupHead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-weight:700;color:#0b2a5b;margin:14px 0 6px}
 .chartLegend{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .chartDot{display:inline-block;width:22px;height:14px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.liveClock{font-size:15px;font-weight:800;letter-spacing:.3px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.entryError{background:#fde8e7;color:#7a1712;border:1px solid #f3b8b3;padding:10px 12px;border-radius:10px;margin:14px 0 0;font-weight:700}
+.entrySaved{background:#e2f3e8;color:#14532d;border:1px solid #a9d8ba;padding:10px 12px;border-radius:10px;margin:14px 0 0;font-weight:700}
+.insightLine{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0}
 .deptTypeDayHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;background:#e8eff8;border-radius:10px;padding:8px 12px;margin:14px 0 6px}
 </style>
 </head>
@@ -173,22 +177,23 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
       <div class="heroCard">
         <div class="row" style="align-items:start">
           <div>
+            <div class="liveClock" id="liveClock"></div>
             <div class="heroLabel" id="dashHeroLabel">Accounts &mdash; income and net</div>
             <h2 id="dashHeroDate">Today</h2>
             <div id="dashHeroSub" class="heroSub"></div>
           </div>
           <div class="heroControls">
-            <div><label>Date</label><input type="date" id="dashDate"></div>
             <div><label>Period</label><select id="dashPeriod">
-              <option value="day">Day</option>
-              <option value="week">Week</option>
-              <option value="month" selected>Month</option>
-              <option value="year">Year</option>
-              <option value="custom">Custom range</option>
+              <option value="thisMonth" selected>This Month</option>
+              <option value="month">Specific Month</option>
+              <option value="day">Specific Day</option>
+              <option value="custom">Custom Start&ndash;End Date</option>
             </select></div>
+            <div id="dashMonthWrap" class="hidden"><label>Specific Month</label><input type="month" id="dashMonth"></div>
+            <div id="dashDayWrap" class="hidden"><label>Specific Day</label><input type="date" id="dashDate"></div>
             <div id="dashCustomWrap" class="hidden">
-              <div><label>From</label><input type="date" id="dashFrom"></div>
-              <div><label>To</label><input type="date" id="dashTo"></div>
+              <div><label>Start Date</label><input type="date" id="dashFrom"></div>
+              <div><label>End Date</label><input type="date" id="dashTo"></div>
             </div>
             <div><label>Department</label><select id="dashDept"><option value="">All Departments</option></select></div>
             <button id="addIncomeBtn" class="gold">+ Income</button>
@@ -204,6 +209,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
         <div id="dashMonthLine" class="heroSub" style="margin-top:14px"></div>
       </div>
       <div class="grid" id="dashHighlights"></div>
+      <div class="grid" id="dashInsights" style="margin-top:12px"></div>
       <div class="card"><h3 style="margin-top:0" id="dashDeptHeading">Departments — selected period</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:10px"></div><div id="dashDeptCards" class="dashDeptGrid"></div></div>
       <div id="dashDeptTypeView"></div>
       <div class="card">
@@ -506,10 +512,10 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 
 <dialog id="entryDialog">
   <h3 id="entryTitle" style="margin-top:0">Entry</h3>
-  <form method="dialog" id="entryForm">
+  <form method="dialog" id="entryForm" novalidate>
     <div class="row">
       <div><label>Date</label><input type="date" id="fDate" required></div>
-      <div><label>Amount (Rs)</label><div class="row" style="flex-wrap:nowrap"><input id="fAmount" inputmode="decimal" placeholder="0 or nil for zero"></div></div>
+      <div><label>Amount (Rs)</label><div class="row" style="flex-wrap:nowrap"><input id="fAmount" inputmode="decimal" placeholder="Example: 1500 or 1,500 — 0 or nil for zero"></div></div>
     </div>
     <div class="row">
       <div><label>Department</label><select id="fDept" required></select></div>
@@ -537,6 +543,8 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 </div>
 <p class="small muted">The photo is automatically resized (max 1600px JPEG), saved to the cloud, and will also appear on mobile.</p>
 </div>
+    <div id="entryError" class="entryError hidden" role="alert"></div>
+    <div id="entrySaved" class="entrySaved hidden" role="status"></div>
     <div class="row" style="margin-top:16px">
       <button type="submit" id="entrySaveBtn">Save</button>
       <button type="button" class="gold" id="entrySaveNextBtn">Save &amp; Add Next</button>
@@ -642,7 +650,10 @@ function paisaToDecimalString(paisa){
 /* Amount input ko float ke baghair exact paisa me badlen:
    "19.99" -> 1999, "2.675" -> 268 (half-up), ghalat input -> null. */
 function parseAmountToPaisa(str){
-  const t=String(str??"").trim();
+  /* Accept what people actually type: 1500, 1,500, Rs 1,500, 1500.50.
+     Before v5.1 "1,500" was rejected and the error message appeared
+     behind the modal entry dialog, so Save looked silently broken. */
+  const t=String(str??"").trim().replace(/^(?:rs\.?|pkr)\s*/i,"").replace(/,/g,"");
   if(t===""||/^nil$/i.test(t))return 0; /* empty/nil = zero amount */
   const m=/^(\d+)(?:\.(\d+))?$/.exec(t);
   if(!m||m[1].length>12)return null;
@@ -658,7 +669,21 @@ function epochDayStr(s){const p=String(s||"").split("-").map(Number);
   if(p.length!==3||p.some(isNaN))return epochDayStr(todayStr());
   return Math.floor(Date.UTC(p[0],p[1]-1,p[2])/86400000)}
 function dayToDate(n){return new Date(n*86400000).toISOString().slice(0,10)}
-function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateStrOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayStr(){return dateStrOf(new Date())}
+const MONTHS_FULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function monthFullLabel(ym){return MONTHS_FULL[Number(String(ym).slice(5,7))-1]+" "+String(ym).slice(0,4)}
+function daysInMonthOf(ym){const y=Number(String(ym).slice(0,4)),m=Number(String(ym).slice(5,7));
+  return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function shiftMonthStr(ym,n){let y=Number(String(ym).slice(0,4)),m=Number(String(ym).slice(5,7))+n;
+  while(m<1){m+=12;y--}while(m>12){m-=12;y++}
+  return y+"-"+String(m).padStart(2,"0")}
+function monthRangeOf(ym){return{from:epochDayStr(ym+"-01"),
+  to:epochDayStr(ym+"-"+String(daysInMonthOf(ym)).padStart(2,"0"))}}
+function validDateStr(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||""))&&
+  dayToDate(epochDayStr(s))===s?s:""}
+function validMonthStr(s){return /^\d{4}-\d{2}$/.test(String(s||""))&&
+  Number(String(s).slice(5,7))>=1&&Number(String(s).slice(5,7))<=12?s:""}
 function addDaysStr(s,days){return dayToDate(epochDayStr(s)+days)}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function prettyDate(epochDay){const s=dayToDate(epochDay);const p=s.split("-");
@@ -1178,7 +1203,7 @@ function deptTable(list,onlyWithEntries,onlyDeptName){
    chuna ho to sirf wahi card. Eye aliases ek hi "Eye Department"
    card; alag departments kabhi merge nahi hote. Amounts full PKR,
    kabhi abbreviated nahi. */
-function deptCardsHtml(list,onlyDeptName){
+function deptCardsHtml(list,onlyDeptName,periodLabel){
   const rows=new Map();
   const ensure=(name,isActive)=>{
     const k=deptKeyOf(name);
@@ -1200,7 +1225,8 @@ function deptCardsHtml(list,onlyDeptName){
   return cards.map(r=>{const net=r.inc-r.exp;return `
     <div class="card deptCard dashDeptCard">
       <h3>${esc(r.name)}</h3>
-      <div class="dashDeptNetLabel">Net Income</div>
+      ${periodLabel?`<div class="small muted">Period: ${esc(periodLabel)}</div>`:""}
+      <div class="dashDeptNetLabel">Net Income${periodLabel?" — "+esc(periodLabel):""}</div>
       <div class="dashDeptNet ${net>=0?"green":"red"}">${fmtPkr(net)}</div>
       <div class="deptLine" style="margin-top:8px"><span class="muted">Income</span><b class="green">${fmtPkr(r.inc)}</b></div>
       <div class="deptLine"><span class="muted">Expense</span><b class="red">${fmtPkr(r.exp)}</b></div>
@@ -1420,33 +1446,159 @@ function deptReport(name){
    kyun ke render() har dafa renderDeptTypeView() chalata hai.
    Search, Edit, Delete (aur expense par Bill) yahin se chalte hain;
    tamam hisaab integer paisa me, amounts hamesha full. */
+/* Dashboard period (v5.1): This Month is the default and always means
+   the CURRENT calendar month only (no carry-forward from last month;
+   the month balance starts fixed at the month's own entries). The
+   other choices are Specific Month, Specific Day and Custom
+   Start-End Date. Old internal values week/year still work.
+   anchorMonth/throughDay drive the month comparison card. */
 function dashPeriodRange(){
-  const dashStr=($("dashDate")&&$("dashDate").value)||todayStr();
-  const dashPeriod=$("dashPeriod")?$("dashPeriod").value:"month";
-  const anchorDay=epochDayStr(dashStr);
-  const anchor=new Date(anchorDay*86400000);
-  let from=anchorDay,to=anchorDay,periodLabel="Day";
-  if(dashPeriod==="week"){
-    const dow=(anchor.getUTCDay()+6)%7; /* Monday = 0 */
-    from=anchorDay-dow;to=from+6;periodLabel="Week";
-  }else if(dashPeriod==="month"){
-    from=epochDayStr(dashStr.slice(0,8)+"01");
-    to=epochDayStr(dashStr.slice(0,4)+"-"+String(Number(dashStr.slice(5,7))+1).padStart(2,"0")+"-01")-1;
-    if(Number(dashStr.slice(5,7))===12)to=epochDayStr((Number(dashStr.slice(0,4))+1)+"-01-01")-1;
-    periodLabel="Month";
-  }else if(dashPeriod==="year"){
-    from=epochDayStr(dashStr.slice(0,4)+"-01-01");
-    to=epochDayStr(dashStr.slice(0,4)+"-12-31");
-    periodLabel="Year";
+  const today=todayStr();
+  const dashPeriod=($("dashPeriod")&&$("dashPeriod").value)||"thisMonth";
+  let from,to,periodLabel,anchorMonth,throughDay;
+  if(dashPeriod==="day"){
+    const ds=validDateStr($("dashDate")&&$("dashDate").value)||today;
+    from=to=epochDayStr(ds);
+    periodLabel="Specific Day — "+prettyDate(from);
+    anchorMonth=ds.slice(0,7);throughDay=Number(ds.slice(8,10));
   }else if(dashPeriod==="custom"){
-    const fromStr=($("dashFrom")&&$("dashFrom").value)||dashStr.slice(0,8)+"01";
-    const toStr=($("dashTo")&&$("dashTo").value)||dashStr;
+    const fromStr=validDateStr($("dashFrom")&&$("dashFrom").value)||today.slice(0,8)+"01";
+    const toStr=validDateStr($("dashTo")&&$("dashTo").value)||today;
     from=Math.min(epochDayStr(fromStr),epochDayStr(toStr));
     to=Math.max(epochDayStr(fromStr),epochDayStr(toStr));
-    periodLabel="Custom range";
+    periodLabel="Custom Dates";
+    const anchorDay=Math.min(to,epochDayStr(today));
+    anchorMonth=dayToDate(anchorDay).slice(0,7);
+    throughDay=Number(dayToDate(anchorDay).slice(8,10));
+  }else if(dashPeriod==="week"){
+    const ds=validDateStr($("dashDate")&&$("dashDate").value)||today;
+    const anchorDay=epochDayStr(ds);
+    const dow=(new Date(anchorDay*86400000).getUTCDay()+6)%7; /* Monday = 0 */
+    from=anchorDay-dow;to=from+6;periodLabel="Week";
+    anchorMonth=ds.slice(0,7);throughDay=Number(ds.slice(8,10));
+  }else if(dashPeriod==="year"){
+    const ds=validDateStr($("dashDate")&&$("dashDate").value)||today;
+    from=epochDayStr(ds.slice(0,4)+"-01-01");
+    to=epochDayStr(ds.slice(0,4)+"-12-31");
+    periodLabel="Year "+ds.slice(0,4);
+    anchorMonth=ds.slice(0,7);throughDay=Number(ds.slice(8,10));
+  }else if(dashPeriod==="month"){
+    const ym=validMonthStr($("dashMonth")&&$("dashMonth").value)||
+      (validDateStr($("dashDate")&&$("dashDate").value)||today).slice(0,7);
+    const r=monthRangeOf(ym);from=r.from;to=r.to;
+    periodLabel=monthFullLabel(ym);
+    anchorMonth=ym;
+    throughDay=ym===today.slice(0,7)?Number(today.slice(8,10)):daysInMonthOf(ym);
+  }else{ /* thisMonth (default) */
+    const ym=today.slice(0,7);
+    const r=monthRangeOf(ym);from=r.from;to=r.to;
+    periodLabel="This Month — "+monthFullLabel(ym);
+    anchorMonth=ym;throughDay=Number(today.slice(8,10));
   }
   const rangeLabel=from===to?prettyDate(from):prettyDate(from)+" to "+prettyDate(to);
-  return{from,to,periodLabel,rangeLabel,label:periodLabel+" — "+rangeLabel};
+  return{from,to,period:dashPeriod,periodLabel,rangeLabel,
+    label:periodLabel+" ("+rangeLabel+")",anchorMonth,throughDay};
+}
+/* Daily average + best/worst day for the selected period. The average
+   divides by days elapsed so far (future days of This Month are not
+   counted). Best/worst are by net (income-expense) among days that
+   have entries, so empty days never hide a real worst day. */
+function periodStats(list,range){
+  const inRange=(list||[]).filter(e=>e.dateEpochDay>=range.from&&e.dateEpochDay<=range.to);
+  const inc=sum(inRange.filter(e=>e.type==="income"));
+  const exp=sum(inRange.filter(e=>e.type==="expense"));
+  const effTo=Math.min(range.to,epochDayStr(todayStr()));
+  const days=effTo>=range.from?effTo-range.from+1:0;
+  const byDay=new Map();
+  for(const e of inRange){
+    if(!byDay.has(e.dateEpochDay))byDay.set(e.dateEpochDay,{day:e.dateEpochDay,inc:0,exp:0,count:0});
+    const d=byDay.get(e.dateEpochDay);d.count++;
+    if(e.type==="income")d.inc+=paisaOf(e);else d.exp+=paisaOf(e);
+  }
+  const dayRows=[...byDay.values()].map(d=>({...d,net:d.inc-d.exp}))
+    .sort((a,b)=>a.day-b.day);
+  let best=null,worst=null;
+  for(const d of dayRows){
+    if(!best||d.net>best.net)best=d;
+    if(!worst||d.net<worst.net)worst=d;
+  }
+  return{inc,exp,net:inc-exp,count:inRange.length,days,
+    totalDays:range.to-range.from+1,
+    avgInc:days?Math.round(inc/days):0,
+    avgExp:days?Math.round(exp/days):0,
+    avgNet:days?Math.round((inc-exp)/days):0,
+    best,worst,dayRows};
+}
+function monthTotalsThrough(all,ym,throughDay,deptSel){
+  const last=Math.min(throughDay||daysInMonthOf(ym),daysInMonthOf(ym));
+  const from=epochDayStr(ym+"-01");
+  const to=epochDayStr(ym+"-"+String(last).padStart(2,"0"));
+  const list=(all||[]).filter(e=>e.dateEpochDay>=from&&e.dateEpochDay<=to&&
+    (!deptSel||deptMergeKey(e.departmentName)===deptMergeKey(deptSel)));
+  const inc=sum(list.filter(e=>e.type==="income"));
+  const exp=sum(list.filter(e=>e.type==="expense"));
+  return{ym,from,to,throughDay:last,inc,exp,net:inc-exp,count:list.length,
+    label:monthFullLabel(ym),rangeLabel:prettyDate(from)+" to "+prettyDate(to)};
+}
+/* Month comparison: the selected month up to the same day-of-month vs
+   the previous month up to that same day, so early in a month the
+   comparison is fair (1 Jan vs 1 Dec, not vs full December). */
+function monthComparison(all,range,deptSel){
+  const ym=(range&&range.anchorMonth)||todayStr().slice(0,7);
+  const through=(range&&range.throughDay)||daysInMonthOf(ym);
+  const cur=monthTotalsThrough(all,ym,through,deptSel);
+  const prev=monthTotalsThrough(all,shiftMonthStr(ym,-1),through,deptSel);
+  return{cur,prev,incDiff:cur.inc-prev.inc,expDiff:cur.exp-prev.exp,
+    netDiff:cur.net-prev.net};
+}
+function fmtSigned(paisa){
+  const n=Math.round(Number(paisa)||0);
+  if(n>0)return "+"+fmt(n);
+  if(n<0)return "−"+fmt(-n);
+  return fmt(0)+" (no change)";
+}
+function diffPctText(diff,prev){
+  if(!prev)return diff?" (previous month was Rs 0)":"";
+  const pct=Math.abs(diff)*100/Math.abs(prev);
+  return " ("+(diff>0?"+":diff<0?"−":"")+pct.toFixed(1)+"%)";
+}
+/* Live date + time clock (every second) and automatic rollover: when
+   the calendar day/month changes while the page stays open, fields
+   that were still pointing at "today / this month" follow to the new
+   day/month and the dashboard re-renders, so This Month rolls into
+   the new month by itself. A specific past selection is never moved. */
+let lastKnownToday=todayStr();
+function liveClockText(d){
+  const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  let h=d.getHours();const ampm=h>=12?"PM":"AM";h=h%12||12;
+  const pad=n=>String(n).padStart(2,"0");
+  return days[d.getDay()]+", "+d.getDate()+" "+MONTHS_FULL[d.getMonth()]+" "+
+    d.getFullYear()+" — "+h+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+" "+ampm;
+}
+function handleDateRollover(prev,today){
+  const follow=(id,oldVal,newVal)=>{
+    const el=$(id);if(el&&el.value===oldVal)el.value=newVal;};
+  follow("dashDate",prev,today);
+  follow("dashTo",prev,today);
+  follow("deptTo",prev,today);
+  follow("dailyDate",prev,today);
+  if(typeof dailyFilter!=="undefined"&&dailyFilter===prev)dailyFilter=today;
+  if(prev.slice(0,7)!==today.slice(0,7)){
+    follow("dashMonth",prev.slice(0,7),today.slice(0,7));
+    follow("reportMonth",prev.slice(0,7),today.slice(0,7));
+    follow("dashFrom",prev.slice(0,8)+"01",today.slice(0,8)+"01");
+    follow("deptFrom",prev.slice(0,8)+"01",today.slice(0,8)+"01");
+  }
+  render();
+}
+function updateLiveClock(nowDate){
+  const d=nowDate||new Date();
+  const text=liveClockText(d);
+  const el=$("liveClock");if(el)el.textContent=text;
+  const t=dateStrOf(d);
+  if(t!==lastKnownToday){const prev=lastKnownToday;lastKnownToday=t;
+    handleDateRollover(prev,t);}
+  return text;
 }
 function deptTypeViewPeriod(source){
   return source==="deptsummary"?deptPeriodInfo():dashPeriodRange();
@@ -3094,6 +3246,8 @@ function render(){
   }
   const dashDeptSel=$("dashDept")?$("dashDept").value:"";
   if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
+  if($("dashMonthWrap"))$("dashMonthWrap").classList.toggle("hidden",dashPeriod!=="month");
+  if($("dashDayWrap"))$("dashDayWrap").classList.toggle("hidden",dashPeriod!=="day");
   const dashRange=dashPeriodRange();
   const rangeStart=dashRange.from,rangeEnd=dashRange.to;
   const periodLabel=dashRange.periodLabel,rangeLabel=dashRange.rangeLabel;
@@ -3103,14 +3257,16 @@ function render(){
   const dInc=sum(dashList.filter(e=>e.type==="income"));
   const dExp=sum(dashList.filter(e=>e.type==="expense"));
   $("statDayIncome").textContent=fmt(dInc);$("statDayExpense").textContent=fmt(dExp);
-  $("statDayBalance").textContent=fmt(dInc-dExp);$("statMonthBalance").textContent=fmt(dInc-dExp);
-  if($("statDayIncomeLabel"))$("statDayIncomeLabel").textContent="Income ("+periodLabel+")";
-  if($("statDayExpenseLabel"))$("statDayExpenseLabel").textContent="Expense ("+periodLabel+")";
-  if($("statDayBalanceLabel"))$("statDayBalanceLabel").textContent="Balance (net, "+periodLabel+")";
-  if($("statMonthBalanceLabel"))$("statMonthBalanceLabel").textContent="Balance ("+periodLabel+")";
+  $("statDayBalance").textContent=fmt(dInc-dExp);
+  $("statMonthBalance").textContent=String(dashList.length);
+  if($("statDayIncomeLabel"))$("statDayIncomeLabel").textContent="Income — "+periodLabel;
+  if($("statDayExpenseLabel"))$("statDayExpenseLabel").textContent="Expense — "+periodLabel;
+  if($("statDayBalanceLabel"))$("statDayBalanceLabel").textContent="Balance (net) — "+periodLabel;
+  if($("statMonthBalanceLabel"))$("statMonthBalanceLabel").textContent="Entries — "+periodLabel;
   if($("dashHeroLabel"))$("dashHeroLabel").textContent=
     (dashDeptSel?"Net income — "+dashDeptName:"Total net income (All Departments)");
-  $("dashHeroDate").textContent=periodLabel+" — "+rangeLabel;
+  $("dashHeroDate").textContent=periodLabel;
+  if($("liveClock")&&!$("liveClock").textContent)updateLiveClock();
   const dashIncCount=dashList.filter(e=>e.type==="income").length;
   const dashExpCount=dashList.filter(e=>e.type==="expense").length;
   $("dashHeroSub").textContent=dashList.length
@@ -3135,6 +3291,28 @@ function render(){
     hl("Highest expense ("+periodLabel+")",topExp?topExp.name:"—",topExp?fmt(topExp.total):"No expense","hlRed")+
     hl("Total balance ("+periodLabel+")",fmt(dInc-dExp),
        "Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | "+dashList.length+" entries","hlBlue");
+  if($("dashInsights")){
+    const stats=periodStats(dashList,dashRange);
+    const cmp=monthComparison(all,dashRange,dashDeptSel);
+    const dayLine=d=>d?prettyDate(d.day)+" — Net "+fmt(d.net)+
+      " (Income "+fmt(d.inc)+" | Expense "+fmt(d.exp)+")":"—";
+    $("dashInsights").innerHTML=
+      `<div class="card highlight hlBlue"><div class="label">Month comparison — ${esc(cmp.cur.label)} vs ${esc(cmp.prev.label)}</div>
+       <div class="small muted" style="margin:4px 0">Same days compared: ${esc(cmp.cur.rangeLabel)} vs ${esc(cmp.prev.rangeLabel)} — ${esc(dashDeptName)}</div>
+       <div class="insightLine"><span>Income: <b>${fmt(cmp.cur.inc)}</b> vs ${fmt(cmp.prev.inc)}</span><b class="${cmp.incDiff>=0?"green":"red"}">${fmtSigned(cmp.incDiff)}${diffPctText(cmp.incDiff,cmp.prev.inc)}</b></div>
+       <div class="insightLine"><span>Expense: <b>${fmt(cmp.cur.exp)}</b> vs ${fmt(cmp.prev.exp)}</span><b class="${cmp.expDiff<=0?"green":"red"}">${fmtSigned(cmp.expDiff)}${diffPctText(cmp.expDiff,cmp.prev.exp)}</b></div>
+       <div class="insightLine"><span>Balance (net): <b>${fmt(cmp.cur.net)}</b> vs ${fmt(cmp.prev.net)}</span><b class="${cmp.netDiff>=0?"green":"red"}">${fmtSigned(cmp.netDiff)}${diffPctText(cmp.netDiff,cmp.prev.net)}</b></div></div>`+
+      `<div class="card highlight hlGreen"><div class="label">Daily average — ${esc(periodLabel)}</div>
+       <div class="small muted" style="margin:4px 0">${esc(rangeLabel)} — ${esc(dashDeptName)} — based on ${stats.days} day(s)${stats.days<stats.totalDays?" so far in this period":""}</div>
+       <div class="insightLine"><span>Average income per day</span><b class="green">${fmt(stats.avgInc)}</b></div>
+       <div class="insightLine"><span>Average expense per day</span><b class="red">${fmt(stats.avgExp)}</b></div>
+       <div class="insightLine"><span>Average balance per day</span><b>${fmt(stats.avgNet)}</b></div></div>`+
+      `<div class="card highlight hlRed"><div class="label">Best / worst day — ${esc(periodLabel)}</div>
+       <div class="small muted" style="margin:4px 0">By net balance, among days with entries — ${esc(dashDeptName)}</div>
+       <div class="insightLine"><span>Best day</span><b class="green">${esc(dayLine(stats.best))}</b></div>
+       <div class="insightLine"><span>Worst day</span><b class="red">${esc(dayLine(stats.worst))}</b></div>
+       ${stats.count?"":'<div class="small muted">No entries in this period.</div>'}</div>`;
+  }
   if($("dashRecentHeading"))$("dashRecentHeading").textContent=
     "Recent entries ("+periodLabel+", "+dashDeptName+")";
   $("dashRecent").innerHTML=dashList.length
@@ -3146,7 +3324,7 @@ function render(){
     "Departments — "+periodLabel+" ("+rangeLabel+")";
   $("dashDayTotals").textContent=periodLabel+" ("+rangeLabel+") — "+dashDeptName+
     " — Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | Net "+fmt(dInc-dExp);
-  $("dashDeptCards").innerHTML=deptCardsHtml(dashList,dashDeptSel||null);
+  $("dashDeptCards").innerHTML=deptCardsHtml(dashList,dashDeptSel||null,dashRange.label);
 
   /* Entries + search/filters */
   renderCategories();
@@ -3230,7 +3408,7 @@ function render(){
 
   /* Reports: monthly / yearly / department */
   const rm=$("reportMonth").value||todayStr().slice(0,7);
-  const ry=parseInt($("reportYear").value||now.getFullYear(),10);
+  const ry=parseInt($("reportYear").value||new Date().getFullYear(),10);
   const keepDept=$("reportDept")?$("reportDept").value:"";
   if($("reportDept")){deptOptions($("reportDept"),"All Departments");$("reportDept").value=keepDept;}
   const reportDeptName=$("reportDept")?$("reportDept").value:"";
@@ -3729,7 +3907,27 @@ function renderImportPreview(){
 }
 
 /* ---------- Entry add/edit/delete/restore ---------- */
+function entryErrorShow(text,focusId){
+  const box=$("entryError");
+  if(box){box.textContent=text;box.classList.remove("hidden");
+    if(box.scrollIntoView)try{box.scrollIntoView({block:"nearest"})}catch(e){}}
+  if(focusId&&$(focusId))setTimeout(()=>{try{$(focusId).focus()}catch(e){}},30);
+}
+function entryErrorClear(){
+  const box=$("entryError");
+  if(box){box.textContent="";box.classList.add("hidden")}
+}
+function entrySavedShow(text){
+  const box=$("entrySaved");
+  if(box){box.textContent=text;box.classList.remove("hidden");
+    if(box.scrollIntoView)try{box.scrollIntoView({block:"nearest"})}catch(e){}}
+}
+function entrySavedClear(){
+  const box=$("entrySaved");
+  if(box){box.textContent="";box.classList.add("hidden")}
+}
 function openEntry(type,entry,lockedDept){
+  entryErrorClear();entrySavedClear();
   editing={type,uid:entry?entry.uid:null};
   pendingBill=null;removeBillFlag=false;
   $("entryTitle").textContent=(entry?"Edit ":"New ")+(type==="income"?"Income":"Expense");
@@ -3836,7 +4034,7 @@ document.addEventListener("click",ev=>{
     /* Dashboard card ka Monthly Report: dashboard par chune hue
        mahine ki usi department ki monthly report kholo. */
     deptPeriod="month";
-    deptMonthSel=($("dashDate").value||todayStr()).slice(0,7);
+    deptMonthSel=dashPeriodRange().anchorMonth;
     selectedDeptKey=deptKeyOf(b.dataset.dept);deptDetailLimit=60;
     switchTab("deptsummary");
     const det=$("deptDetail");
@@ -3996,16 +4194,30 @@ $("billViewBtn").onclick=()=>{
   }
 };
 let entrySaving=false;
+let lastSaveNextAt=0;
 async function saveEntryForm(keepOpen){
   /* In-flight submit guard: rapid taps on Save / Save & Add Next
      (including while a bill photo uploads) must never save the same
-     entry twice. */
+     entry twice. A second Save after the dialog has closed (double
+     click / repeated Enter) is ignored instead of saving again. */
   if(entrySaving)return false;
+  const dlg=$("entryDialog");
+  if(!keepOpen&&dlg&&dlg.open===false){
+    msg("✓ Entry already saved. The extra tap was ignored so no duplicate entry was created.","ok");
+    return false;
+  }
   entrySaving=true;
   const saveBtn=$("entrySaveBtn"),nextBtn=$("entrySaveNextBtn");
   if(saveBtn)saveBtn.disabled=true;
   if(nextBtn)nextBtn.disabled=true;
   try{return await saveEntryFormInner(keepOpen)}
+  catch(e){
+    /* Never fail silently: show the reason inside the dialog. */
+    entryErrorShow("Save could not be completed: "+(e&&e.message?e.message:e)+
+      " Please check the Entries list before trying again, so the entry is not entered twice.");
+    msg("Save could not be completed: "+(e&&e.message?e.message:e),"err");
+    return false;
+  }
   finally{
     entrySaving=false;
     if(saveBtn)saveBtn.disabled=false;
@@ -4013,18 +4225,35 @@ async function saveEntryForm(keepOpen){
   }
 }
 async function saveEntryFormInner(keepOpen){
+  entryErrorClear();
+  /* Double-tap guard for Save & Add Next: after a save the form is
+     cleared, so an accidental second tap would otherwise save an
+     empty Rs 0 entry. An empty form tapped again within 3 seconds
+     is ignored with a tick message; typing the next amount (or nil
+     for a real zero entry) saves normally. */
+  if(keepOpen&&lastSaveNextAt&&Date.now()-lastSaveNextAt<3000&&
+     !$("fAmount").value.trim()&&!$("fDesc").value.trim()&&
+     !$("fExtra").value.trim()&&!$("fNotes").value.trim()){
+    entrySavedShow("✓ Already saved — the extra tap was ignored so no duplicate entry was created. Enter the next amount to continue.");
+    return false;
+  }
+  if(!validDateStr($("fDate").value)){
+    entryErrorShow("Please select the entry date.","fDate");return false}
+  if($("fDate").value>todayStr()){
+    entryErrorShow("The date cannot be in the future. Please select today or an earlier date.","fDate");return false}
+  if(!(state.departments||[]).length||!$("fDept").value){
+    entryErrorShow("Please select a department. If no department is available, add or activate one from the Departments tab first.","fDept");return false}
   if(!$("fCategory").value||$("fCategory").value===ADD_CAT_VALUE){
-    msg("Please select a category, or add a new one from the dropdown.","err");return false}
+    entryErrorShow("Please select a category, or add a new one from the dropdown.","fCategory");return false}
   if(!$("fPay").value||$("fPay").value===ADD_CAT_VALUE){
-    msg("Please select a payment method, or add a new one from the dropdown.","err");return false}
-  if(!(state.departments||[]).length){msg("Please add a department first.","err");return false}
+    entryErrorShow("Please select a payment method, or add a new one from the dropdown.","fPay");return false}
   const type=editing.type,key=type==="income"?"income":"expenses",now=Date.now();
   const amountPaisa=parseAmountToPaisa($("fAmount").value);
-  if(amountPaisa==null||amountPaisa<0){msg("Enter a valid amount, 0, or nil (for example 1500 or 1500.50).","err");return false}
-  if($("fDate").value>todayStr()){msg("The date cannot be in the future.","err");return false}
+  if(amountPaisa==null||amountPaisa<0){
+    entryErrorShow("Please enter a valid amount, for example 1500 or 1,500. Enter 0 or nil for a zero amount.","fAmount");return false}
   const old=editing.uid?findEntry(type,editing.uid):null;
   if(!old&&!deptIsActive($("fDept").value)){
-    msg("Department "+canonicalDeptName($("fDept").value)+" is deactivated. Activate it from the Departments tab first.","err");
+    entryErrorShow("Department "+canonicalDeptName($("fDept").value)+" is deactivated. Activate it from the Departments tab first, then save this entry.");
     return false;
   }
   /* Purani entry ke tamam fields (na-maloom bhi) mehfooz rehte hain. */
@@ -4048,8 +4277,10 @@ async function saveEntryFormInner(keepOpen){
     entry.vendorPayee=$("fVendor").value.trim()||null;
   }
   if(isDuplicateEntry(type,entry,old?entry.uid:null)&&
-     !confirm("Possible duplicate entry: same date, department, category, amount and description already exist.\n\nSave anyway?"))
+     !confirm("Possible duplicate entry: same date, department, category, amount and description already exist.\n\nSave anyway?")){
+    entryErrorShow("Not saved — possible duplicate entry. Change the entry, or tap Save again and choose OK to save it anyway.");
     return false;
+  }
   if(entry.category&&!catExists(type,entry.category))addCategory(type,entry.category);
   if(entry.paymentMethod&&!catExists("payment",entry.paymentMethod))
     addCategory("payment",entry.paymentMethod);
@@ -4064,19 +4295,41 @@ async function saveEntryFormInner(keepOpen){
   saveSession(type);
   const carry={date:$("fDate").value,dept:$("fDept").value,
     category:entry.category,pay:entry.paymentMethod,locked:$("fDept").disabled};
+  const savedText="✓ Saved: "+(type==="income"?"Income":"Expense")+" "+
+    fmt(entry.amountPaisa)+" — "+entry.departmentName+" / "+entry.category+
+    " — "+prettyDate(entry.dateEpochDay)+".";
+  let periodNote="";
+  try{
+    const range=dashPeriodRange();
+    const deptSel=$("dashDept")?$("dashDept").value:"";
+    if(entry.dateEpochDay<range.from||entry.dateEpochDay>range.to||
+       (deptSel&&deptMergeKey(entry.departmentName)!==deptMergeKey(deptSel)))
+      periodNote=" Note: the dashboard is showing "+range.label+
+        (deptSel?" for "+canonicalDeptName(deptSel):"")+
+        ", so this entry is saved but will not appear in dashboard totals until you select its period.";
+  }catch(e){}
+  if(keepOpen)lastSaveNextAt=Date.now();
   if(!keepOpen)$("entryDialog").close();
   touch();
   if(billToUpload||billToRemove){
     try{
       if(billToUpload){await uploadBill(entry.uid,billToUpload.base64);
-        msg("Entry and bill photo saved.","ok")}
-      else{await deleteBillDoc(entry.uid);msg("Entry saved, bill photo removed.","ok")}
+        msg(savedText+" Bill photo saved."+periodNote,"ok");
+        if(keepOpen)entrySavedShow(savedText+" Bill photo saved."+periodNote+" Add the next entry.")}
+      else{await deleteBillDoc(entry.uid);
+        msg(savedText+" Bill photo removed."+periodNote,"ok");
+        if(keepOpen)entrySavedShow(savedText+" Bill photo removed."+periodNote+" Add the next entry.")}
       render();
     }catch(e){
-      msg("Entry saved, but the bill photo "+(billToUpload?"upload":"delete")+" failed: "+e.message+
-        " — check your internet, edit the entry and try again.","err");
+      const billErr="Entry saved, but the bill photo "+(billToUpload?"upload":"delete")+" failed: "+e.message+
+        " — check your internet, edit the entry and try again.";
+      msg(billErr,"err");
+      if(keepOpen)entryErrorShow(billErr);
     }
-  }else msg(keepOpen?"Entry saved. Add the next entry.":"Entry saved.","ok");
+  }else{
+    msg(savedText+periodNote,"ok");
+    if(keepOpen)entrySavedShow(savedText+periodNote+" Add the next entry.");
+  }
   if(keepOpen){
     editing={type,uid:null};
     $("entryTitle").textContent="New "+(type==="income"?"Income":"Expense");
@@ -4313,7 +4566,7 @@ function switchTab(name){
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod"]
+["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashMonth","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod"]
   .forEach(id=>$(id).addEventListener("input",render));
 $("clearFiltersBtn").onclick=()=>{
   $("searchBox").value="";$("typeFilter").value="";$("deptFilter").value="";
@@ -4402,8 +4655,12 @@ window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;hideInsta
 if(installButton)installButton.onclick=async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;hideInstallButton()};
 if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 $("dashDate").value=todayStr();
+if($("dashPeriod"))$("dashPeriod").value="thisMonth";
+if($("dashMonth"))$("dashMonth").value=todayStr().slice(0,7);
 if($("dashFrom"))$("dashFrom").value=todayStr().slice(0,8)+"01";
 if($("dashTo"))$("dashTo").value=todayStr();
+updateLiveClock();
+setInterval(updateLiveClock,1000);
 $("dailyDate").value=todayStr();
 $("reportMonth").value=todayStr().slice(0,7);
 $("reportYear").value=new Date().getFullYear();
