@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -164,7 +164,7 @@ button,input,select,textarea{overflow-wrap:break-word}
   </div>
 </header>
 <main>
-  <div id="storageNotice" class="storageNotice hidden" role="region" aria-label="Storage notice"><span><strong>Essential storage only</strong> &mdash; no tracking cookies. <a href="privacy.html">Privacy Policy</a></span><button type="button" id="storageNoticeOk">I understand</button></div>
+  <div id="storageNotice" class="storageNotice hidden" role="region" aria-label="Storage notice"><span><strong>Essential storage only</strong> &mdash; no tracking cookies. <a href="privacy.html">About &amp; Privacy</a></span><button type="button" id="storageNoticeOk">I understand</button></div>
   <div id="msg" class="msg hidden"></div>
 <div id="cacheBanner" class="banner hidden"></div>
 
@@ -182,7 +182,7 @@ button,input,select,textarea{overflow-wrap:break-word}
       </div>
       <p class="small muted">Use the same email/password in the mobile app (CarePlus) — both share the same data.</p>
       <p class="loginLegal">CarePlus is a private accounts app. By signing in you agree to the
-        <a href="terms.html">Terms of Use</a> and the <a href="privacy.html">Privacy Policy</a>.
+        <a href="privacy.html">About &amp; Privacy</a>.
         This app uses only essential browser storage to keep you signed in and cache your own
         data on this device — no advertising or analytics tracking.</p>
     </div>
@@ -193,12 +193,11 @@ button,input,select,textarea{overflow-wrap:break-word}
     <div class="tabs">
       <button data-tab="dashboard" class="active">Dashboard</button>
       <button data-tab="entries">Entries</button>
-      <button data-tab="daily">Daily Report</button>
       <button data-tab="departments">Departments</button>
       <button data-tab="reports">Reports</button>
       <button data-tab="charts">Charts</button>
       <button data-tab="calculator">Calculator</button>
-      <button data-tab="deptsummary">Dept Summary</button>
+      <button data-tab="cash">Cash &amp; Pending</button>
       <button data-tab="deleted">Deleted</button>
     </div>
 
@@ -234,7 +233,6 @@ button,input,select,textarea{overflow-wrap:break-word}
         </div>
         <div id="dashMonthLine" class="heroSub" style="margin-top:14px"></div>
       </div>
-      <div class="grid" id="dashHighlights"></div>
       <div class="grid" id="dashInsights" style="margin-top:12px"></div>
       <div class="card"><h3 style="margin-top:0" id="dashDeptHeading">Departments — selected period</h3><div id="dashDayTotals" class="small muted" style="margin-bottom:10px"></div><div id="dashDeptCards" class="dashDeptGrid"></div></div>
       <div id="dashDeptTypeView"></div>
@@ -242,7 +240,6 @@ button,input,select,textarea{overflow-wrap:break-word}
         <div class="row" style="align-items:baseline">
           <h3 style="margin:0" id="dashRecentHeading">Recent entries (selected filter)</h3>
           <div class="narrow"><button class="secondary small" data-goto="entries">View all entries</button></div>
-          <div class="narrow"><button class="secondary small" data-goto="daily">Daily report</button></div>
         </div>
         <div id="dashRecent" style="margin-top:8px"></div>
       </div>
@@ -280,54 +277,6 @@ button,input,select,textarea{overflow-wrap:break-word}
 <div class="card"><div id="entriesTable"></div></div>
     </div>
 
-    <div id="tab-daily" class="hidden">
-<div class="card">
-<div class="row">
-<div><label>Choose a day</label><input type="date" id="dailyDate"></div>
-<div class="narrow" style="align-self:end"><button id="dailyPrevBtn" class="secondary">&larr; Previous day</button></div>
-<div class="narrow" style="align-self:end"><button id="dailyNextBtn" class="secondary">Next day &rarr;</button></div>
-<div class="narrow" style="align-self:end"><button id="dailyAllBtn">Show all days</button></div>
-</div>
-<p id="dailyFilterState" class="small muted" style="margin-bottom:0"></p>
-</div>
-<div class="card">
-<h3 id="dailyHeading" style="margin-top:0">Daily summary</h3>
-<div class="grid">
-<div class="stat"><div class="label">Income</div><div class="value green" id="dailyInc">Rs 0</div></div>
-<div class="stat"><div class="label">Expense</div><div class="value red" id="dailyExp">Rs 0</div></div>
-<div class="stat"><div class="label">Net balance</div><div class="value" id="dailyBal">Rs 0</div></div>
-</div>
-<h4 style="margin-bottom:6px">Department-wise (this day)</h4>
-<div id="dailyDeptTable"></div>
-<p class="small muted" style="margin-bottom:6px">Download the complete report for this date — all expenses in one place with totals, income and net in the same file:</p>
-<div class="deptBtns">
-<button data-action="dailyPdf">Daily PDF</button>
-<button class="gold" data-action="dailyWord">Daily Word</button>
-<button class="secondary" data-action="dailyExcel">Daily Excel</button>
-<button class="whatsapp" data-action="dailyWhatsApp">Send on WhatsApp</button>
-<button class="shareBtn" data-action="dailyShare">Share Report</button>
-</div>
-<p class="small muted" style="margin:6px 0 0">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
-<p id="dailyAllTotals" class="small muted" style="margin-bottom:0"></p>
-</div>
-<div class="card">
-<div class="row">
-<div class="narrow periodBtns">
-<button data-daily-view="detail">Detailed report</button>
-<button data-daily-view="summary">Day summary (compact)</button>
-</div>
-<div id="daySummaryControls" class="hidden"><div class="row">
-<div><label>Month (optional)</label><input type="month" id="daySummaryMonth"></div>
-<div class="narrow" style="align-self:end"><button id="daySummaryAllMonthsBtn" class="secondary">All months</button></div>
-</div></div>
-</div>
-<p id="daySummaryHint" class="small muted"></p>
-<div id="dailySummary"></div>
-</div>
-<div id="dailyGroups"></div>
-<div style="text-align:center;margin-bottom:14px"><button id="dailyMoreBtn" class="secondary hidden">Show more days</button></div>
-</div>
-
     <div id="tab-calculator" class="hidden">
       <div class="card" style="max-width:520px;margin:0 auto">
         <h3 style="margin-top:0">Calculator</h3>
@@ -357,40 +306,56 @@ button,input,select,textarea{overflow-wrap:break-word}
       </div>
     </div>
 
-<div id="tab-deptsummary" class="hidden">
+    <div id="tab-cash" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0">Department wise summary</h3>
-        <p class="small muted">A separate card for every department: income, expense and net balance. Choose a period, then click a card to see that department's date-wise entries and download PDF / Excel / Word reports.</p>
-        <div class="periodBtns">
-          <button data-dept-period="today">Today</button>
-          <button data-dept-period="month">Monthly Report</button>
-          <button data-dept-period="year">Yearly Report</button>
-          <button data-dept-period="all">All days</button>
-          <button data-dept-period="range">Date range</button>
-        </div>
-        <div id="deptMonthNav" style="margin-top:10px;display:flex;gap:8px;align-items:center">
-          <button class="secondary small" id="deptMonthPrev">◀</button>
-          <b id="deptMonthLabel"></b>
-          <button class="secondary small" id="deptMonthNext">▶</button>
-          <span class="small muted">Monthly Report month</span>
-        </div>
-        <div id="deptYearNav" style="margin-top:10px;display:flex;gap:8px;align-items:center">
-          <button class="secondary small" id="deptYearPrev">◀</button>
-          <b id="deptYearLabel"></b>
-          <button class="secondary small" id="deptYearNext">▶</button>
-          <span class="small muted">Yearly Report year</span>
-        </div>
-        <div id="deptRangeWrap" class="hidden" style="margin-top:10px">
-          <div class="row">
-            <div><label>From date</label><input type="date" id="deptFrom"></div>
-            <div><label>To date</label><input type="date" id="deptTo"></div>
-          </div>
-        </div>
-        <p id="deptPeriodLabel" class="small muted" style="margin-bottom:0"></p>
+        <h3 style="margin-top:0">Sync status</h3>
+        <p class="small muted" style="margin-bottom:6px">Changes made here save in this browser first, then sync to the cloud (same account as the mobile app). Pending changes sync automatically when internet is available.</p>
+        <div id="syncPendingInfo" style="font-weight:bold"></div>
       </div>
-      <div id="deptCards" class="deptGrid"></div>
-      <div id="deptTypeView"></div>
-      <div id="deptDetail"></div>
+      <div class="card">
+        <h3 style="margin-top:0">Cash Check</h3>
+        <p class="small muted">Count the actual cash in hand and enter it here. The difference is checked against the system balance (all income minus all expense up to the selected date).</p>
+        <div class="row">
+          <div><label>Date</label><input type="date" id="cashDate"></div>
+          <div><label>Actual cash counted (Rs)</label><input id="cashActual" inputmode="decimal" placeholder="Example: 12500"></div>
+          <div><label>Note (optional)</label><input id="cashNote" placeholder="Example: evening count"></div>
+          <div class="narrow" style="align-self:end"><button id="cashSaveBtn" class="gold">Save Cash Check</button></div>
+        </div>
+        <div id="cashPreview" class="small" style="margin-top:10px;font-weight:bold"></div>
+        <h4 style="margin-bottom:6px">Cash check history</h4>
+        <div id="cashHistory"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Pending Payments</h3>
+        <p class="small muted">Money to pay or money to receive, with its date. Mark it Done when it is settled. Pending payments are only a reminder list — they do not change income or expense totals until you add the real entry.</p>
+        <div class="row">
+          <div><label>Type</label><select id="pendDirection"><option value="pay">To Pay</option><option value="receive">To Receive</option></select></div>
+          <div><label>Name</label><input id="pendName" placeholder="Example: Medicine supplier"></div>
+          <div><label>Amount (Rs)</label><input id="pendAmount" inputmode="decimal" placeholder="Example: 5000"></div>
+          <div><label>Date</label><input type="date" id="pendDate"></div>
+          <div><label>Note (optional)</label><input id="pendNote"></div>
+          <div class="narrow" style="align-self:end"><button id="pendAddBtn" class="gold">Add Pending</button></div>
+        </div>
+        <div id="pendTotals" class="small" style="margin-top:10px;font-weight:bold"></div>
+        <div id="pendList" style="margin-top:8px"></div>
+        <h4 style="margin-bottom:6px">Done</h4>
+        <div id="pendDoneList"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Month Close</h3>
+        <p class="small muted">Close a month when its accounts are final. A closed month shows a tick, and adding, editing or deleting an entry in that month first shows a warning. You can reopen a month any time.</p>
+        <div class="row">
+          <div><label>Month</label><input type="month" id="closeMonthInput"></div>
+          <div class="narrow" style="align-self:end"><button id="closeMonthBtn">Close Month</button></div>
+        </div>
+        <div id="closedMonthsList" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Bill photo missing</h3>
+        <p class="small muted">Expense entries with no bill photo attached. Tap Bill to attach the photo.</p>
+        <div id="billMissingList"></div>
+      </div>
+      <p class="small muted"><a href="privacy.html">About &amp; Privacy</a></p>
     </div>
 
     <div id="tab-deleted" class="hidden">
@@ -421,6 +386,7 @@ button,input,select,textarea{overflow-wrap:break-word}
       </div>
       <div id="deptTabCards" class="dashDeptGrid"></div>
       <div id="deptTabTypeView"></div>
+      <div id="deptDetail"></div>
       <div class="card">
         <h3 style="margin-top:0">New Department</h3>
         <div class="row">
@@ -508,11 +474,10 @@ button,input,select,textarea{overflow-wrap:break-word}
 <button data-action="monthlyPdf">Monthly PDF</button>
 <button class="gold" data-action="monthlyWord">Monthly Word</button>
 <button class="secondary" data-action="monthlyExcel">Monthly Excel</button>
-<button class="whatsapp" data-action="monthlyWhatsApp">Send on WhatsApp</button>
 <button class="shareBtn" data-action="monthlyShare">Share Report</button>
 <button id="exportMonthBtn" class="secondary">Export this month as CSV</button>
 </div>
-<p class="small muted" style="margin:6px 0 0">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
+<p class="small muted" style="margin:6px 0 0">Tap Share Report to choose a format (PDF / Excel / Word) or send the WhatsApp summary from the same picker.</p>
 </div>
 <div class="card"><h3 style="margin-top:0">Department-wise summary for this year</h3><div id="reportYearDeptTable"></div>
 <p class="small muted" style="margin-bottom:6px">Download the complete report for this year — all expenses in one place with totals, income and net in the same file:</p>
@@ -520,11 +485,57 @@ button,input,select,textarea{overflow-wrap:break-word}
 <button data-action="yearlyPdf">Yearly PDF</button>
 <button class="gold" data-action="yearlyWord">Yearly Word</button>
 <button class="secondary" data-action="yearlyExcel">Yearly Excel</button>
-<button class="whatsapp" data-action="yearlyWhatsApp">Send on WhatsApp</button>
 <button class="shareBtn" data-action="yearlyShare">Share Report</button>
 </div>
-<p class="small muted" style="margin:6px 0 0">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
+<p class="small muted" style="margin:6px 0 0">Tap Share Report to choose a format (PDF / Excel / Word) or send the WhatsApp summary from the same picker.</p>
 </div>
+    <div id="dailyReportSection"><h3 style="margin:18px 0 10px">Daily Report</h3>
+<div class="card">
+<div class="row">
+<div><label>Choose a day</label><input type="date" id="dailyDate"></div>
+<div class="narrow" style="align-self:end"><button id="dailyPrevBtn" class="secondary">&larr; Previous day</button></div>
+<div class="narrow" style="align-self:end"><button id="dailyNextBtn" class="secondary">Next day &rarr;</button></div>
+<div class="narrow" style="align-self:end"><button id="dailyAllBtn">Show all days</button></div>
+</div>
+<p id="dailyFilterState" class="small muted" style="margin-bottom:0"></p>
+</div>
+<div class="card">
+<h3 id="dailyHeading" style="margin-top:0">Daily summary</h3>
+<div class="grid">
+<div class="stat"><div class="label">Income</div><div class="value green" id="dailyInc">Rs 0</div></div>
+<div class="stat"><div class="label">Expense</div><div class="value red" id="dailyExp">Rs 0</div></div>
+<div class="stat"><div class="label">Net balance</div><div class="value" id="dailyBal">Rs 0</div></div>
+</div>
+<h4 style="margin-bottom:6px">Department-wise (this day)</h4>
+<div id="dailyDeptTable"></div>
+<p class="small muted" style="margin-bottom:6px">Download the complete report for this date — all expenses in one place with totals, income and net in the same file:</p>
+<div class="deptBtns">
+<button data-action="dailyPdf">Daily PDF</button>
+<button class="gold" data-action="dailyWord">Daily Word</button>
+<button class="secondary" data-action="dailyExcel">Daily Excel</button>
+<button class="shareBtn" data-action="dailyShare">Share Report</button>
+</div>
+<p class="small muted" style="margin:6px 0 0">Tap Share Report to choose a format (PDF / Excel / Word) or send the WhatsApp summary from the same picker.</p>
+<p id="dailyAllTotals" class="small muted" style="margin-bottom:0"></p>
+</div>
+<div class="card">
+<div class="row">
+<div class="narrow periodBtns">
+<button data-daily-view="detail">Detailed report</button>
+<button data-daily-view="summary">Day summary (compact)</button>
+</div>
+<div id="daySummaryControls" class="hidden"><div class="row">
+<div><label>Month (optional)</label><input type="month" id="daySummaryMonth"></div>
+<div class="narrow" style="align-self:end"><button id="daySummaryAllMonthsBtn" class="secondary">All months</button></div>
+</div></div>
+</div>
+<p id="daySummaryHint" class="small muted"></p>
+<div id="dailySummary"></div>
+</div>
+<div id="dailyGroups"></div>
+<div style="text-align:center;margin-bottom:14px"><button id="dailyMoreBtn" class="secondary hidden">Show more days</button></div>
+</div>
+
     </div>
   </section>
 </main>
@@ -552,6 +563,7 @@ button,input,select,textarea{overflow-wrap:break-word}
     <button data-share-format="pdf">PDF Report</button>
     <button class="whatsapp" data-share-format="excel">Excel Report</button>
     <button class="gold" data-share-format="word">Word Report</button>
+    <button type="button" class="whatsapp" id="shareWhatsAppBtn">WhatsApp Summary</button>
     <button class="secondary" id="shareCancelBtn">Close</button>
   </div>
 </dialog>
@@ -662,11 +674,13 @@ let billIndexLoaded=false;
 let lastSyncAt=0;
 let hasSyncedThisSession=false;
 let syncing=false,syncQueued=false,syncShowMsg=false,localDirty=false,syncTimer=null;
+let pendingSyncChanges=0; /* unsynced local changes count (v5.3) */
 let dailyFilter=null;          /* null = sab din grouped; warna "yyyy-mm-dd" */
 let dailyLimit=60;
 let deptPeriod="month";        /* today | month | year | all | range */
 let deptMonthSel=null;          /* YYYY-MM monthly report month */
 let deptYearSel=null;           /* yearly report year */
+let deptRangeFrom=null,deptRangeTo=null; /* report-card date range */
 let selectedDeptKey=null;      /* khuli hui department tafseel (lower-case naam) */
 let deptDetailLimit=60;        /* detail me ek waqt me dikhai dene wale din */
 let dailyView="detail";        /* detail = tafseeli daily report, summary = compact din summary */
@@ -675,7 +689,7 @@ let selectedSummaryDay=null;   /* din summary me khula hua din (epochDay) */
 let daySummaryLimit=60;
 let deptTypeView=null;          /* {dept,type,source,search,limit} khula hua Income/Expense View */
 
-function emptyState(){return{version:1,hospitalName:"CarePlus Medical Center",departments:[],incomeCategories:[],expenseCategories:[],paymentCategories:[],income:[],expenses:[],tombstones:[],updatedAt:0}}
+function emptyState(){return{version:1,hospitalName:"CarePlus Medical Center",departments:[],incomeCategories:[],expenseCategories:[],paymentCategories:[],income:[],expenses:[],tombstones:[],cashChecks:[],pendingPayments:[],closedMonths:[],updatedAt:0}}
 function msg(text,kind="info"){const m=$("msg");m.textContent=text;m.className="msg "+kind;clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.add("hidden"),7000)}
 function esc(s){return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 /* Tamam hisaab integer paisa me hota hai (Android Long amountPaisa ki
@@ -925,7 +939,62 @@ function normalizeStateDepartments(st){
     if(t.departmentName)t.departmentName=canonicalDeptName(t.departmentName);
     if(t.entry&&t.entry.departmentName)t.entry={...t.entry,departmentName:canonicalDeptName(t.entry.departmentName)};
   }
+  normalizeExtraState(st);
   return st;
+}
+/* v5.3 extra state (Cash Check / Pending Payments / Month Close):
+   backward-compatible optional fields in the SAME state payload.
+   Old payloads simply have no such fields and get empty lists; old
+   entries/departments are never touched. Android uses the same field
+   names: cashChecks, pendingPayments, closedMonths. Deletes are soft
+   (deleted:true + newer updatedAt) so they sync like tombstones. */
+function normalizeExtraState(st){
+  if(!st||typeof st!=="object")return st;
+  for(const k of["cashChecks","pendingPayments","closedMonths"])
+    if(!Array.isArray(st[k]))st[k]=[];
+  return st;
+}
+function mergeExtraList(x,y,keyOf){
+  const m=new Map();
+  for(const list of[x||[],y||[]])for(const item of list||[]){
+    if(!item)continue;const k=keyOf(item);if(!k)continue;
+    const old=m.get(k);
+    if(!old||(item.updatedAt||0)>=(old.updatedAt||0))m.set(k,{...item});
+  }
+  return[...m.values()];
+}
+function systemBalanceUpTo(day){
+  let bal=0;
+  for(const e of entries())if(e.dateEpochDay<=day)bal+=e.type==="income"?paisaOf(e):-paisaOf(e);
+  return bal;
+}
+function cashChecksList(){
+  return (state.cashChecks||[]).filter(c=>c&&!c.deleted)
+    .sort((a,b)=>(b.dateEpochDay||0)-(a.dateEpochDay||0)||(b.createdAt||0)-(a.createdAt||0));
+}
+function pendingPaymentsList(){
+  return (state.pendingPayments||[]).filter(p=>p&&!p.deleted);
+}
+function closedMonthRecord(month){
+  return (state.closedMonths||[]).find(c=>c&&c.month===month)||null;
+}
+function isMonthClosed(month){
+  const r=closedMonthRecord(month);return !!(r&&r.closed);
+}
+function monthLabelOf(month){
+  const p=String(month||"").split("-");
+  return p.length===2?MONTHS[Number(p[1])-1]+" "+p[0]:String(month||"");
+}
+/* Closed-month warning: returns true when saving may proceed. */
+function confirmClosedMonth(months){
+  const closed=[...new Set((months||[]).filter(m=>m&&isMonthClosed(m)))];
+  if(!closed.length)return true;
+  return confirm("Warning: "+closed.map(monthLabelOf).join(", ")+
+    " is closed (Month Close).\n\nSaving this change will change the closed month accounts. Continue?");
+}
+function billMissingExpenses(all){
+  if(!billIndexLoaded)return null;
+  return (all||entries()).filter(e=>e.type==="expense"&&!billIndex.has(e.uid));
 }
 
 /* ---------- Merge (mobile app ke sath ek hi usool) ----------
@@ -963,6 +1032,9 @@ function mergeStates(a,b){
   out.income=mergeEntries(a.income,b.income);
   out.expenses=mergeEntries(a.expenses,b.expenses);
   out.tombstones=[...tomb.values()];
+  out.cashChecks=mergeExtraList(a.cashChecks,b.cashChecks,c=>c.id);
+  out.pendingPayments=mergeExtraList(a.pendingPayments,b.pendingPayments,p=>p.id);
+  out.closedMonths=mergeExtraList(a.closedMonths,b.closedMonths,c=>c.month);
   out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   return out;
 }
@@ -990,7 +1062,7 @@ function setSyncStatus(kind,err){
   const el=$("syncState");if(!el)return;
   if(kind==="syncing")el.textContent="Syncing…";
   else if(kind==="saving")el.textContent="Saving / syncing…";
-  else if(kind==="ok")el.textContent="Sync complete ✓ "+new Date(lastSyncAt||Date.now()).toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit"});
+  else if(kind==="ok")el.textContent="Sync complete ✓ "+new Date(lastSyncAt||Date.now()).toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit"})+(pendingSyncChanges?" — "+pendingSyncChanges+" change(s) pending":"");
   else if(kind==="offline")el.textContent="Offline — last sync: "+fmtDateTime(lastSyncAt);
   else el.textContent="Sync failed — last sync: "+fmtDateTime(lastSyncAt);
   const banner=$("cacheBanner");
@@ -1046,7 +1118,7 @@ async function sync(showMsg,opts={}){
           archiveSyncError=e.message;break;
         }
       }
-      localDirty=false;hasSyncedThisSession=true;lastSyncAt=Date.now();saveCache();
+      localDirty=false;pendingSyncChanges=0;hasSyncedThisSession=true;lastSyncAt=Date.now();saveCache();
     }while(syncQueued);
     setSyncStatus("ok");
     if(showMsg||syncShowMsg)msg("Data synced successfully.","ok");
@@ -1067,7 +1139,7 @@ function scheduleSync(delay=800){
 }
 function touch(){
   normalizeStateDepartments(state);
-  state.updatedAt=Date.now();localDirty=true;
+  state.updatedAt=Date.now();localDirty=true;pendingSyncChanges++;
   saveCache();render();setSyncStatus("saving");scheduleSync();
 }
 
@@ -1505,8 +1577,8 @@ function deptPeriodInfo(){
   if(deptPeriod==="all")
     return{key:"all",from:null,to:null,slug:"all-time",label:"All days (all time)"};
   if(deptPeriod==="range"){
-    let f=($("deptFrom")&&$("deptFrom").value)||today.slice(0,8)+"01";
-    let t=($("deptTo")&&$("deptTo").value)||today;
+    let f=deptRangeFrom||today.slice(0,8)+"01";
+    let t=deptRangeTo||today;
     if(f>t){const tmp=f;f=t;t=tmp} /* ulti range khud seedhi kar den */
     return{key:"range",from:epochDayStr(f),to:epochDayStr(t),slug:f+"_to_"+t,
       label:prettyDate(epochDayStr(f))+" to "+prettyDate(epochDayStr(t))+" ("+f+" – "+t+")"};
@@ -1731,7 +1803,7 @@ function updateLiveClock(nowDate){
   return text;
 }
 function deptTypeViewPeriod(source){
-  return source==="deptsummary"?deptPeriodInfo():dashPeriodRange();
+  return dashPeriodRange();
 }
 function deptTypeViewData(deptName,type,period,search){
   const all=entries().filter(e=>e.type===type&&
@@ -1796,7 +1868,7 @@ function deptTypeViewHtml(){
     <p class="small muted" style="margin:6px 0">Period: ${esc(period.label)} | ${d.all.length} ${typeLabel.toLowerCase()} ${d.all.length===1?"entry":"entries"} in this period</p>
     <div style="font-size:1.25em;margin:6px 0"><b>Total ${typeLabel}: <span class="${type==="income"?"green":"red"}">${fmt(d.total)}</span></b></div>
     <div class="row" style="margin-top:8px">
-      <div><label>Search in this view</label><input id="deptTypeViewSearch" placeholder="Search category, description, amount, date..." value="${esc(search)}"></div>
+      <div class="small muted" style="align-self:end">To search entries, use the Search box in the Entries tab.</div>
       <div class="narrow" style="align-self:end"><button class="${type==="income"?"gold":"danger"}" data-action="${type==="income"?"deptAddIncome":"deptAddExpense"}" data-dept="${esc(d.name)}">+ Add ${typeLabel}</button></div>
     </div>
     ${search.trim()?`<p class="small muted">Showing ${d.list.length} of ${d.all.length} entries for your search — search total <b>${fmt(d.shownTotal)}</b>. The Total ${typeLabel} above covers the full period.</p>`:""}
@@ -1806,27 +1878,16 @@ function deptTypeViewHtml(){
   </div>`;
 }
 function renderDeptTypeView(){
-  const dash=$("dashDeptTypeView"),dept=$("deptTypeView"),tab=$("deptTabTypeView");
-  if(!dash&&!dept&&!tab)return;
-  /* Search likhte waqt render aaye to focus/caret na khoye. */
-  const active=document.activeElement;
-  const keepFocus=!!(active&&active.id==="deptTypeViewSearch");
-  const pos=keepFocus&&active.selectionStart!=null?active.selectionStart:null;
+  const dash=$("dashDeptTypeView"),tab=$("deptTabTypeView");
+  if(!dash&&!tab)return;
   if(dash)dash.innerHTML=deptTypeView&&deptTypeView.source==="dashboard"?deptTypeViewHtml():"";
-  if(dept)dept.innerHTML=deptTypeView&&deptTypeView.source==="deptsummary"?deptTypeViewHtml():"";
   if(tab)tab.innerHTML=deptTypeView&&deptTypeView.source==="departments"?deptTypeViewHtml():"";
-  if(keepFocus){
-    const el=$("deptTypeViewSearch");
-    if(el&&el.focus){el.focus();
-      if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(e){}}
-  }
 }
 function openDeptTypeView(dept,type,source){
   const same=deptTypeView&&deptTypeView.dept===dept&&deptTypeView.type===type&&
     deptTypeView.source===source;
   deptTypeView={dept,type,
-    source:source==="deptsummary"?"deptsummary":
-      source==="departments"?"departments":"dashboard",
+    source:source==="departments"?"departments":"dashboard",
     search:same?(deptTypeView.search||""):"",limit:500};
   render();
   const card=$("deptTypeViewCard");
@@ -1845,56 +1906,25 @@ function openDeptReportCard(name){
     deptPeriod="month";deptMonthSel=range.anchorMonth;
   }else{
     deptPeriod="range";
-    if($("deptFrom"))$("deptFrom").value=dayToDate(range.from);
-    if($("deptTo"))$("deptTo").value=dayToDate(range.to);
+    deptRangeFrom=dayToDate(range.from);deptRangeTo=dayToDate(range.to);
   }
   selectedDeptKey=deptKeyOf(name);deptDetailLimit=60;
-  switchTab("deptsummary");
+  switchTab("departments");
   const det=$("deptDetail");
   if(det&&det.scrollIntoView)det.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderDeptSummary(all){
-  if(!$("deptCards"))return;
+  /* v5.3: Dept Summary tab removed. Departments cards live in the
+     Departments tab; only the department report detail (View Report)
+     renders here, inside that tab. */
+  const detailEl=$("deptDetail");
+  if(!detailEl)return;
   const period=deptPeriodInfo();
   const data=deptSummaries(all,period);
-  document.querySelectorAll("[data-dept-period]").forEach(b=>
-    b.classList.toggle("active",b.dataset.deptPeriod===deptPeriod));
-  $("deptRangeWrap").classList.toggle("hidden",deptPeriod!=="range");
-  if($("deptMonthLabel")){const sel=deptMonthSel||todayStr().slice(0,7);
-    $("deptMonthLabel").textContent=MONTHS[Number(sel.slice(5,7))-1]+" "+sel.slice(0,4);}
-  if($("deptYearLabel"))$("deptYearLabel").textContent=String(deptYearSel||todayStr().slice(0,4));
-  $("deptPeriodLabel").textContent="Period: "+period.label+
-    "  |  Total income "+fmt(data.inc)+"  |  Total expense "+fmt(data.exp)+
-    "  |  Total net "+fmt(data.net)+"  |  "+data.count+" entries, "+
-    data.rows.length+" departments";
   if(selectedDeptKey&&!data.rows.some(r=>r.key===selectedDeptKey))
     selectedDeptKey=null;
-  $("deptCards").innerHTML=data.rows.length?data.rows.map(r=>
-    `<div class="card deptCard${r.key===selectedDeptKey?" selected":""}" data-action="deptDetail" data-dept="${esc(r.name)}" title="Click to view details">
-      <h3>${esc(r.name)}${r.isActive?"":' <span class="badge">Inactive</span>'}</h3>
-      <div class="deptLine"><span><b>Net Income</b></span><b class="${r.net>=0?"green":"red"}" style="font-size:1.15em">${fmt(r.net)}</b></div>
-      <div class="deptLine"><span class="muted">Income (${r.incCount})</span><b class="green">${fmt(r.inc)}</b></div>
-      <div class="deptLine"><span class="muted">Expense (${r.expCount})</span><b class="red">${fmt(r.exp)}</b></div>
-      <div class="deptBtns">
-        <button class="small" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Income</button>
-        <button class="small danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Expense</button>
-        <button class="small viewIncBtn" data-action="deptIncomeView" data-source="deptsummary" data-dept="${esc(r.name)}">Income View</button>
-        <button class="small viewExpBtn" data-action="deptExpenseView" data-source="deptsummary" data-dept="${esc(r.name)}">Expense View</button>
-        <button class="small" data-action="deptMonthly" data-dept="${esc(r.name)}">Monthly Report</button>
-        <button class="small" data-action="deptYearly" data-dept="${esc(r.name)}">Yearly Report</button>
-        <button class="secondary small" data-action="deptPdf" data-dept="${esc(r.name)}">PDF</button>
-        <button class="secondary small" data-action="deptExcel" data-dept="${esc(r.name)}">Excel</button>
-        <button class="secondary small" data-action="deptWord" data-dept="${esc(r.name)}">Word</button>
-      </div>
-    </div>`).join("")
-    :'<div class="card"><p class="muted">No departments yet. Add one from the Departments tab, or sync from the mobile app.</p></div>';
   const detail=$("deptDetail");
-  if(!selectedDeptKey){
-    detail.innerHTML=data.rows.length
-      ?'<div class="card"><p class="muted" style="margin:0">Click a department card — its date-wise entries, totals and report downloads will open here.</p></div>'
-      :"";
-    return;
-  }
+  if(!selectedDeptKey){detail.innerHTML="";return}
   const r=deptReport(data.rows.find(x=>x.key===selectedDeptKey).name);
   const daysDesc=[...r.byDate].reverse();
   const shownDays=daysDesc.slice(0,deptDetailLimit);
@@ -1913,13 +1943,12 @@ function renderDeptSummary(all){
       <div class="deptBtns">
         <button class="gold" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Add Income</button>
         <button class="danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Add Expense</button>
-        <button class="viewIncBtn" data-action="deptIncomeView" data-source="deptsummary" data-dept="${esc(r.name)}">Income View</button>
-        <button class="viewExpBtn" data-action="deptExpenseView" data-source="deptsummary" data-dept="${esc(r.name)}">Expense View</button>
+        <button class="viewIncBtn" data-action="deptIncomeView" data-source="departments" data-dept="${esc(r.name)}">Income View</button>
+        <button class="viewExpBtn" data-action="deptExpenseView" data-source="departments" data-dept="${esc(r.name)}">Expense View</button>
         <button class="secondary" data-action="deptPreview" data-dept="${esc(r.name)}">Preview Report (page-wise)</button>
         <button data-action="deptPdf" data-dept="${esc(r.name)}">PDF download</button>
         <button class="gold" data-action="deptWord" data-dept="${esc(r.name)}">Word download</button>
         <button class="secondary" data-action="deptExcel" data-dept="${esc(r.name)}">Excel download</button>
-        <button class="whatsapp" data-action="deptWhatsApp" data-dept="${esc(r.name)}">Send on WhatsApp</button>
         <button class="shareBtn" data-action="deptShare" data-dept="${esc(r.name)}">Share Report</button>
       </div>
       <div class="row" style="margin-top:10px">
@@ -1935,7 +1964,7 @@ function renderDeptSummary(all){
         <div class="narrow" style="align-self:end"><button class="shareBtn" data-action="deptSheetShare" data-dept="${esc(r.name)}">Share Sheet</button></div>
         <div class="narrow" style="align-self:end"><button class="shareBtn" data-action="deptFullShare" data-dept="${esc(r.name)}">Share Full Report</button></div>
       </div>
-      <p class="small muted">Tap WhatsApp to choose a format (PDF / Excel / Word): the summary will open in WhatsApp and the chosen file will download — the browser cannot attach files directly, so attach the downloaded file in the chat.</p>
+      <p class="small muted">Tap Share Report to choose a format (PDF / Excel / Word) or send the WhatsApp summary from the same picker.</p>
       <p class="small muted">A print window will open for PDF — choose “Save as PDF” there. Excel (.xlsx) and Word (.docx) files download directly.</p>
     </div>`+
    (r.count?
@@ -2009,7 +2038,6 @@ function renderDaySummary(all){
            <button class="secondary small" data-action="dayPdf" data-day="${d.day}">This Day PDF</button>
            <button class="secondary small" data-action="dayWord" data-day="${d.day}">This Day Word</button>
            <button class="secondary small" data-action="dayExcel" data-day="${d.day}">This Day Excel</button>
-           <button class="whatsapp small" data-action="dayWhatsApp" data-day="${d.day}">Send on WhatsApp</button>
            <button class="shareBtn small" data-action="dayShare" data-day="${d.day}">Share Report</button></div>
            <h4 style="margin:6px 0">Department split</h4>${deptTable(d.list,true)}
            <h4 style="margin:12px 0 6px">Entries</h4>${entriesTableHtml(d.list)}
@@ -3396,6 +3424,132 @@ async function sendShareReport(format){
   }
 }
 
+/* ---------- Cash & Pending tab (v5.3) ---------- */
+function renderCashPending(all){
+  const info=$("syncPendingInfo");
+  if(info)info.textContent=pendingSyncChanges
+    ?pendingSyncChanges+" change(s) pending sync — safe in this browser, will sync automatically."
+    :"All changes synced ✓"+(lastSyncAt?" Last sync: "+fmtDateTime(lastSyncAt):"");
+  const preview=$("cashPreview");
+  if(preview){
+    const ds=($("cashDate")&&$("cashDate").value)||todayStr();
+    const sys=systemBalanceUpTo(epochDayStr(ds));
+    const actual=parseAmountToPaisa(($("cashActual")||{}).value||"");
+    preview.textContent="System balance up to "+ds+": "+fmt(sys)+
+      (actual==null?" — enter the counted cash to see the difference."
+        :" | Counted: "+fmt(actual)+" | Difference: "+fmt(actual-sys)+
+         (actual===sys?" ✓ exact":actual>sys?" (cash is more)":" (cash is less)"));
+  }
+  const hist=$("cashHistory");
+  if(hist){
+    const list=cashChecksList();
+    hist.innerHTML=list.length?'<div class="tblWrap"><table><tr><th>Date</th><th class="amount">Counted cash</th><th class="amount">System balance</th><th class="amount">Difference</th><th>Note</th><th></th></tr>'+
+      list.map(c=>`<tr><td style="white-space:nowrap">${prettyDate(c.dateEpochDay)}<div class="small muted">${esc(c.date||dayToDate(c.dateEpochDay))}</div></td>
+        <td class="amount">${fmt(c.actualCashPaisa)}</td><td class="amount">${fmt(c.systemBalancePaisa)}</td>
+        <td class="amount ${Number(c.differencePaisa)===0?"green":Number(c.differencePaisa)>0?"":"red"}"><b>${fmt(c.differencePaisa)}</b>${Number(c.differencePaisa)===0?" ✓":""}</td>
+        <td>${esc(c.note||"")}</td>
+        <td class="actions"><button class="danger small" data-action="cashDelete" data-id="${esc(c.id)}">Delete</button></td></tr>`).join("")+"</table></div>"
+      :'<p class="muted">No cash checks yet.</p>';
+  }
+  const pend=pendingPaymentsList();
+  const open=pend.filter(p=>!p.done).sort((a,b)=>(a.dueDateEpochDay||0)-(b.dueDateEpochDay||0));
+  const done=pend.filter(p=>p.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const payTotal=sum(open.filter(p=>p.direction!=="receive").map(p=>({amountPaisa:p.amountPaisa})));
+  const recTotal=sum(open.filter(p=>p.direction==="receive").map(p=>({amountPaisa:p.amountPaisa})));
+  const totals=$("pendTotals");
+  if(totals)totals.innerHTML=open.length
+    ?'Pending: <span class="red">To Pay '+fmt(payTotal)+'</span> | <span class="green">To Receive '+fmt(recTotal)+'</span> ('+open.length+' open)'
+    :"No pending payments.";
+  const rowHtml=(p,isDone)=>{
+    const overdue=!isDone&&p.dueDateEpochDay<epochDayStr(todayStr());
+    return `<tr${isDone?' style="opacity:.6"':""}><td><b>${p.direction==="receive"?"To Receive":"To Pay"}</b></td>
+      <td>${esc(p.name||"")}${p.note?`<div class="small muted">${esc(p.note)}</div>`:""}</td>
+      <td class="amount ${p.direction==="receive"?"green":"red"}">${fmt(p.amountPaisa)}</td>
+      <td style="white-space:nowrap" class="${overdue?"red":""}">${p.dueDateEpochDay?prettyDate(p.dueDateEpochDay):""}${overdue?" (overdue)":""}</td>
+      <td class="actions">${isDone
+        ?`<button class="secondary small" data-action="pendUndo" data-id="${esc(p.id)}">Undo</button>`
+        :`<button class="small" data-action="pendDone" data-id="${esc(p.id)}">Done ✓</button>`}
+        <button class="danger small" data-action="pendDelete" data-id="${esc(p.id)}">Delete</button></td></tr>`;
+  };
+  const pl=$("pendList");
+  if(pl)pl.innerHTML=open.length?'<div class="tblWrap"><table><tr><th>Type</th><th>Name</th><th class="amount">Amount</th><th>Date</th><th></th></tr>'+
+    open.map(p=>rowHtml(p,false)).join("")+"</table></div>":'<p class="muted">Nothing pending.</p>';
+  const dl=$("pendDoneList");
+  if(dl)dl.innerHTML=done.length?'<div class="tblWrap"><table><tr><th>Type</th><th>Name</th><th class="amount">Amount</th><th>Date</th><th></th></tr>'+
+    done.slice(0,50).map(p=>rowHtml(p,true)).join("")+"</table></div>":'<p class="muted">No completed payments yet.</p>';
+  const cm=$("closedMonthsList");
+  if(cm){
+    const closed=(state.closedMonths||[]).filter(c=>c&&c.closed)
+      .sort((a,b)=>String(b.month).localeCompare(String(a.month)));
+    cm.innerHTML=closed.length?'<div class="tblWrap"><table><tr><th>Month</th><th>Status</th><th></th></tr>'+
+      closed.map(c=>`<tr><td><b>${esc(monthLabelOf(c.month))}</b> <span class="small muted">(${esc(c.month)})</span></td>
+        <td>✓ Closed</td>
+        <td class="actions"><button class="secondary small" data-action="monthReopen" data-month="${esc(c.month)}">Reopen</button></td></tr>`).join("")+"</table></div>"
+      :'<p class="muted">No month is closed yet.</p>';
+  }
+  const bm=$("billMissingList");
+  if(bm){
+    const missing=billMissingExpenses(all);
+    if(missing==null)bm.innerHTML='<p class="muted">Bill photo list loads after login / Sync now. Tap Sync now to check.</p>';
+    else bm.innerHTML=missing.length
+      ?'<p class="small" style="font-weight:bold">'+missing.length+' expense(s) without a bill photo'+(missing.length>100?" (showing first 100)":"")+'</p>'+entriesTableHtml(missing.slice(0,100))
+      :'<p class="muted">All expense entries have a bill photo ✓</p>';
+  }
+}
+function saveCashCheck(){
+  const ds=($("cashDate")&&$("cashDate").value)||todayStr();
+  if(!validDateStr(ds)){msg("Please select the cash check date.","err");return}
+  const actual=parseAmountToPaisa($("cashActual").value);
+  if(actual==null||actual<0){msg("Please enter the counted cash amount, for example 12500.","err");return}
+  const day=epochDayStr(ds),sys=systemBalanceUpTo(day),now=Date.now();
+  normalizeExtraState(state);
+  state.cashChecks.push({id:uid(),date:ds,dateEpochDay:day,
+    actualCashPaisa:actual,systemBalancePaisa:sys,
+    differencePaisa:actual-sys,note:$("cashNote").value.trim()||null,
+    createdAt:now,updatedAt:now});
+  $("cashActual").value="";$("cashNote").value="";
+  touch();msg("Cash check saved. Difference: "+fmt(actual-sys)+".","ok");
+}
+function addPendingPayment(){
+  const name=$("pendName").value.trim();
+  const amount=parseAmountToPaisa($("pendAmount").value);
+  const ds=$("pendDate").value||todayStr();
+  if(!name){msg("Please write the name for this pending payment.","err");return}
+  if(amount==null||amount<=0){msg("Please enter a valid amount, for example 5000.","err");return}
+  if(!validDateStr(ds)){msg("Please select the date.","err");return}
+  const now=Date.now();
+  normalizeExtraState(state);
+  state.pendingPayments.push({id:uid(),
+    direction:$("pendDirection").value==="receive"?"receive":"pay",
+    name,amountPaisa:amount,dueDate:ds,dueDateEpochDay:epochDayStr(ds),
+    note:$("pendNote").value.trim()||null,done:false,doneAt:null,
+    createdAt:now,updatedAt:now});
+  $("pendName").value="";$("pendAmount").value="";$("pendNote").value="";
+  touch();msg("Pending payment added.","ok");
+}
+function setPendingDone(id,done){
+  const p=(state.pendingPayments||[]).find(x=>x.id===id);if(!p)return;
+  p.done=!!done;p.doneAt=done?Date.now():null;p.updatedAt=Date.now();
+  touch();msg(done?"Marked done ✓":"Moved back to pending.","ok");
+}
+function softDeleteExtra(listName,id,label){
+  const item=(state[listName]||[]).find(x=>x.id===id);if(!item)return;
+  if(!confirm("Delete this "+label+"?"))return;
+  item.deleted=true;item.updatedAt=Date.now();
+  touch();msg(label+" deleted.","ok");
+}
+function setMonthClosed(month,closed){
+  if(!/^\d{4}-\d{2}$/.test(month||"")){msg("Please select a month.","err");return}
+  normalizeExtraState(state);
+  const now=Date.now();
+  const old=closedMonthRecord(month);
+  if(old){old.closed=!!closed;old.closedAt=closed?now:old.closedAt||null;old.updatedAt=now}
+  else state.closedMonths.push({month,closed:!!closed,closedAt:closed?now:null,updatedAt:now});
+  touch();
+  msg(closed?("Month closed ✓ "+monthLabelOf(month)+". Entries in this month will now show a warning before saving.")
+            :("Month reopened: "+monthLabelOf(month)+"."),"ok");
+}
+
 function render(){
   if(!$("hospitalName"))return;
   $("hospitalName").textContent=state.hospitalName||"CarePlus";
@@ -3442,23 +3596,6 @@ function render(){
     :"No entries in this selection ("+periodLabel+", "+rangeLabel+", "+dashDeptName+").";
   $("dashMonthLine").textContent=periodLabel+" ("+rangeLabel+") — "+dashDeptName+
     ": income "+fmt(dInc)+" | expense "+fmt(dExp)+" | balance "+fmt(dInc-dExp);
-  const topDept=type=>{
-    const m=new Map();
-    for(const e of dashList.filter(x=>x.type===type)){
-      const k=deptMergeKey(e.departmentName);
-      const cur=m.get(k)||{name:canonicalDeptName(e.departmentName),total:0};
-      cur.total+=paisaOf(e);m.set(k,cur);
-    }
-    return[...m.values()].sort((a,b)=>b.total-a.total)[0]||null;
-  };
-  const topInc=topDept("income"),topExp=topDept("expense");
-  const hl=(label,value,sub,cls)=>`<div class="card highlight ${cls}"><div class="label">${esc(label)}</div>
-    <div class="hlValue">${esc(value)}</div><div class="small muted">${esc(sub)}</div></div>`;
-  $("dashHighlights").innerHTML=
-    hl("Highest income ("+periodLabel+")",topInc?topInc.name:"—",topInc?fmt(topInc.total):"No income","hlGreen")+
-    hl("Highest expense ("+periodLabel+")",topExp?topExp.name:"—",topExp?fmt(topExp.total):"No expense","hlRed")+
-    hl("Total balance ("+periodLabel+")",fmt(dInc-dExp),
-       "Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | "+dashList.length+" entries","hlBlue");
   if($("dashInsights")){
     const stats=periodStats(dashList,dashRange);
     const cmp=monthComparison(all,dashRange,dashDeptSel);
@@ -3637,6 +3774,7 @@ function render(){
 
   renderDeptSummary(all);
   renderDeptTypeView();
+  renderCashPending(all);
   renderCharts(all);
   renderDeleted();
   const keep=$("deptFilter").value;deptOptions($("deptFilter"),"All");$("deptFilter").value=keep;
@@ -4157,6 +4295,7 @@ function findEntry(type,u){
 }
 function deleteEntry(type,u){
   const entry=findEntry(type,u);if(!entry)return;
+  if(!confirmClosedMonth([dayToDate(entry.dateEpochDay).slice(0,7)]))return;
   if(!confirm("Delete this entry? It will also be deleted on mobile. It can be restored later from the Deleted section."))return;
   const now=Date.now();
   const key=type==="income"?"income":"expenses";
@@ -4245,11 +4384,6 @@ document.addEventListener("click",ev=>{
   else if(a==="yearlyPdf")exportPeriodReport("yearly","pdf");
   else if(a==="yearlyExcel")exportPeriodReport("yearly","excel");
   else if(a==="yearlyWord")exportPeriodReport("yearly","word");
-  else if(a==="dailyWhatsApp")shareWhatsAppReport("daily");
-  else if(a==="monthlyWhatsApp")shareWhatsAppReport("monthly");
-  else if(a==="yearlyWhatsApp")shareWhatsAppReport("yearly");
-  else if(a==="deptWhatsApp")shareWhatsAppDept(b.dataset.dept);
-  else if(a==="dayWhatsApp")shareWhatsAppReport("daily",dayToDate(Number(b.dataset.day)));
   else if(a==="dailyShare")shareReportPicker("daily");
   else if(a==="monthlyShare")shareReportPicker("monthly");
   else if(a==="yearlyShare")shareReportPicker("yearly");
@@ -4298,6 +4432,11 @@ document.addEventListener("click",ev=>{
   else if(a==="deptSheetExcel")exportSheets(deptReport(b.dataset.dept),$("deptSheetSelect").value,"excel");
   else if(a==="deptSheetWord")exportSheets(deptReport(b.dataset.dept),$("deptSheetSelect").value,"word");
   else if(a==="deptFullPdf")exportSheets(deptReport(b.dataset.dept),"full","pdf");
+  else if(a==="cashDelete")softDeleteExtra("cashChecks",b.dataset.id,"Cash check");
+  else if(a==="pendDone")setPendingDone(b.dataset.id,true);
+  else if(a==="pendUndo")setPendingDone(b.dataset.id,false);
+  else if(a==="pendDelete")softDeleteExtra("pendingPayments",b.dataset.id,"Pending payment");
+  else if(a==="monthReopen")setMonthClosed(b.dataset.month,false);
   else if(a==="toggleDept"){
     const d=(state.departments||[]).find(x=>x.name===b.dataset.name);if(!d)return;
     if(d.isActive!==false){
@@ -4310,12 +4449,6 @@ document.addEventListener("click",ev=>{
     d.updatedAt=Date.now();touch();
     msg(d.isActive?("Department "+d.name+" activated."):("Department "+d.name+" deactivated. Entries and reports are safe."),"ok");
   }
-});
-document.addEventListener("input",ev=>{
-  if(!ev.target||ev.target.id!=="deptTypeViewSearch"||!deptTypeView)return;
-  deptTypeView.search=ev.target.value;
-  deptTypeView.limit=500;
-  renderDeptTypeView();
 });
 document.querySelectorAll("[data-wa-format]").forEach(btn=>{
   btn.addEventListener("click",()=>{
@@ -4333,6 +4466,21 @@ document.querySelectorAll("[data-share-format]").forEach(btn=>{
     sendShareReport(btn.dataset.shareFormat);
   });
 });
+if($("shareWhatsAppBtn"))$("shareWhatsAppBtn").onclick=()=>{
+  const pending=pendingShare;pendingShare=null;
+  const d=$("shareDialog");if(d&&d.close)d.close();
+  if(!pending)return;
+  if(pending.type==="dept"||pending.type==="deptTab"){
+    if(pending.period){
+      if(pending.period.key==="month"){deptPeriod="month";deptMonthSel=pending.period.slug}
+      else{deptPeriod="range";deptRangeFrom=dayToDate(pending.period.from);deptRangeTo=dayToDate(pending.period.to)}
+    }
+    shareWhatsAppDept(pending.name);
+  }else if(pending.type==="sheets"){
+    if(pending.dept)shareWhatsAppDept(pending.dept);
+    else shareWhatsAppReport($("sheetKind")?$("sheetKind").value:"monthly");
+  }else shareWhatsAppReport(pending.kind,pending.arg||undefined);
+};
 $("shareCancelBtn").onclick=()=>{
   pendingShare=null;
   const d=$("shareDialog");if(d&&d.close)d.close();
@@ -4451,6 +4599,11 @@ async function saveEntryFormInner(keepOpen){
   }else{
     entry.voucherNumber=$("fExtra").value.trim()||null;
     entry.vendorPayee=$("fVendor").value.trim()||null;
+  }
+  if(!confirmClosedMonth([$("fDate").value.slice(0,7),
+      old?dayToDate(old.dateEpochDay).slice(0,7):null])){
+    entryErrorShow("Not saved — the month is closed. Reopen the month from Cash & Pending, or save again and choose OK to continue.");
+    return false;
   }
   if(isDuplicateEntry(type,entry,old?entry.uid:null)&&
      !confirm("Possible duplicate entry: same date, department, category, amount and description already exist.\n\nSave anyway?")){
@@ -4787,7 +4940,7 @@ $("logoutBtn").onclick=()=>{
   const keepCache=localDirty; /* unsynced changes must never be lost */
   session=null;localStorage.removeItem(LS.session);
   if(uid&&!keepCache)clearLocalUserData(uid);
-  state=emptyState();stateOwner=null;localDirty=false;
+  state=emptyState();stateOwner=null;localDirty=false;pendingSyncChanges=0;
   deletedArchive={version:1,items:[],updatedAt:0};
   billIndex=new Set();billIndexLoaded=false;
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;
@@ -4810,8 +4963,8 @@ $("syncBtn").onclick=()=>sync(true,{refreshBills:true});
 /* ---------- Tabs / filters / daily controls ---------- */
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
-  ["dashboard","entries","daily","departments","reports","charts","calculator","deptsummary","deleted"]
-    .forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==name));
+  ["dashboard","entries","departments","reports","charts","calculator","cash","deleted"]
+    .forEach(t=>{const el=$("tab-"+t);if(el)el.classList.toggle("hidden",t!==name)});
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
@@ -4859,22 +5012,6 @@ $("dailyNextBtn").onclick=()=>{
   $("dailyDate").value=next;dailyFilter=next;render();
 };
 $("dailyMoreBtn").onclick=()=>{dailyLimit+=60;render()};
-document.querySelectorAll("[data-dept-period]").forEach(b=>b.onclick=()=>{
-  deptPeriod=b.dataset.deptPeriod;deptDetailLimit=60;render();
-});
-function shiftDeptMonth(n){
-  const cur=deptMonthSel||todayStr().slice(0,7);
-  let y=Number(cur.slice(0,4)),m=Number(cur.slice(5,7))+n;
-  while(m<1){m+=12;y--}while(m>12){m-=12;y++}
-  deptMonthSel=y+"-"+String(m).padStart(2,"0");deptPeriod="month";deptDetailLimit=60;render();
-}
-$("deptMonthPrev").onclick=()=>shiftDeptMonth(-1);
-$("deptMonthNext").onclick=()=>shiftDeptMonth(1);
-$("deptYearPrev").onclick=()=>{deptYearSel=(deptYearSel||Number(todayStr().slice(0,4)))-1;deptPeriod="year";deptDetailLimit=60;render()};
-$("deptYearNext").onclick=()=>{deptYearSel=(deptYearSel||Number(todayStr().slice(0,4)))+1;deptPeriod="year";deptDetailLimit=60;render()};
-["deptFrom","deptTo"].forEach(id=>$(id).addEventListener("input",()=>{
-  if(deptPeriod==="range"){deptDetailLimit=60;render()}
-}));
 document.querySelectorAll("[data-daily-view]").forEach(b=>b.onclick=()=>{
   dailyView=b.dataset.dailyView;render();
 });
@@ -4921,10 +5058,15 @@ if($("deptTabTo"))$("deptTabTo").value=dayToDate(monthRangeOf(todayStr().slice(0
 updateLiveClock();
 setInterval(updateLiveClock,1000);
 $("dailyDate").value=todayStr();
+  if($("cashDate"))$("cashDate").value=todayStr();
+  if($("pendDate"))$("pendDate").value=todayStr();
+  if($("closeMonthInput"))$("closeMonthInput").value=todayStr().slice(0,7);
+  if($("cashSaveBtn"))$("cashSaveBtn").onclick=saveCashCheck;
+  if($("pendAddBtn"))$("pendAddBtn").onclick=addPendingPayment;
+  if($("closeMonthBtn"))$("closeMonthBtn").onclick=()=>setMonthClosed($("closeMonthInput").value,true);
+  ["cashDate","cashActual"].forEach(id=>{if($(id))$(id).addEventListener("input",()=>renderCashPending(entries()))});
 $("reportMonth").value=todayStr().slice(0,7);
 $("reportYear").value=new Date().getFullYear();
-$("deptFrom").value=todayStr().slice(0,8)+"01";
-$("deptTo").value=todayStr();
 if(session&&session.idToken&&session.localId){
   loadCacheFor(session.localId,hadSessionAtLoad);
   showApp();
