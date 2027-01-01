@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -158,6 +158,10 @@ button,input,select,textarea{overflow-wrap:break-word}
 .expBillType{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-top:10px}
 .expBillType.income{background:#e2f3e8;color:#14532d}
 .expBillType.expense{background:#fde8e7;color:#7a1712}
+.expBillType.other{background:#ede7f6;color:#4527a0}
+.expBillSectionBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.expBillSectionBtns button{flex:1 1 200px;border-radius:999px;font-weight:800;padding:12px 10px;font-size:16px;background:#e8eef6;color:var(--blue)}
+.expBillSectionBtns button.active{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,.4)}
 .expBillBigLabel{font-size:15px;font-weight:800;color:var(--blue)}
 select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px solid var(--blue);border-radius:12px;background:#fff}
 .expBillMeta{font-size:13px;color:var(--muted);line-height:1.55;word-break:break-word}
@@ -378,13 +382,18 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
     <div id="tab-bills" class="hidden">
       <div class="card">
         <h3 style="margin-top:0">Bills</h3>
-        <p class="small muted">Income bills and expense bills together in one place, department-wise. Add a bill below: first select the bill type (Income or Expense) and the department, then choose a bill picture (camera/gallery) or upload a bill file (PDF, Word, Excel or any other file). Bills sync with the mobile app, so the same bills show on mobile and PC. This is one linked system: if you write an amount, the matching daily income/expense entry is also created and the amount is counted once (in that entry). Leave the amount empty for a bill record only, with no entry. A bill added on a daily entry also appears here. Editing or deleting either side updates the other side.</p>
-        <div id="expBillSummary" style="font-weight:bold"></div>
+        <p class="small muted">Income bills and expense bills together in one place, department-wise. Add a bill below: first select the bill type (Income or Expense) and the department, then choose a bill picture (camera/gallery) or upload a bill file (PDF, Word, Excel or any other file). Bills sync with the mobile app, so the same bills show on mobile and PC. This is one linked system: if you write an amount, the matching daily income/expense entry is also created and the amount is counted once (in that entry). Leave the amount empty for a bill record only, with no entry. A bill added on a daily entry also appears here. Editing or deleting either side updates the other side. Bills that do not belong to income or expense go in the separate Other Bills sub-section — record only, never counted in any total and never linked to a daily entry.</p>
+        <div class="expBillSectionBtns" role="tablist" aria-label="Bills sub-sections">
+          <button type="button" data-action="expBillSection" data-section="main" id="expBillSectionMainBtn" class="active">Income &amp; Expense Bills</button>
+          <button type="button" data-action="expBillSection" data-section="other" id="expBillSectionOtherBtn">Other Bills</button>
+        </div>
+        <div id="expBillSummary" style="font-weight:bold;margin-top:10px"></div>
         <div class="row" style="margin-top:8px;align-items:center">
           <div id="expBillLoadStatus" class="small muted"></div>
           <div class="narrow"><button type="button" class="secondary small" id="expBillRefreshBtn">Refresh bills</button></div>
         </div>
       </div>
+      <div id="expBillMainSection">
       <div class="card">
         <h3 style="margin-top:0">Add Bill</h3>
         <div class="row">
@@ -426,6 +435,51 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
         <div id="expBillTypeChips" class="periodBtns" style="margin-top:12px"></div>
         <div id="expBillChips" class="periodBtns" style="margin-top:8px"></div>
         <div id="expBillList" style="margin-top:14px"></div>
+      </div>
+      </div>
+      <div id="expBillOtherSection" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Other Bills</h3>
+        <p class="small muted">Other Bills are bills that do not belong to income or expense. They are saved department-wise and date-wise as a record only: no daily income or expense entry is created, and the amount (if written) is never counted in income, expense or any other total. Other bills appear only in this Other Bills sub-section. Select the department, then choose a bill picture (camera/gallery) or upload a bill file (PDF, Word, Excel or any other file).</p>
+        <div id="otherBillSummary" style="font-weight:bold"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Add Other Bill</h3>
+        <div class="row">
+          <div><label class="expBillBigLabel" for="otherBillDept">Department *</label><select id="otherBillDept" class="expBillBigSelect" required aria-label="Department"></select></div>
+          <div><label>Date</label><input type="date" id="otherBillDate"></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">Department selection is required — the other bill is saved department-wise and date-wise, as a record only.</p>
+        <label>Bill picture (camera / gallery)</label>
+        <input type="file" id="otherBillFile" accept="image/*">
+        <p class="small muted" style="margin:6px 0 0">On mobile, tap above to take a photo with the camera or choose a picture. The photo is automatically resized and compressed before saving.</p>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <img id="otherBillPreview" class="thumb hidden" alt="Other bill picture preview">
+          <div id="otherBillPhotoStatus" class="small muted">Choose a bill picture or a bill file.</div>
+          <div class="narrow"><button type="button" class="secondary small hidden" id="otherBillRemovePhotoBtn">Remove picture</button></div>
+        </div>
+        <label style="margin-top:14px">OR Bill file (PDF, Word, Excel or any file)</label>
+        <input type="file" id="otherBillDocFile">
+        <p class="small muted" style="margin:6px 0 0">Any file type can be uploaded, up to 100 MB. A large file is compressed when possible and uploaded in parts, so it is not rejected for size. The original file opens, downloads, shares and prints exactly as uploaded.</p>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <div id="otherBillDocStatus" class="small muted">No bill file chosen.</div>
+          <div class="narrow"><button type="button" class="secondary small hidden" id="otherBillRemoveDocBtn">Remove file</button></div>
+        </div>
+        <div class="row">
+          <div><label>Amount (Rs, optional — record only)</label><input id="otherBillAmount" inputmode="decimal" placeholder="Example: 12500 — never counted in totals"></div>
+          <div><label>Title (optional)</label><input id="otherBillTitle" placeholder="Example: Old bill / miscellaneous bill"></div>
+          <div><label>Note (optional)</label><input id="otherBillNote" placeholder="Example: for record only"></div>
+          <div class="narrow" style="align-self:end"><button type="button" id="otherBillSaveBtn" class="gold">Save Other Bill</button></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">Save Other Bill saves the record only. No daily entry is created and the amount is not counted in any total.</p>
+      </div>
+      <div class="card">
+        <div class="row" style="align-items:end">
+          <div><label>Search other bills</label><input id="otherBillSearch" placeholder="Search title, note, department, file name, date or amount"></div>
+        </div>
+        <div id="otherBillChips" class="periodBtns" style="margin-top:12px"></div>
+        <div id="otherBillList" style="margin-top:14px"></div>
+      </div>
       </div>
     </div>
 
@@ -717,11 +771,11 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
 <h3 style="margin-top:0">Edit Bill</h3>
 <p id="expBillEditInfo" class="small muted"></p>
 <div class="row">
-<div><label class="expBillBigLabel" for="expBillEditType">Bill Type *</label><select id="expBillEditType" class="expBillBigSelect" required><option value="income">Income Bill</option><option value="expense">Expense Bill</option></select></div>
+<div><label class="expBillBigLabel" for="expBillEditType">Bill Type *</label><select id="expBillEditType" class="expBillBigSelect" required><option value="income">Income Bill</option><option value="expense">Expense Bill</option><option value="other">Other Bill</option></select></div>
 <div><label class="expBillBigLabel" for="expBillEditDept">Department *</label><select id="expBillEditDept" class="expBillBigSelect" required></select></div>
 </div>
 <div class="row">
-<div><label>Category (for the daily entry)</label><select id="expBillEditCategory"></select></div>
+<div id="expBillEditCategoryWrap"><label>Category (for the daily entry)</label><select id="expBillEditCategory"></select></div>
 <div><label>Date</label><input type="date" id="expBillEditDate"></div>
 <div><label>Amount (Rs)</label><input id="expBillEditAmount" inputmode="decimal" placeholder="Empty = bill record only"></div>
 </div>
@@ -755,6 +809,7 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
 <button type="button" class="gold hidden" id="expBillDlgOpenBtn">Open file</button>
 <button type="button" class="secondary" id="expBillDlgDownloadBtn">Download</button>
 <button type="button" id="expBillDlgShareBtn">Share</button>
+<button type="button" class="secondary" id="expBillDlgPrintBtn">Print</button>
 <button type="button" class="danger" id="expBillDlgDeleteBtn">Delete bill</button>
 <button type="button" class="secondary" id="expBillDlgCloseBtn">Close</button>
 </div>
@@ -810,6 +865,10 @@ let expBillFileCache=new Map();/* billId -> Blob (file dobara download na ho) */
 let expBillObjectUrl=null;     /* modal PDF/image blob URL */
 let currentExpBillId=null;     /* bare picture modal me khuli bill */
 let expBillSaving=false,expBillRenderSig="";
+let expBillSection="main";     /* "main" = Income & Expense Bills, "other" = Other Bills sub-section */
+let otherBillDeptFilter="";    /* Other Bills department chip filter */
+let pendingOtherBillPhoto=null,pendingOtherBillFile=null,pendingOtherBillId=null;
+let otherBillSaving=false,otherBillRenderSig="";
 let lastSyncAt=0;
 let hasSyncedThisSession=false;
 let syncing=false,syncQueued=false,syncShowMsg=false,localDirty=false,syncTimer=null;
@@ -910,7 +969,7 @@ function loadCacheFor(userId,allowLegacyMigration){
   deletedArchive={version:1,items:[],updatedAt:0};lastSyncAt=0;
   billIndex=new Set();billIndexLoaded=false;
   expenseBills=[];expenseBillsLoaded=false;expenseBillsError=null;
-  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";
+  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";expBillSection="main";otherBillDeptFilter="";pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;otherBillRenderSig="";
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;hasSyncedThisSession=false;
   try{
     let raw=localStorage.getItem(LS.cache(userId));
@@ -1432,7 +1491,7 @@ async function openBillViewer(entry){
       parh leta hai (web khud hamesha chunks likhta hai, fileBase64:"").
    Alag Firestore collection: users/{uid}/expenseBills/{billId}
    (collection naam wahi, taake Android sync na toote)
-   {id, type:"income"|"expense", department, date:"yyyy-mm-dd",
+   {id, type:"income"|"expense"|"other", department, date:"yyyy-mm-dd",
     dateEpochDay, amountPaisa (number ya null), title, note,
     imageBase64, fileName, mimeType, fileSize, chunkCount,
     fileEncoding, fileBase64, linkedEntryId, createdAt, updatedAt,
@@ -1447,6 +1506,15 @@ async function openBillViewer(entry){
      us ke totals kabhi khud nahi badalte; Edit me tick karne par hi
      linked entry banti hai.
    - Edit/delete dono jagah sync; delete hamesha confirm ke sath.
+   OTHER BILLS (v5.7): type:"other", linkedEntryId hamesha "".
+   Irrelevant bills ka sirf record — daily income/expense entry se
+   KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi
+   kisi total me count nahi hota. Department + date-wise add hota
+   hai aur record sirf Other Bills sub-section me milta hai (main
+   Bills list/search/totals/chips me kabhi nahi, aur main bills
+   Other list me kabhi nahi). Edit me type locked rehta hai taake
+   other bill kabhi income/expense me convert na ho. Har bill
+   (income/expense/other) par Print option hai.
    Purani bills jin me type/file fields nahi, expense picture bill
    samjhi jati hain.
    Delete = deleted:true + naya updatedAt (+ chunks delete, best
@@ -1458,10 +1526,13 @@ const EXP_BILL_FIELDS=["id","type","department","date","dateEpochDay","amountPai
   "title","note","imageBase64","fileName","mimeType","fileSize","chunkCount",
   "fileEncoding","fileBase64","linkedEntryId","createdAt","updatedAt","deleted"];
 function expenseBillType(raw){
-  return String(raw??"").trim().toLowerCase()==="income"?"income":"expense";
+  const t=String(raw??"").trim().toLowerCase();
+  return t==="income"?"income":t==="other"?"other":"expense";
 }
+function isOtherBill(bill){return !!bill&&expenseBillType(bill.type)==="other"}
 function expenseBillTypeLabel(bill){
-  return bill&&bill.type==="income"?"Income Bill":"Expense Bill";
+  return bill&&bill.type==="income"?"Income Bill"
+    :bill&&bill.type==="other"?"Other Bill":"Expense Bill";
 }
 function expenseBillsUrl(){
   return fbBase()+"/users/"+session.localId+"/expenseBills";
@@ -1493,7 +1564,8 @@ function normalizeExpenseBill(raw,fallbackId){
     return n>0?n:0;
   };
   const fileName=String(raw.fileName||"").trim().slice(0,300);
-  return{id,type:expenseBillType(raw.type),
+  const type=expenseBillType(raw.type);
+  return{id,type,
     department:canonicalDeptName(raw.department)||"General",
     date,dateEpochDay:day,amountPaisa:amount,
     title:cleanText(raw.title),note:cleanText(raw.note),
@@ -1506,8 +1578,11 @@ function normalizeExpenseBill(raw,fallbackId){
     fileBase64,
     /* absent/null = purani standalone bill; "" = nayi record-only bill;
        uid = linked daily entry. Ye farq totals ki hifazat hai. */
-    linkedEntryId:(raw.linkedEntryId===undefined||raw.linkedEntryId===null)
-      ?null:String(raw.linkedEntryId).trim().slice(0,200),
+    /* Other bill ka entry se kabhi link nahi: linkedEntryId hamesha ""
+       (galti se uid aa bhi jaye to khali kar do). */
+    linkedEntryId:type==="other"?""
+      :(raw.linkedEntryId===undefined||raw.linkedEntryId===null)
+        ?null:String(raw.linkedEntryId).trim().slice(0,200),
     createdAt:Math.round(Number(raw.createdAt)||0),
     updatedAt:Math.round(Number(raw.updatedAt)||0),
     deleted:raw.deleted===true};
@@ -1574,11 +1649,11 @@ function linkedBillForEntry(entry){
   if(!entry)return null;
   const uidOf=typeof entry==="string"?entry:entry.uid;
   const billId=typeof entry==="object"?entry.linkedBillId:null;
-  return expenseBills.find(b=>b&&!b.deleted&&
+  return expenseBills.find(b=>b&&!b.deleted&&b.type!=="other"&&
     ((billId&&b.id===billId)||(uidOf&&b.linkedEntryId===uidOf)))||null;
 }
 function linkedEntryForBill(bill){
-  if(!bill||!bill.linkedEntryId)return null;
+  if(!bill||bill.type==="other"||!bill.linkedEntryId)return null;
   return entries().find(e=>e.uid===bill.linkedEntryId)||null;
 }
 function findEntryAnyType(u){
@@ -1603,6 +1678,11 @@ function isDuplicateExpenseBill(cand,excludeId){
      (!titleKey&&!catKeyOf(b.title||""))));
 }
 function duplicateBillConfirmText(cand){
+  if(isOtherBill(cand))return "Possible duplicate other bill: same department, date, amount"+
+    " and title/file already exist in the Other Bills sub-section.\n\n"+
+    "Other Bill — "+cand.department+" — "+prettyDate(cand.dateEpochDay)+
+    (cand.amountPaisa==null?" — amount not written":" — "+fmt(cand.amountPaisa))+
+    "\n\nSave anyway? This is a record only — no daily entry will be created and the amount will not be counted in any total.";
   return "Possible duplicate bill: same type, department, date, amount"+
     " and title/file already exist in the Bills portion.\n\n"+
     expenseBillTypeLabel(cand)+" — "+cand.department+" — "+
@@ -1613,6 +1693,7 @@ function duplicateBillConfirmText(cand){
 /* Bill se linked daily entry ka object (purani entry ke baqi fields
    mehfooz; type badle to receipt/voucher fields saaf). */
 function entryFromBill(bill,category,now,oldEntry){
+  if(isOtherBill(bill))return null; /* Other bill se entry kabhi nahi */
   const type=expenseBillType(bill.type);
   const entry={...(oldEntry||{}),
     uid:bill.linkedEntryId,
@@ -1641,7 +1722,7 @@ function entryFromBill(bill,category,now,oldEntry){
    list se hata kar). Caller touch() karega. Amount yahin ek dafa
    count hota hai; bill record totals me dobara nahi jata. */
 function applyBillToLinkedEntry(bill,category,now){
-  if(!bill||!bill.linkedEntryId||bill.amountPaisa==null)return null;
+  if(!bill||bill.type==="other"||!bill.linkedEntryId||bill.amountPaisa==null)return null;
   const type=expenseBillType(bill.type);
   const found=findEntryAnyType(bill.linkedEntryId);
   const entry=entryFromBill(bill,category,now,found?found.entry:null);
@@ -1697,7 +1778,7 @@ async function resolveLinkedBill(entry){
   if(!session||!entry)return null;
   if(entry.linkedBillId){
     const fetched=await fetchExpenseBillById(entry.linkedBillId);
-    if(fetched)return fetched.deleted?null:fetched;
+    if(fetched)return (fetched.deleted||fetched.type==="other")?null:fetched;
   }
   if(!expenseBillsLoaded)await loadExpenseBills();
   return linkedBillForEntry(entry);
@@ -1738,8 +1819,12 @@ async function syncLinkedBillFromEntry(entry,type){
 async function saveLinkedBillFromEntry(entry,type,photo,file){
   const existing=await resolveLinkedBill(entry).catch(()=>null);
   const now=Date.now();
+  /* Entry ka linkedBillId galti se kisi Other bill ko point kare to
+     woh record kabhi overwrite nahi hoga — nayi bill id bane gi. */
+  const wantedId=entry.linkedBillId||(existing&&existing.id)||uid();
+  const clash=expenseBills.some(b=>b&&b.id===wantedId&&b.type==="other");
   const bill={...(existing||{}),
-    id:entry.linkedBillId||(existing&&existing.id)||uid(),
+    id:clash?uid():wantedId,
     type,department:canonicalDeptName(entry.departmentName),
     date:dayToDate(entry.dateEpochDay),dateEpochDay:entry.dateEpochDay,
     amountPaisa:paisaOf(entry),
@@ -1795,12 +1880,16 @@ function expenseBillsVisible(list,dept,query,typeFilter){
   const q=String(query||"").trim().toLowerCase();
   return mergeExpenseBills(list,[]).filter(bill=>{
     if(bill.deleted)return false;
-    if(typeFilter&&bill.type!==typeFilter)return false;
+    /* Other bills sirf Other Bills sub-section me: main list (All/
+       Income/Expense) me kabhi nahi, aur main bills Other me nahi. */
+    if(typeFilter==="other"?bill.type!=="other":bill.type==="other")return false;
+    if(typeFilter&&typeFilter!=="other"&&bill.type!==typeFilter)return false;
     if(dept&&deptMergeKey(bill.department)!==deptMergeKey(dept))return false;
     if(!q)return true;
     const hay=[bill.title||"",bill.note||"",bill.department,bill.date,
       bill.fileName||"",expenseBillFileKind(bill),
-      bill.linkedEntryId?"linked entry":"standalone record",
+      bill.type==="other"?"other bill record only no entry not counted"
+        :bill.linkedEntryId?"linked entry":"standalone record",
       bill.type,bill.type+" bill",
       prettyDate(bill.dateEpochDay),
       bill.amountPaisa==null?"":fmt(bill.amountPaisa),
@@ -1811,24 +1900,28 @@ function expenseBillsVisible(list,dept,query,typeFilter){
 }
 function expenseBillsTotal(list,type){
   return (list||[]).reduce((total,bill)=>
-    total+(bill&&!bill.deleted&&bill.amountPaisa!=null&&
+    total+(bill&&!bill.deleted&&bill.type!=="other"&&bill.amountPaisa!=null&&
       (!type||expenseBillType(bill.type)===type)?bill.amountPaisa:0),0);
 }
-function expenseBillDepartments(){
+function expenseBillDepartments(mode){
   const names=[];
   const add=name=>{
     const n=canonicalDeptName(name);
     if(n&&!names.some(x=>deptMergeKey(x)===deptMergeKey(n)))names.push(n);
   };
   for(const d of state.departments||[])if(d.isActive!==false)add(d.name);
-  for(const bill of expenseBills)if(!bill.deleted)add(bill.department);
+  /* Chips bhi sub-section ke hisab se: Other ke departments main
+     chips me nahi, main ke departments Other chips me nahi. */
+  for(const bill of expenseBills)
+    if(!bill.deleted&&(mode==="other"?bill.type==="other":bill.type!=="other"))
+      add(bill.department);
   return names;
 }
 function buildExpenseBill(input,now,id){
   const rawType=input?input.type:undefined;
   const type=(rawType===undefined||rawType===null)?"expense"
     :String(rawType).trim().toLowerCase();
-  if(type!=="income"&&type!=="expense")
+  if(type!=="income"&&type!=="expense"&&type!=="other")
     return{error:"Please select the bill type: Income Bill or Expense Bill."};
   const department=canonicalDeptName(input&&input.department);
   if(!department)return{error:"Please select a department."};
@@ -1849,7 +1942,9 @@ function buildExpenseBill(input,now,id){
   const base={id:String(id||uid()),type,department,date,
     dateEpochDay:epochDayStr(date),amountPaisa,
     title:cleanText(input.title),note:cleanText(input.note),
-    linkedEntryId:input.linkedEntryId===undefined?""
+    /* Other bill: linkedEntryId hamesha khali, entry kabhi nahi. */
+    linkedEntryId:type==="other"?""
+      :input.linkedEntryId===undefined?""
       :(input.linkedEntryId===null?null:String(input.linkedEntryId).trim().slice(0,200)),
     createdAt:stamp,updatedAt:stamp,deleted:false};
   const file=input&&input.file;
@@ -2221,11 +2316,14 @@ async function saveExpenseBill(){
 async function deleteExpenseBill(id){
   const bill=findExpenseBill(id);if(!bill)return;
   const linkedEntry=linkedEntryForBill(bill);
+  const other=bill.type==="other";
   if(!confirm("Delete this bill?\n\n"+(bill.title||expenseBillTypeLabel(bill))+
     " — "+bill.department+" — "+prettyDate(bill.dateEpochDay)+
     (bill.amountPaisa==null?"":" — "+fmt(bill.amountPaisa))+
     (isExpenseBillFile(bill)?"\nFile: "+(bill.fileName||""):"")+
-    (linkedEntry
+    (other
+      ?"\n\nThis is an Other bill record only; no daily entry or total will change."
+      :linkedEntry
       ?"\n\nThis bill is linked to a daily "+bill.type+" entry. That entry will also be deleted (it can be restored from the Deleted section, without this bill)."
       :"\n\nThis is a standalone bill record; no daily entry will change.")+
     "\n\nIt will also be deleted on mobile."))return;
@@ -2243,7 +2341,8 @@ async function deleteExpenseBill(id){
       editingExpBillId=null;
       const ed=$("expBillEditDialog");if(ed&&ed.open)ed.close();
     }
-    msg(linkedEntry?"Bill and its linked daily entry deleted.":"Bill deleted.","ok");
+    msg(other?"Other bill deleted. Record only — no entry or totals changed."
+      :linkedEntry?"Bill and its linked daily entry deleted.":"Bill deleted.","ok");
   }catch(e){
     msg("Bill could not delete: "+e.message+
       " — check internet and try again.","err");
@@ -2273,6 +2372,7 @@ async function shareExpenseBill(id){
   const title=(bill.title||expenseBillTypeLabel(bill))+" — "+bill.department;
   const text=[title,prettyDate(bill.dateEpochDay)+
     (bill.amountPaisa==null?"":" — "+fmt(bill.amountPaisa)),
+    bill.type==="other"?"Other bill record only — not counted in any total.":"",
     bill.note||"","— CarePlus"].filter(Boolean).join("\n");
   try{
     if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
@@ -2323,7 +2423,9 @@ function expenseBillMetaText(bill){
       ?" — "+expenseBillFileKind(bill)+" file: "+(bill.fileName||"")+
         (bill.fileSize?" ("+formatBillFileSize(bill.fileSize)+")":"")
       :" — picture size about "+
-        Math.round((bill.imageBase64||"").length*3/4/1024)+" KB");
+        Math.round((bill.imageBase64||"").length*3/4/1024)+" KB")+
+    (bill.type==="other"
+      ?" — Other bill record only: no daily entry, amount not counted in any total":"");
 }
 /* Har bill ka View: picture bari modal me; PDF seedha browser viewer
    me (naya tab pehle khol kar, taake popup blocker na roke) aur modal
@@ -2393,14 +2495,21 @@ function openExpenseBillEdit(id){
   pendingEditBillPhoto=null;pendingEditBillFile=null;
   const linkedEntry=linkedEntryForBill(bill);
   const legacy=bill.linkedEntryId===null;
+  const other=bill.type==="other";
   $("expBillEditInfo").textContent=
-    (bill.linkedEntryId
+    (other
+      ?"Other bill record only: it has no link with income or expense, no daily entry will be created, and its amount is never counted in any total. It stays in the Other Bills sub-section."
+      :bill.linkedEntryId
       ?"Linked bill: saving here also updates the linked daily "+bill.type+
        " entry (same amount, date and department — counted once). Clearing the amount will delete that entry and keep only the bill record."
       :legacy
         ?"Old standalone bill record: editing it will not create an entry and will not change any totals, unless you tick the box below."
         :"Bill record only (no entry yet): writing an amount and saving will create the linked daily entry.");
   $("expBillEditType").value=bill.type;
+  /* Other bill ka type locked: kabhi income/expense me convert nahi. */
+  $("expBillEditType").disabled=other;
+  const catWrap=$("expBillEditCategoryWrap");
+  if(catWrap)catWrap.classList.toggle("hidden",other);
   deptOptions($("expBillEditDept"),null,bill.department);
   $("expBillEditDept").value=canonicalDeptName(bill.department);
   fillBillCategorySelect($("expBillEditCategory"),bill.type,
@@ -2417,7 +2526,7 @@ function openExpenseBillEdit(id){
      "). Choose a picture or file above only to replace it."
     :"Current bill picture is saved. Choose a picture or file above only to replace it.";
   const wrap=$("expBillEditLinkWrap");
-  if(wrap)wrap.classList.toggle("hidden",!legacy);
+  if(wrap)wrap.classList.toggle("hidden",other||!legacy);
   if($("expBillEditCreateEntry"))$("expBillEditCreateEntry").checked=false;
   const err=$("expBillEditError");if(err)err.classList.add("hidden");
   const dlg=$("expBillEditDialog");
@@ -2427,8 +2536,9 @@ async function saveExpenseBillEdit(){
   if(expBillEditSaving)return;
   const bill=findExpenseBill(editingExpBillId);if(!bill)return;
   if(!session){expBillEditErrorShow("Please log in first.");return}
-  const type=$("expBillEditType").value;
-  if(type!=="income"&&type!=="expense"){
+  const other=bill.type==="other";
+  const type=other?"other":$("expBillEditType").value;
+  if(type!=="income"&&type!=="expense"&&type!=="other"){
     expBillEditErrorShow("Please select the bill type: Income Bill or Expense Bill.");return}
   const department=canonicalDeptName($("expBillEditDept").value);
   if(!department){expBillEditErrorShow("Please select a department.");return}
@@ -2447,7 +2557,7 @@ async function saveExpenseBillEdit(){
   /* Purani standalone: tick ke baghair entry kabhi nahi banti.
      Nayi record-only ("") par amount = linked entry. Linked par
      amount khali = entry delete, sirf record. */
-  const willLink=amountPaisa!=null&&(wasLinked||bill.linkedEntryId===""||
+  const willLink=!other&&amountPaisa!=null&&(wasLinked||bill.linkedEntryId===""||
     (legacy&&tickCreate));
   const willDeleteEntry=wasLinked&&amountPaisa==null;
   if(willDeleteEntry&&!confirm(
@@ -2468,7 +2578,7 @@ async function saveExpenseBillEdit(){
   const note=String($("expBillEditNote").value||"").trim()||null;
   if(!editingExpBillEntryId&&willLink&&!wasLinked)
     editingExpBillEntryId=uid();
-  const linkedEntryId=willLink
+  const linkedEntryId=other?"":willLink
     ?(wasLinked?bill.linkedEntryId:editingExpBillEntryId)
     :(willDeleteEntry?"":bill.linkedEntryId);
   const cand={...bill,type,department,date,dateEpochDay:epochDayStr(date),
@@ -2519,7 +2629,8 @@ async function saveExpenseBillEdit(){
     editingExpBillId=null;editingExpBillEntryId=null;
     const dlg=$("expBillEditDialog");if(dlg&&dlg.open)dlg.close();
     msg(expenseBillTypeLabel(updated)+" updated in "+updated.department+
-      (willLink?". The linked daily entry was updated too — amount counted once."
+      (other?". Other bill record only — no entry created and no totals changed."
+        :willLink?". The linked daily entry was updated too — amount counted once."
         :willDeleteEntry?". The linked daily entry was deleted; only the bill record stays."
         :". Standalone bill record — no entry or totals changed."),"ok");
   }catch(e){
@@ -2531,8 +2642,284 @@ async function saveExpenseBillEdit(){
   }
 }
 
+/* Bill card (main + Other dono sub-sections me ek hi card): View,
+   Edit, Print, Download, Share, Delete har bill par. */
+function billCardHtml(bill){
+  const isFile=isExpenseBillFile(bill);
+  const thumb=isFile
+    ?`<div class="expBillFileThumb" data-action="expBillView" data-id="${esc(bill.id)}" role="button" aria-label="View ${esc(expenseBillFileKind(bill))} bill file ${esc(bill.fileName||"")}">
+      <div class="expBillFileExt">${esc(expenseBillFileKind(bill))}</div>
+      <div class="expBillFileName">${esc(bill.fileName||"Bill file")}</div>
+      <div class="small">${esc(formatBillFileSize(bill.fileSize))}</div>
+    </div>`
+    :`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
+      alt="${expenseBillTypeLabel(bill)} picture — ${esc(bill.department)}"
+      data-action="expBillView" data-id="${esc(bill.id)}">`;
+  return `
+  <div class="card expBillCard">
+    ${thumb}
+    <span class="expBillType ${bill.type}">${expenseBillTypeLabel(bill)}</span>
+    <h4>${esc(bill.title||expenseBillTypeLabel(bill))}</h4>
+    <div class="expBillMeta">
+      <b>${esc(bill.department)}</b><br>
+      ${prettyDate(bill.dateEpochDay)}<br>
+      ${bill.amountPaisa==null?"Amount not written":"<b>"+fmt(bill.amountPaisa)+"</b>"}
+      ${isFile?`<br>${esc(expenseBillFileKind(bill))} file: ${esc(bill.fileName||"")}${bill.fileSize?" ("+esc(formatBillFileSize(bill.fileSize))+")":""}`:""}
+      ${bill.note?"<br>"+esc(bill.note):""}
+      <br><span class="small muted">${bill.type==="other"?"Other bill record only — no daily entry, not counted in any total":bill.linkedEntryId?"Linked daily entry — amount counted once":bill.amountPaisa==null?"Bill record only — no daily entry":"Standalone bill record — no linked entry"}</span>
+    </div>
+    <div class="deptBtns">
+      <button type="button" class="gold small" data-action="expBillView" data-id="${esc(bill.id)}">View Bill</button>
+      <button type="button" class="secondary small" data-action="expBillEdit" data-id="${esc(bill.id)}">Edit</button>
+      <button type="button" class="secondary small" data-action="expBillPrint" data-id="${esc(bill.id)}">Print</button>
+      <button type="button" class="secondary small" data-action="expBillDownload" data-id="${esc(bill.id)}">Download</button>
+      <button type="button" class="secondary small" data-action="expBillShare" data-id="${esc(bill.id)}">Share</button>
+      <button type="button" class="danger small" data-action="expBillDelete" data-id="${esc(bill.id)}">Delete</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Other Bills sub-section (v5.7) ----------
+   Irrelevant bills ka sirf record: type:"other", linkedEntryId:"",
+   daily entry kabhi nahi banti, amount kisi total me count nahi.
+   Department + date-wise add; record sirf isi sub-section me milta
+   hai. Picture/file ka wahi system (100 MB chunks) jo main bills ka
+   hai, aur wahi Firestore collection taake Android sync chale. */
+async function saveOtherBill(){
+  if(otherBillSaving)return;
+  if(!session){msg("Please log in first.","err");return}
+  if(!pendingOtherBillId)pendingOtherBillId=uid();
+  const file=pendingOtherBillFile;
+  const built=buildExpenseBill({
+    type:"other",
+    department:$("otherBillDept")?$("otherBillDept").value:"",
+    date:$("otherBillDate")?$("otherBillDate").value:"",
+    amountText:$("otherBillAmount")?$("otherBillAmount").value:"",
+    title:$("otherBillTitle")?$("otherBillTitle").value:"",
+    note:$("otherBillNote")?$("otherBillNote").value:"",
+    linkedEntryId:"",
+    imageBase64:pendingOtherBillPhoto?pendingOtherBillPhoto.base64:"",
+    file:file?{fileName:file.name,mimeType:file.type,fileSize:file.size,
+      chunkCount:Math.max(1,Math.ceil(file.size/EXP_BILL_CHUNK_BYTES))}:null
+  },Date.now(),pendingOtherBillId);
+  if(built.error){msg(built.error,"err");return}
+  /* Duplicate warning Other ke andar bhi; entry/totals ka koi sawal
+     nahi — amount ho ya na ho, entry kabhi nahi banti, is liye
+     future date / deactivated department / closed month ki rok bhi
+     nahi (ye sirf record hai). */
+  if(!expenseBillsLoaded)await loadExpenseBills().catch(()=>{});
+  if(isDuplicateExpenseBill(built.bill,built.bill.id)&&
+     !confirm(duplicateBillConfirmText(built.bill))){
+    msg("Not saved — possible duplicate other bill. Change the details, or tap Save Other Bill again and choose OK to save it anyway.","err");return}
+  otherBillSaving=true;
+  const btn=$("otherBillSaveBtn");if(btn)btn.disabled=true;
+  try{
+    if(file){
+      const status=$("otherBillDocStatus");
+      if(status)status.textContent="Preparing file "+file.name+
+        " ("+formatBillFileSize(file.size)+")…";
+      const prepared=await prepareExpenseBillFile(file);
+      built.bill.chunkCount=prepared.chunkCount;
+      built.bill.fileEncoding=prepared.fileEncoding;
+      await writeExpenseBillChunks(built.bill,prepared.storedBytes,
+        (done,total)=>{
+          if(status)status.textContent="Uploading file part "+done+
+            " of "+total+" — please wait…";
+        });
+    }
+    await writeExpenseBill(built.bill);
+    expenseBills=mergeExpenseBills(expenseBills,[built.bill]);
+    expenseBillsLoaded=true;expenseBillsError=null;
+    pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;
+    if($("otherBillFile"))$("otherBillFile").value="";
+    if($("otherBillDocFile"))$("otherBillDocFile").value="";
+    if($("otherBillPreview")){$("otherBillPreview").classList.add("hidden");
+      $("otherBillPreview").removeAttribute("src")}
+    if($("otherBillRemovePhotoBtn"))$("otherBillRemovePhotoBtn").classList.add("hidden");
+    if($("otherBillRemoveDocBtn"))$("otherBillRemoveDocBtn").classList.add("hidden");
+    if($("otherBillPhotoStatus"))$("otherBillPhotoStatus").textContent="Choose a bill picture or a bill file.";
+    if($("otherBillDocStatus"))$("otherBillDocStatus").textContent="No bill file chosen.";
+    if($("otherBillAmount"))$("otherBillAmount").value="";
+    if($("otherBillTitle"))$("otherBillTitle").value="";
+    if($("otherBillNote"))$("otherBillNote").value="";
+    if($("otherBillDate"))$("otherBillDate").value=todayStr();
+    /* Department wapas placeholder par: har other bill par lazmi
+       dobara select ho, galat department me save na ho. */
+    if($("otherBillDept"))$("otherBillDept").value="";
+    otherBillDeptFilter="";
+    if($("otherBillSearch"))$("otherBillSearch").value="";
+    msg("Other Bill saved in "+built.bill.department+
+      " as a record only — no daily entry was created and the amount "+
+      "is not counted in any total. It will also appear on mobile "+
+      "in Other Bills.","ok");
+  }catch(e){
+    msg("Other bill could not save: "+e.message+
+      " — check internet and tap Save Other Bill again. Your picture/file and details are still here.","err");
+  }finally{
+    otherBillSaving=false;if(btn)btn.disabled=false;renderExpenseBills();
+  }
+}
+function renderOtherBills(){
+  const listEl=$("otherBillList");if(!listEl)return;
+  const sel=$("otherBillDept");
+  if(sel){
+    const keep=sel.value;
+    deptOptions(sel,"Select Department");
+    if(keep&&[...(sel.options||[])].some(o=>o.value===keep))sel.value=keep;
+  }
+  const chips=$("otherBillChips");
+  if(chips){
+    const depts=expenseBillDepartments("other");
+    if(otherBillDeptFilter&&
+       !depts.some(d=>deptMergeKey(d)===deptMergeKey(otherBillDeptFilter)))
+      otherBillDeptFilter="";
+    chips.innerHTML=
+      `<button type="button" data-action="otherBillChip" data-dept="" class="${otherBillDeptFilter?"":"active"}">All Departments</button>`+
+      depts.map(d=>`<button type="button" data-action="otherBillChip" data-dept="${esc(d)}" class="${deptMergeKey(d)===deptMergeKey(otherBillDeptFilter)?"active":""}">${esc(d)}</button>`).join("");
+  }
+  const query=($("otherBillSearch")||{}).value||"";
+  const visible=expenseBillsVisible(expenseBills,otherBillDeptFilter,query,"other");
+  const totalCount=expenseBills.filter(b=>!b.deleted&&b.type==="other").length;
+  const summary=$("otherBillSummary");
+  if(summary)summary.textContent=
+    "Other bills: "+totalCount+" | Showing: "+visible.length+
+    " | Record only — amounts are not counted in income, expense or "+
+    "any total, and no daily entry is created.";
+  const sig=[expenseBillsLoaded,expenseBillsLoading,expenseBillsError||"",
+    otherBillDeptFilter,query,
+    visible.map(b=>b.id+":"+b.updatedAt).join(",")].join("|");
+  if(sig===otherBillRenderSig)return;
+  otherBillRenderSig=sig;
+  if(expenseBillsLoading&&!totalCount){
+    listEl.innerHTML='<p class="muted">Loading other bills…</p>';return;
+  }
+  if(!expenseBillsLoaded&&!totalCount){
+    listEl.innerHTML='<p class="muted">Other bills will load after login. Tap Refresh bills above if they do not appear.</p>';
+    return;
+  }
+  if(!totalCount){
+    listEl.innerHTML='<p class="muted">No other bills yet. Add the first other bill picture or file above.</p>';
+    return;
+  }
+  if(!visible.length){
+    listEl.innerHTML='<p class="muted">No other bills match this department / search.</p>';
+    return;
+  }
+  listEl.innerHTML='<div class="expBillGrid">'+visible.map(billCardHtml).join("")+"</div>";
+}
+
+/* ---------- Print har bill par (v5.7) ----------
+   Print-ready page naya tab me: hospital, bill type, department,
+   date, amount, note aur picture bari. PDF embed hota hai; Word/
+   Excel/koi bhi file browser ke andar print nahi hoti, is liye file
+   details + Open file link aata hai taake apni app se print ho.
+   Popup band ho to picture bill ki print page HTML download, file
+   bill ki asal file download (report wala hi usool). */
+function expenseBillPrintHtml(bill,mediaKind,mediaSrc){
+  const other=bill.type==="other";
+  const title=bill.title||expenseBillTypeLabel(bill);
+  const hospital=(state&&state.hospitalName)||"CarePlus";
+  const rows=[["Bill type",expenseBillTypeLabel(bill)],
+    ["Department",bill.department],
+    ["Date",prettyDate(bill.dateEpochDay)+" ("+bill.date+")"],
+    ["Amount",bill.amountPaisa==null?"Not written":fmt(bill.amountPaisa)]];
+  if(bill.note)rows.push(["Note",bill.note]);
+  if(isExpenseBillFile(bill))rows.push(["File",(bill.fileName||"")+
+    " ("+expenseBillFileKind(bill)+
+    (bill.fileSize?", "+formatBillFileSize(bill.fileSize):"")+")"]);
+  const media=mediaKind==="picture"
+    ?`<img class="billPic" src="${esc(mediaSrc)}" alt="${esc(expenseBillTypeLabel(bill))} picture">`
+    :mediaKind==="pdf"
+    ?`<embed class="billPdf" src="${esc(mediaSrc)}" type="application/pdf"><p class="note">If the PDF does not print from here, tap Open file above and print it from the PDF viewer.</p>`
+    :mediaKind==="image"
+    ?`<img class="billPic" src="${esc(mediaSrc)}" alt="${esc(bill.fileName||"Bill picture file")}">`
+    :`<p class="note">This bill is a ${esc(expenseBillFileKind(bill))} file (${esc(bill.fileName||"")}). It cannot be printed inside the browser — tap Open file above and print it from its own app, or Download it from the Bills portion.</p>`;
+  const openLink=(mediaKind!=="picture"&&mediaSrc)
+    ?`<a class="openBtn" href="${esc(mediaSrc)}" target="_blank" rel="noopener">Open file</a>`:"";
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>${esc(expenseBillTypeLabel(bill))} — ${esc(bill.department)} — ${esc(bill.date)}</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#111}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar button,.openBtn{background:#0b2a5b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+h1{margin:0 0 2px;font-size:24px;color:#0b2a5b}
+.sub{color:#555;margin-bottom:14px}
+h2{margin:10px 0 4px;font-size:20px}
+.badge{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#e8eef6;color:#0b2a5b}
+table{border-collapse:collapse;margin:14px 0;min-width:min(520px,100%)}
+td{border:1px solid #ccc;padding:8px 12px;font-size:15px;word-break:break-word}
+td.k{font-weight:700;background:#f4f8ff;width:150px}
+.otherNote{background:#ede7f6;border:1px solid #b39ddb;border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0}
+.billPic{max-width:100%;border:1px solid #ccc;border-radius:10px}
+.billPdf{width:100%;height:78vh;border:1px solid #ccc;border-radius:10px}
+.note{color:#444;font-size:14px;line-height:1.5}
+.footer{color:#666;font-size:13px;margin-top:18px}
+@media print{.toolbar{display:none}body{margin:0}.billPdf{height:92vh}}
+</style></head><body>
+<div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button>${openLink}</div>
+<h1>${esc(hospital)}</h1>
+<div class="sub">CarePlus — Bills</div>
+<span class="badge">${esc(expenseBillTypeLabel(bill))}</span>
+<h2>${esc(title)}</h2>
+${other?'<div class="otherNote">Other Bill — record only. Not counted in income, expense or any total, and not linked to a daily entry.</div>':""}
+<table>${rows.map(r=>`<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>
+${media}
+<div class="footer">${esc(hospital)} — ${esc(expenseBillTypeLabel(bill))} — ${esc(bill.department)} — ${esc(prettyDate(bill.dateEpochDay))} — Printed ${esc(fmtDateTime(Date.now()))}</div>
+</body></html>`;
+}
+async function printExpenseBill(id){
+  const bill=findExpenseBill(id);if(!bill)return;
+  /* Tab pehle (click ke sath) kholo taake popup blocker na roke;
+     file blob baad me load hokar isi tab me likha jata hai. */
+  const win=window.open("","_blank");
+  let mediaKind="picture",mediaSrc=expenseBillDataUrl(bill);
+  if(isExpenseBillFile(bill)){
+    try{
+      const blob=await expenseBillBlob(bill);
+      mediaSrc=URL.createObjectURL(blob);
+      mediaKind=bill.mimeType==="application/pdf"?"pdf"
+        :String(bill.mimeType||"").startsWith("image/")?"image":"file";
+      setTimeout(()=>URL.revokeObjectURL(mediaSrc),120000);
+    }catch(e){
+      if(win)try{win.close()}catch(_){}
+      msg("Bill could not load for printing: "+e.message,"err");
+      return "error";
+    }
+  }
+  const html=expenseBillPrintHtml(bill,mediaKind,mediaSrc);
+  if(!win){
+    if(mediaKind==="picture"){
+      downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
+        expenseBillFilename(bill).replace(/\.jpg$/i,"")+"-print.html");
+      msg("The print window did not open (popups are blocked), so the print page was downloaded as an HTML file. Open it and use Print / Save as PDF.","info");
+    }else{
+      await downloadExpenseBill(id);
+      msg("The print window did not open (popups are blocked), so the bill file downloaded — open it and print from its own app.","info");
+    }
+    return "downloaded";
+  }
+  win.document.open();win.document.write(html);win.document.close();
+  setTimeout(()=>{try{win.focus();win.print()}catch(e){}},500);
+  msg("Print page is open for this bill — choose your printer or “Save as PDF” there.","ok");
+  return "opened";
+}
+
 function renderExpenseBills(){
   const listEl=$("expBillList");if(!listEl)return;
+  /* Sub-portion switch: ek waqt me ek hi sub-section dikhta hai;
+     Other bills ka record sirf Other sub-section se milta hai. */
+  const mainSec=$("expBillMainSection"),otherSec=$("expBillOtherSection");
+  if(mainSec)mainSec.classList.toggle("hidden",expBillSection!=="main");
+  if(otherSec)otherSec.classList.toggle("hidden",expBillSection!=="other");
+  const mainBtn=$("expBillSectionMainBtn"),otherBtn=$("expBillSectionOtherBtn");
+  if(mainBtn)mainBtn.classList.toggle("active",expBillSection==="main");
+  if(otherBtn)otherBtn.classList.toggle("active",expBillSection==="other");
+  const sumEl=$("expBillSummary");
+  if(sumEl)sumEl.classList.toggle("hidden",expBillSection!=="main");
+  renderOtherBills();
   const sel=$("expBillDept");
   if(sel){
     const keep=sel.value;
@@ -2565,7 +2952,7 @@ function renderExpenseBills(){
   }
   const query=($("expBillSearch")||{}).value||"";
   const visible=expenseBillsVisible(expenseBills,expBillDeptFilter,query,expBillTypeFilter);
-  const totalCount=expenseBills.filter(b=>!b.deleted).length;
+  const totalCount=expenseBills.filter(b=>!b.deleted&&b.type!=="other").length;
   const summary=$("expBillSummary");
   if(summary)summary.textContent=
     "Total bills: "+totalCount+" | Showing: "+visible.length+
@@ -2583,7 +2970,7 @@ function renderExpenseBills(){
         ?"Bills are synced with the mobile app. Tap Refresh bills or Sync now to load new bills added on mobile."
         :"Bills load after login. Tap Refresh bills to load them now.";
   const sig=[expenseBillsLoaded,expenseBillsLoading,expenseBillsError||"",
-    expBillDeptFilter,expBillTypeFilter,query,
+    expBillSection,expBillDeptFilter,expBillTypeFilter,query,
     visible.map(b=>b.id+":"+b.updatedAt+":"+(b.linkedEntryId||"")).join(",")].join("|");
   if(sig===expBillRenderSig)return;
   expBillRenderSig=sig;
@@ -2602,38 +2989,7 @@ function renderExpenseBills(){
     listEl.innerHTML='<p class="muted">No bills match this type / department / search.</p>';
     return;
   }
-  listEl.innerHTML='<div class="expBillGrid">'+visible.map(bill=>{
-    const isFile=isExpenseBillFile(bill);
-    const thumb=isFile
-      ?`<div class="expBillFileThumb" data-action="expBillView" data-id="${esc(bill.id)}" role="button" aria-label="View ${esc(expenseBillFileKind(bill))} bill file ${esc(bill.fileName||"")}">
-        <div class="expBillFileExt">${esc(expenseBillFileKind(bill))}</div>
-        <div class="expBillFileName">${esc(bill.fileName||"Bill file")}</div>
-        <div class="small">${esc(formatBillFileSize(bill.fileSize))}</div>
-      </div>`
-      :`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
-        alt="${expenseBillTypeLabel(bill)} picture — ${esc(bill.department)}"
-        data-action="expBillView" data-id="${esc(bill.id)}">`;
-    return `
-    <div class="card expBillCard">
-      ${thumb}
-      <span class="expBillType ${bill.type}">${expenseBillTypeLabel(bill)}</span>
-      <h4>${esc(bill.title||expenseBillTypeLabel(bill))}</h4>
-      <div class="expBillMeta">
-        <b>${esc(bill.department)}</b><br>
-        ${prettyDate(bill.dateEpochDay)}<br>
-        ${bill.amountPaisa==null?"Amount not written":"<b>"+fmt(bill.amountPaisa)+"</b>"}
-        ${isFile?`<br>${esc(expenseBillFileKind(bill))} file: ${esc(bill.fileName||"")}${bill.fileSize?" ("+esc(formatBillFileSize(bill.fileSize))+")":""}`:""}
-        ${bill.note?"<br>"+esc(bill.note):""}
-        <br><span class="small muted">${bill.linkedEntryId?"Linked daily entry — amount counted once":bill.amountPaisa==null?"Bill record only — no daily entry":"Standalone bill record — no linked entry"}</span>
-      </div>
-      <div class="deptBtns">
-        <button type="button" class="gold small" data-action="expBillView" data-id="${esc(bill.id)}">View Bill</button>
-        <button type="button" class="secondary small" data-action="expBillEdit" data-id="${esc(bill.id)}">Edit</button>
-        <button type="button" class="secondary small" data-action="expBillDownload" data-id="${esc(bill.id)}">Download</button>
-        <button type="button" class="secondary small" data-action="expBillShare" data-id="${esc(bill.id)}">Share</button>
-        <button type="button" class="danger small" data-action="expBillDelete" data-id="${esc(bill.id)}">Delete</button>
-      </div>
-    </div>`}).join("")+"</div>";
+  listEl.innerHTML='<div class="expBillGrid">'+visible.map(billCardHtml).join("")+"</div>";
 }
 
 /* ---------- Render helpers ---------- */
@@ -5861,6 +6217,9 @@ document.addEventListener("click",ev=>{
   else if(a==="expBillDownload")downloadExpenseBill(b.dataset.id);
   else if(a==="expBillShare")shareExpenseBill(b.dataset.id);
   else if(a==="expBillDelete")deleteExpenseBill(b.dataset.id);
+  else if(a==="expBillSection"){expBillSection=b.dataset.section==="other"?"other":"main";renderExpenseBills()}
+  else if(a==="otherBillChip"){otherBillDeptFilter=b.dataset.dept||"";renderOtherBills()}
+  else if(a==="expBillPrint")printExpenseBill(b.dataset.id);
   else if(a==="toggleDept"){
     const d=(state.departments||[]).find(x=>x.name===b.dataset.name);if(!d)return;
     if(d.isActive!==false){
@@ -6446,7 +6805,7 @@ $("logoutBtn").onclick=()=>{
   deletedArchive={version:1,items:[],updatedAt:0};
   billIndex=new Set();billIndexLoaded=false;
   expenseBills=[];expenseBillsLoaded=false;expenseBillsError=null;
-  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";
+  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";expBillSection="main";otherBillDeptFilter="";pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;otherBillRenderSig="";
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;
   showAuth();
   msg(keepCache
@@ -6574,6 +6933,67 @@ $("dailyDate").value=todayStr();
   if($("expBillSaveBtn"))$("expBillSaveBtn").onclick=saveExpenseBill;
   if($("expBillRefreshBtn"))$("expBillRefreshBtn").onclick=()=>loadExpenseBills();
   if($("expBillSearch"))$("expBillSearch").addEventListener("input",renderExpenseBills);
+  if($("otherBillDate"))$("otherBillDate").value=todayStr();
+  if($("otherBillSaveBtn"))$("otherBillSaveBtn").onclick=saveOtherBill;
+  if($("otherBillSearch"))$("otherBillSearch").addEventListener("input",renderOtherBills);
+  if($("otherBillFile"))$("otherBillFile").addEventListener("change",async()=>{
+    const file=$("otherBillFile").files&&$("otherBillFile").files[0];
+    if(!file)return;
+    $("otherBillPhotoStatus").textContent="Resizing picture…";
+    try{
+      pendingOtherBillPhoto=await processBillFile(file,EXP_BILL_MAX_B64);
+      pendingOtherBillFile=null;pendingOtherBillId=null;
+      if($("otherBillDocFile"))$("otherBillDocFile").value="";
+      if($("otherBillDocStatus"))$("otherBillDocStatus").textContent="No bill file chosen.";
+      if($("otherBillRemoveDocBtn"))$("otherBillRemoveDocBtn").classList.add("hidden");
+      const img=$("otherBillPreview");
+      img.src=pendingOtherBillPhoto.dataUrl;img.classList.remove("hidden");
+      $("otherBillPhotoStatus").textContent=
+        "Picture is ready ("+pendingOtherBillPhoto.kb+" KB). Select department, then tap Save Other Bill.";
+      $("otherBillRemovePhotoBtn").classList.remove("hidden");
+    }catch(e){
+      pendingOtherBillPhoto=null;$("otherBillFile").value="";
+      $("otherBillPhotoStatus").textContent=e.message;
+    }
+  });
+  if($("otherBillRemovePhotoBtn"))$("otherBillRemovePhotoBtn").onclick=()=>{
+    pendingOtherBillPhoto=null;pendingOtherBillId=null;
+    if($("otherBillFile"))$("otherBillFile").value="";
+    $("otherBillPreview").classList.add("hidden");
+    $("otherBillPreview").removeAttribute("src");
+    $("otherBillRemovePhotoBtn").classList.add("hidden");
+    $("otherBillPhotoStatus").textContent="Choose a bill picture or a bill file.";
+  };
+  if($("otherBillDocFile"))$("otherBillDocFile").addEventListener("change",()=>{
+    const file=$("otherBillDocFile").files&&$("otherBillDocFile").files[0];
+    if(!file)return;
+    if(file.size<=0){
+      pendingOtherBillFile=null;$("otherBillDocFile").value="";
+      $("otherBillDocStatus").textContent="This file is empty. Please choose another file.";
+      return;
+    }
+    if(file.size>EXP_BILL_MAX_FILE_BYTES){
+      pendingOtherBillFile=null;$("otherBillDocFile").value="";
+      $("otherBillDocStatus").textContent="This file is larger than 100 MB ("+
+        formatBillFileSize(file.size)+"). Please choose a file up to 100 MB.";
+      return;
+    }
+    pendingOtherBillFile=file;pendingOtherBillPhoto=null;pendingOtherBillId=null;
+    if($("otherBillFile"))$("otherBillFile").value="";
+    if($("otherBillPreview")){$("otherBillPreview").classList.add("hidden");
+      $("otherBillPreview").removeAttribute("src")}
+    if($("otherBillRemovePhotoBtn"))$("otherBillRemovePhotoBtn").classList.add("hidden");
+    if($("otherBillPhotoStatus"))$("otherBillPhotoStatus").textContent="Choose a bill picture or a bill file.";
+    $("otherBillDocStatus").textContent="File is ready: "+file.name+" ("+
+      formatBillFileSize(file.size)+"). Select department, then tap Save Other Bill.";
+    $("otherBillRemoveDocBtn").classList.remove("hidden");
+  });
+  if($("otherBillRemoveDocBtn"))$("otherBillRemoveDocBtn").onclick=()=>{
+    pendingOtherBillFile=null;pendingOtherBillId=null;
+    if($("otherBillDocFile"))$("otherBillDocFile").value="";
+    $("otherBillRemoveDocBtn").classList.add("hidden");
+    $("otherBillDocStatus").textContent="No bill file chosen.";
+  };
   if($("expBillFile"))$("expBillFile").addEventListener("change",async()=>{
     const file=$("expBillFile").files&&$("expBillFile").files[0];
     if(!file)return;
@@ -6639,6 +7059,8 @@ $("dailyDate").value=todayStr();
     if(currentExpBillId)downloadExpenseBill(currentExpBillId)};
   if($("expBillDlgShareBtn"))$("expBillDlgShareBtn").onclick=()=>{
     if(currentExpBillId)shareExpenseBill(currentExpBillId)};
+  if($("expBillDlgPrintBtn"))$("expBillDlgPrintBtn").onclick=()=>{
+    if(currentExpBillId)printExpenseBill(currentExpBillId)};
   if($("expBillDlgDeleteBtn"))$("expBillDlgDeleteBtn").onclick=()=>{
     if(currentExpBillId)deleteExpenseBill(currentExpBillId)};
   if($("expBillType"))$("expBillType").addEventListener("change",()=>{
