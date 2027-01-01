@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/Monthly Report) with a Period select (This Month / Specific Month / Specific Day / Custom Start-End Date) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Specific Day / Custom period select with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/Monthly Report/Share Report) with a Period select (This Month / Specific Month / Specific Day / Custom Start-End Date) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Specific Day / Custom period select with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -379,7 +379,7 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 <div id="tab-departments" class="hidden">
       <div class="card">
         <h3 style="margin-top:0" id="deptTabHeading">Departments &mdash; selected period</h3>
-        <p class="small muted">Every department as a card: net, income and expense for the selected period, with + Income, + Expense, Income View, Expense View and Monthly Report. This is the same period as the Dashboard &mdash; change the period here or on the Dashboard and both update together, so the totals always match. Select a Specific Month or a Custom Start&ndash;End Date to see old data.</p>
+        <p class="small muted">Every department as a card: net, income and expense for the selected period, with + Income, + Expense, Income View, Expense View, Monthly Report and Share Report. Income View, Expense View, the Monthly Report card and Share Report all use the selected period, and Share Report sends that selected period's report. This is the same period as the Dashboard &mdash; change the period here or on the Dashboard and both update together, so the totals always match. Select a Specific Month or a Custom Start&ndash;End Date to see old data.</p>
         <div class="row">
           <div><label>Period</label><select id="deptTabPeriod">
             <option value="thisMonth" selected>This Month</option>
@@ -1295,6 +1295,7 @@ function deptTabCardsHtml(data,periodLabel){
         <button class="viewExpBtn" data-action="deptExpenseView" data-source="departments" data-dept="${esc(r.name)}">Expense View</button>
       </div>
       <button class="dashDeptReport" data-action="dashDeptMonthly" data-dept="${esc(r.name)}">Monthly Report &rsaquo;</button>
+      <button class="shareBtn" data-action="deptTabShare" data-dept="${esc(r.name)}" style="width:100%;margin-top:8px">Share Report</button>
     </div>`}).join("");
 }
 /* Ek hi period system: Departments tab ke Period controls Dashboard
@@ -1495,8 +1496,8 @@ function deptSummaries(all,period){
   const exp=sum(list.filter(e=>e.type==="expense"));
   return{rows,list,inc,exp,net:inc-exp,count:list.length};
 }
-function deptReport(name){
-  const period=deptPeriodInfo();
+function deptReport(name,periodOverride){
+  const period=periodOverride||deptPeriodInfo();
   const data=deptSummaries(entries(),period);
   const row=data.rows.find(r=>r.key===deptKeyOf(name))||
     {key:deptKeyOf(name),name:String(name??"").trim()||"General",isActive:true,
@@ -1788,6 +1789,25 @@ function openDeptTypeView(dept,type,source){
   if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+/* Monthly Report button: report card (Dept Summary detail) exact
+   selected period par khulta hai — month period par wahi month,
+   Specific Day / Custom Start-End par wahi Start-End range. Is
+   liye report card ke Preview/PDF/Excel/Word/WhatsApp/Share sab
+   selected period ki report dete hain. Kuch remove nahi hota. */
+function openDeptReportCard(name){
+  const range=dashPeriodRange();
+  if(range.period==="month"||range.period==="thisMonth"){
+    deptPeriod="month";deptMonthSel=range.anchorMonth;
+  }else{
+    deptPeriod="range";
+    if($("deptFrom"))$("deptFrom").value=dayToDate(range.from);
+    if($("deptTo"))$("deptTo").value=dayToDate(range.to);
+  }
+  selectedDeptKey=deptKeyOf(name);deptDetailLimit=60;
+  switchTab("deptsummary");
+  const det=$("deptDetail");
+  if(det&&det.scrollIntoView)det.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function renderDeptSummary(all){
   if(!$("deptCards"))return;
   const period=deptPeriodInfo();
@@ -1837,7 +1857,7 @@ function renderDeptSummary(all){
     ?`<p class="small muted">Showing the first ${deptDetailLimit} days on screen (${daysDesc.length} days in total). Totals cover the full period and the downloaded report includes all days.</p>`:"";
   detail.innerHTML=
    `<div class="card">
-      <h3 style="margin-top:0">${esc(r.name)} — ${r.period.key==="year"?"Yearly Report":"Monthly Report"}</h3>
+      <h3 style="margin-top:0">${esc(r.name)} — ${r.period.key==="year"?"Yearly Report":r.period.key==="month"?"Monthly Report":"Department Report"}</h3>
       <div style="font-size:1.25em;margin:6px 0"><b>Net Income: <span class="${r.net>=0?"green":"red"}">${fmt(r.net)}</span></b></div>
       <p class="small muted">Period: ${esc(r.period.label)}</p>
       <div class="grid">
@@ -3276,6 +3296,22 @@ function openSharePicker(pending){
 }
 function shareReportPicker(kind,arg){openSharePicker({type:"period",kind:kind,arg:arg||null})}
 function shareDeptPicker(name){openSharePicker({type:"dept",name:name})}
+/* Departments tab Share Report: share hamesha wahi selected period
+   ki report bhejta hai jo card par dikh raha hai (This Month /
+   Specific Month / Specific Day / Custom Start-End). Period click
+   par capture hota hai, taake format chunne tak period badal bhi
+   jaye to bheji gayi report wahi rahe jo card par thi. */
+function deptTabSharePeriod(){
+  const range=dashPeriodRange();
+  const isMonth=range.period==="month"||range.period==="thisMonth";
+  return{key:isMonth?"month":"range",from:range.from,to:range.to,
+    slug:isMonth?range.anchorMonth:
+      dayToDate(range.from)+"_to_"+dayToDate(range.to),
+    label:range.label};
+}
+function shareDeptTabPicker(name){
+  openSharePicker({type:"deptTab",name:name,period:deptTabSharePeriod()});
+}
 function shareSheetsPicker(sheet,deptName){
   openSharePicker({type:"sheets",sheet:sheet,dept:deptName||null});
 }
@@ -3286,8 +3322,8 @@ async function sendShareReport(format){
   const XLSX="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   const DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   try{
-    if(pending.type==="dept"){
-      const r=deptReport(pending.name);
+    if(pending.type==="dept"||pending.type==="deptTab"){
+      const r=deptReport(pending.name,pending.period||null);
       const title="Department Report — "+r.name;
       const text=shareCaption(r.hospital,title,r.period.label,r.inc,r.exp,r.incCount,r.expCount);
       if(format==="excel")await shareBlobFile(new Blob([buildDeptXlsx(r)],{type:XLSX}),deptReportFilename(r,"xlsx"),title,text);
@@ -4134,16 +4170,8 @@ document.addEventListener("click",ev=>{
     const det=$("deptDetail");
     if(det&&det.scrollIntoView)det.scrollIntoView({behavior:"smooth",block:"start"});
   }
-  else if(a==="dashDeptMonthly"){
-    /* Dashboard card ka Monthly Report: dashboard par chune hue
-       mahine ki usi department ki monthly report kholo. */
-    deptPeriod="month";
-    deptMonthSel=dashPeriodRange().anchorMonth;
-    selectedDeptKey=deptKeyOf(b.dataset.dept);deptDetailLimit=60;
-    switchTab("deptsummary");
-    const det=$("deptDetail");
-    if(det&&det.scrollIntoView)det.scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  else if(a==="dashDeptMonthly")openDeptReportCard(b.dataset.dept);
+  else if(a==="deptTabShare")shareDeptTabPicker(b.dataset.dept);
   else if(a==="deptMonthly"||a==="deptYearly"){
     deptPeriod=a==="deptMonthly"?"month":"year";
     selectedDeptKey=deptKeyOf(b.dataset.dept);deptDetailLimit=60;render();
