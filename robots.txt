@@ -1,0 +1,4 @@
+# CarePlus is a private hospital accounts app for authorised users only.
+# Search engines must not index it, and no public sitemap is provided.
+User-agent: *
+Disallow: /
