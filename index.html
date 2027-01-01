@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.4: Expense Bills tab (bill picture upload with department/date/optional amount/title/note, department filter chips, search, big picture view, download, share, delete with confirm, count + total amount). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, department, date, dateEpochDay, amountPaisa, title, note, imageBase64, createdAt, updatedAt, deleted}; delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Existing state payload, entries, totals and Balance Sheet are untouched. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v5.4 (corrected): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture, date, optional amount/title/note; list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Existing state payload, entries, totals and Balance Sheet are untouched. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -155,6 +155,11 @@ button,input,select,textarea{overflow-wrap:break-word}
 .expBillCard{margin-bottom:0}
 .expBillThumb{width:100%;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer;display:block;background:#e8eef6}
 .expBillCard h4{margin:10px 0 4px;word-break:break-word}
+.expBillType{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-top:10px}
+.expBillType.income{background:#e2f3e8;color:#14532d}
+.expBillType.expense{background:#fde8e7;color:#7a1712}
+.expBillBigLabel{font-size:15px;font-weight:800;color:var(--blue)}
+select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px solid var(--blue);border-radius:12px;background:#fff}
 .expBillMeta{font-size:13px;color:var(--muted);line-height:1.55;word-break:break-word}
 #expBillImg{max-width:100%;max-height:68vh;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
 </style>
@@ -204,7 +209,7 @@ button,input,select,textarea{overflow-wrap:break-word}
       <button data-tab="charts">Charts</button>
       <button data-tab="calculator">Calculator</button>
       <button data-tab="cash">Cash &amp; Pending</button>
-      <button data-tab="bills">Expense Bills</button>
+      <button data-tab="bills">Bills</button>
       <button data-tab="deleted">Deleted</button>
     </div>
 
@@ -367,8 +372,8 @@ button,input,select,textarea{overflow-wrap:break-word}
 
     <div id="tab-bills" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0">Expense Bills</h3>
-        <p class="small muted">Save expense bill pictures department-wise. Bills sync with the mobile app, so the same bills show on mobile and PC. Saving a bill here does not add an expense entry and does not change any totals.</p>
+        <h3 style="margin-top:0">Bills</h3>
+        <p class="small muted">Income bills and expense bills together in one place, department-wise. Add a bill below: first select the bill type (Income or Expense) and the department, then choose the bill picture. Bills sync with the mobile app, so the same bills show on mobile and PC. Saving a bill here does not add an income or expense entry and does not change any totals.</p>
         <div id="expBillSummary" style="font-weight:bold"></div>
         <div class="row" style="margin-top:8px;align-items:center">
           <div id="expBillLoadStatus" class="small muted"></div>
@@ -376,31 +381,36 @@ button,input,select,textarea{overflow-wrap:break-word}
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">Add Expense Bill</h3>
+        <h3 style="margin-top:0">Add Bill</h3>
+        <div class="row">
+          <div><label class="expBillBigLabel" for="expBillType">Bill Type *</label><select id="expBillType" class="expBillBigSelect" required aria-label="Bill type, income or expense"><option value="">Select Income or Expense</option><option value="income">Income Bill</option><option value="expense">Expense Bill</option></select></div>
+          <div><label class="expBillBigLabel" for="expBillDept">Department *</label><select id="expBillDept" class="expBillBigSelect" required aria-label="Department"></select></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">Bill type and department selection is required — the bill is saved department-wise under the selected type and department.</p>
         <label>Bill picture</label>
         <input type="file" id="expBillFile" accept="image/*">
         <p class="small muted" style="margin:6px 0 0">On mobile, tap above to take a photo with the camera or choose a picture. The photo is automatically resized and compressed before saving.</p>
         <div class="row" style="margin-top:8px;align-items:center">
-          <img id="expBillPreview" class="thumb hidden" alt="Expense bill picture preview">
+          <img id="expBillPreview" class="thumb hidden" alt="Bill picture preview">
           <div id="expBillPhotoStatus" class="small muted">Choose a bill picture first.</div>
           <div class="narrow"><button type="button" class="secondary small hidden" id="expBillRemovePhotoBtn">Remove picture</button></div>
         </div>
         <div class="row">
-          <div><label>Department</label><select id="expBillDept"></select></div>
           <div><label>Date</label><input type="date" id="expBillDate"></div>
           <div><label>Amount (Rs, optional)</label><input id="expBillAmount" inputmode="decimal" placeholder="Example: 12500"></div>
         </div>
         <div class="row">
-          <div><label>Title (optional)</label><input id="expBillTitle" placeholder="Example: Medicine bill"></div>
+          <div><label>Title (optional)</label><input id="expBillTitle" placeholder="Example: Medicine bill / OPD income bill"></div>
           <div><label>Note (optional)</label><input id="expBillNote" placeholder="Example: paid cash"></div>
           <div class="narrow" style="align-self:end"><button type="button" id="expBillSaveBtn" class="gold">Save Bill</button></div>
         </div>
       </div>
       <div class="card">
         <div class="row" style="align-items:end">
-          <div><label>Search bills</label><input id="expBillSearch" placeholder="Search title, note, department, date or amount"></div>
+          <div><label>Search bills</label><input id="expBillSearch" placeholder="Search title, note, department, income, expense, date or amount"></div>
         </div>
-        <div id="expBillChips" class="periodBtns" style="margin-top:12px"></div>
+        <div id="expBillTypeChips" class="periodBtns" style="margin-top:12px"></div>
+        <div id="expBillChips" class="periodBtns" style="margin-top:8px"></div>
         <div id="expBillList" style="margin-top:14px"></div>
       </div>
     </div>
@@ -688,8 +698,8 @@ button,input,select,textarea{overflow-wrap:break-word}
 </dialog>
 
 <dialog id="expBillDialog">
-<h3 id="expBillDlgTitle" style="margin-top:0">Expense bill</h3>
-<img id="expBillImg" alt="Expense bill picture">
+<h3 id="expBillDlgTitle" style="margin-top:0">Bill</h3>
+<img id="expBillImg" alt="Bill picture">
 <p id="expBillDlgMeta" class="small muted"></p>
 <div class="row" style="margin-top:16px">
 <button type="button" class="secondary" id="expBillDlgDownloadBtn">Download picture</button>
@@ -713,7 +723,7 @@ const FB=FIREBASE_CONFIG;
    ki photo nazar aaye. */
 const BILL_FIELDS=["imageBase64","base64","photoBase64","billBase64","jpegBase64","image","photo","data"];
 const BILL_MAX_B64=800000; /* ~600KB binary; Firestore 1MiB doc limit se mehfooz neeche */
-const EXP_BILL_MAX_B64=900000; /* Expense Bills: compressed JPEG base64 max ~900KB, Firestore 1MiB doc limit se neeche */
+const EXP_BILL_MAX_B64=900000; /* Bills: compressed JPEG base64 max ~900KB, Firestore 1MiB doc limit se neeche */
 /* Tombstones are NEVER pruned: entries are retained for 10 years, so
    dropping an old tombstone would let a stale device resurrect a
    long-deleted entry. Category tombstones are likewise kept. */
@@ -731,9 +741,10 @@ let removeBillFlag=false;
 let currentBillEntry=null;     /* bill viewer me khuli entry {uid,description,...} */
 let billIndex=new Set();       /* jin expense uids ki bill photo cloud me hai */
 let billIndexLoaded=false;
-let expenseBills=[];           /* Expense Bills (alag collection, state payload se bahar) */
+let expenseBills=[];           /* Bills income+expense (alag collection, state payload se bahar) */
 let expenseBillsLoaded=false,expenseBillsLoading=false,expenseBillsError=null;
 let expBillDeptFilter="";      /* "" = All Departments chip */
+let expBillTypeFilter="";      /* "" = All, "income", "expense" */
 let pendingExpBillPhoto=null;  /* Add form me chuni gayi photo {base64,dataUrl,kb} */
 let currentExpBillId=null;     /* bare picture modal me khuli bill */
 let expBillSaving=false,expBillRenderSig="";
@@ -837,7 +848,7 @@ function loadCacheFor(userId,allowLegacyMigration){
   deletedArchive={version:1,items:[],updatedAt:0};lastSyncAt=0;
   billIndex=new Set();billIndexLoaded=false;
   expenseBills=[];expenseBillsLoaded=false;expenseBillsError=null;
-  expBillDeptFilter="";pendingExpBillPhoto=null;currentExpBillId=null;expBillRenderSig="";
+  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;currentExpBillId=null;expBillRenderSig="";
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;hasSyncedThisSession=false;
   try{
     let raw=localStorage.getItem(LS.cache(userId));
@@ -1330,19 +1341,31 @@ async function openBillViewer(entry){
   }
 }
 
-/* ---------- Expense Bills tab (v5.4) ----------
+/* ---------- Bills portion (v5.4 corrected: Income + Expense) ----------
+   Ek hi Bills portion: Income Bills aur Expense Bills dono ka record
+   yahin dikhta hai; add karte waqt type (Income/Expense) aur
+   department select lazmi hai (bare clear selector, placeholder ke
+   sath, koi default nahi).
    Alag Firestore collection: users/{uid}/expenseBills/{billId}
-   {id, department, date:"yyyy-mm-dd", dateEpochDay,
-    amountPaisa (number ya null), title, note,
+   (collection naam wahi, taake Android sync na toote)
+   {id, type:"income"|"expense", department, date:"yyyy-mm-dd",
+    dateEpochDay, amountPaisa (number ya null), title, note,
     imageBase64 (compressed JPEG, max ~900KB base64),
     createdAt, updatedAt, deleted}
+   Purani bills jin me type nahi, expense samjhi jati hain.
    Delete = deleted:true + naya updatedAt. Merge id + newest
    updatedAt. Existing state payload/entries/totals bilkul nahi
    chhedte; bill save/delete pehle cloud me likhta hai, phir list
    update hoti hai (internet na ho to error, form waisa hi rehta hai).
    Android worker ke sath exact yehi field naam hain. */
-const EXP_BILL_FIELDS=["id","department","date","dateEpochDay","amountPaisa",
+const EXP_BILL_FIELDS=["id","type","department","date","dateEpochDay","amountPaisa",
   "title","note","imageBase64","createdAt","updatedAt","deleted"];
+function expenseBillType(raw){
+  return String(raw??"").trim().toLowerCase()==="income"?"income":"expense";
+}
+function expenseBillTypeLabel(bill){
+  return bill&&bill.type==="income"?"Income Bill":"Expense Bill";
+}
 function expenseBillsUrl(){
   return fbBase()+"/users/"+session.localId+"/expenseBills";
 }
@@ -1366,7 +1389,7 @@ function normalizeExpenseBill(raw,fallbackId){
   };
   const image=String(raw.imageBase64||"")
     .replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/,"").replace(/\s/g,"");
-  return{id,
+  return{id,type:expenseBillType(raw.type),
     department:canonicalDeptName(raw.department)||"General",
     date,dateEpochDay:day,amountPaisa:amount,
     title:cleanText(raw.title),note:cleanText(raw.note),
@@ -1388,13 +1411,15 @@ function mergeExpenseBills(a,b){
   return[...m.values()].sort((x,y)=>
     y.dateEpochDay-x.dateEpochDay||y.createdAt-x.createdAt||y.updatedAt-x.updatedAt);
 }
-function expenseBillsVisible(list,dept,query){
+function expenseBillsVisible(list,dept,query,typeFilter){
   const q=String(query||"").trim().toLowerCase();
   return mergeExpenseBills(list,[]).filter(bill=>{
     if(bill.deleted)return false;
+    if(typeFilter&&bill.type!==typeFilter)return false;
     if(dept&&deptMergeKey(bill.department)!==deptMergeKey(dept))return false;
     if(!q)return true;
     const hay=[bill.title||"",bill.note||"",bill.department,bill.date,
+      bill.type,bill.type+" bill",
       prettyDate(bill.dateEpochDay),
       bill.amountPaisa==null?"":fmt(bill.amountPaisa),
       bill.amountPaisa==null?"":String(Math.round(bill.amountPaisa/100))]
@@ -1402,9 +1427,10 @@ function expenseBillsVisible(list,dept,query){
     return q.split(/\s+/).every(word=>hay.includes(word));
   });
 }
-function expenseBillsTotal(list){
+function expenseBillsTotal(list,type){
   return (list||[]).reduce((total,bill)=>
-    total+(bill&&!bill.deleted&&bill.amountPaisa!=null?bill.amountPaisa:0),0);
+    total+(bill&&!bill.deleted&&bill.amountPaisa!=null&&
+      (!type||expenseBillType(bill.type)===type)?bill.amountPaisa:0),0);
 }
 function expenseBillDepartments(){
   const names=[];
@@ -1417,6 +1443,11 @@ function expenseBillDepartments(){
   return names;
 }
 function buildExpenseBill(input,now,id){
+  const rawType=input?input.type:undefined;
+  const type=(rawType===undefined||rawType===null)?"expense"
+    :String(rawType).trim().toLowerCase();
+  if(type!=="income"&&type!=="expense")
+    return{error:"Please select the bill type: Income Bill or Expense Bill."};
   const department=canonicalDeptName(input&&input.department);
   if(!department)return{error:"Please select a department."};
   const date=validDateStr(input&&input.date);
@@ -1439,7 +1470,7 @@ function buildExpenseBill(input,now,id){
     return t?t:null;
   };
   const stamp=Math.round(Number(now)||Date.now());
-  return{bill:{id:String(id||uid()),department,date,
+  return{bill:{id:String(id||uid()),type,department,date,
     dateEpochDay:epochDayStr(date),amountPaisa,
     title:cleanText(input.title),note:cleanText(input.note),
     imageBase64,createdAt:stamp,updatedAt:stamp,deleted:false}};
@@ -1447,10 +1478,14 @@ function buildExpenseBill(input,now,id){
 function expenseBillFirestoreFields(bill){
   const str=v=>v==null?{nullValue:null}:{stringValue:String(v)};
   const int=v=>({integerValue:String(Math.round(Number(v)||0))});
-  return{id:str(bill.id),department:str(bill.department),date:str(bill.date),
+  return{id:str(bill.id),type:str(expenseBillType(bill.type)),
+    department:str(bill.department),date:str(bill.date),
     dateEpochDay:int(bill.dateEpochDay),
     amountPaisa:bill.amountPaisa==null?{nullValue:null}:int(bill.amountPaisa),
-    title:str(bill.title),note:str(bill.note),
+    /* title/note hamesha string ("" jab khali): Android bhi yehi bhejta
+       hai aur firestore.rules title/note string maangte hain; parhne
+       par "" wapas null ban jata hai. */
+    title:str(bill.title||""),note:str(bill.note||""),
     imageBase64:str(bill.imageBase64),
     createdAt:int(bill.createdAt),updatedAt:int(bill.updatedAt),
     deleted:{booleanValue:bill.deleted===true}};
@@ -1507,7 +1542,7 @@ function expenseBillDataUrl(bill){
 function expenseBillFilename(bill){
   const slug=String(bill.department||"bill").toLowerCase()
     .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"bill";
-  return "expense-bill-"+bill.date+"-"+slug+"-"+String(bill.id).slice(0,8)+".jpg";
+  return expenseBillType(bill.type)+"-bill-"+bill.date+"-"+slug+"-"+String(bill.id).slice(0,8)+".jpg";
 }
 function base64ToBlob(base64,type){
   const binary=atob(base64);
@@ -1522,6 +1557,7 @@ async function saveExpenseBill(){
   if(expBillSaving)return;
   if(!session){msg("Please log in first.","err");return}
   const built=buildExpenseBill({
+    type:$("expBillType")?$("expBillType").value:"",
     department:$("expBillDept")?$("expBillDept").value:"",
     date:$("expBillDate")?$("expBillDate").value:"",
     amountText:$("expBillAmount")?$("expBillAmount").value:"",
@@ -1546,10 +1582,16 @@ async function saveExpenseBill(){
     if($("expBillTitle"))$("expBillTitle").value="";
     if($("expBillNote"))$("expBillNote").value="";
     if($("expBillDate"))$("expBillDate").value=todayStr();
-    expBillDeptFilter="";if($("expBillSearch"))$("expBillSearch").value="";
-    msg("Expense bill saved. It will also appear on mobile.","ok");
+    /* Type + department wapas placeholder par: har bill par dono
+       lazmi dobara select hon, galat type/department me save na ho. */
+    if($("expBillType"))$("expBillType").value="";
+    if($("expBillDept"))$("expBillDept").value="";
+    expBillDeptFilter="";expBillTypeFilter="";
+    if($("expBillSearch"))$("expBillSearch").value="";
+    msg(expenseBillTypeLabel(built.bill)+" saved in "+built.bill.department+
+      ". It will also appear on mobile.","ok");
   }catch(e){
-    msg("Expense bill could not save: "+e.message+
+    msg("Bill could not save: "+e.message+
       " — check internet and tap Save Bill again. Your picture and details are still here.","err");
   }finally{
     expBillSaving=false;if(btn)btn.disabled=false;renderExpenseBills();
@@ -1557,7 +1599,7 @@ async function saveExpenseBill(){
 }
 async function deleteExpenseBill(id){
   const bill=findExpenseBill(id);if(!bill)return;
-  if(!confirm("Delete this expense bill?\n\n"+(bill.title||"Expense bill")+
+  if(!confirm("Delete this bill?\n\n"+(bill.title||expenseBillTypeLabel(bill))+
     " — "+bill.department+" — "+prettyDate(bill.dateEpochDay)+
     "\n\nIt will also be deleted on mobile."))return;
   const updated={...bill,deleted:true,updatedAt:Date.now()};
@@ -1572,9 +1614,9 @@ async function deleteExpenseBill(id){
       currentExpBillId=null;
       const dlg=$("expBillDialog");if(dlg&&dlg.open)dlg.close();
     }
-    msg("Expense bill deleted.","ok");
+    msg("Bill deleted.","ok");
   }catch(e){
-    msg("Expense bill could not delete: "+e.message+
+    msg("Bill could not delete: "+e.message+
       " — check internet and try again.","err");
   }
   renderExpenseBills();
@@ -1589,7 +1631,7 @@ async function shareExpenseBill(id){
   const bill=findExpenseBill(id);if(!bill)return;
   const filename=expenseBillFilename(bill);
   const blob=base64ToBlob(bill.imageBase64,"image/jpeg");
-  const title=(bill.title||"Expense bill")+" — "+bill.department;
+  const title=(bill.title||expenseBillTypeLabel(bill))+" — "+bill.department;
   const text=[title,prettyDate(bill.dateEpochDay)+
     (bill.amountPaisa==null?"":" — "+fmt(bill.amountPaisa)),
     bill.note||"","— CarePlus"].filter(Boolean).join("\n");
@@ -1613,11 +1655,12 @@ async function shareExpenseBill(id){
 function openExpenseBill(id){
   const bill=findExpenseBill(id);if(!bill)return;
   currentExpBillId=id;
-  $("expBillDlgTitle").textContent=bill.title||"Expense bill";
+  $("expBillDlgTitle").textContent=bill.title||expenseBillTypeLabel(bill);
   $("expBillImg").src=expenseBillDataUrl(bill);
-  $("expBillImg").alt="Expense bill picture — "+bill.department;
+  $("expBillImg").alt=expenseBillTypeLabel(bill)+" picture — "+bill.department;
   $("expBillDlgMeta").textContent=
-    bill.department+" — "+prettyDate(bill.dateEpochDay)+" ("+bill.date+")"+
+    expenseBillTypeLabel(bill)+" — "+bill.department+" — "+
+    prettyDate(bill.dateEpochDay)+" ("+bill.date+")"+
     (bill.amountPaisa==null?" — Amount not written":" — "+fmt(bill.amountPaisa))+
     (bill.note?" — Note: "+bill.note:"")+
     " — picture size about "+Math.round(bill.imageBase64.length*3/4/1024)+" KB";
@@ -1629,7 +1672,8 @@ function renderExpenseBills(){
   const sel=$("expBillDept");
   if(sel){
     const keep=sel.value;
-    deptOptions(sel,null);
+    /* Placeholder lazmi: koi department pehle se select nahi hota. */
+    deptOptions(sel,"Select Department");
     if(keep&&[...(sel.options||[])].some(o=>o.value===keep))sel.value=keep;
   }
   const chips=$("expBillChips");
@@ -1642,15 +1686,23 @@ function renderExpenseBills(){
       `<button type="button" data-action="expBillChip" data-dept="" class="${expBillDeptFilter?"":"active"}">All Departments</button>`+
       depts.map(d=>`<button type="button" data-action="expBillChip" data-dept="${esc(d)}" class="${deptMergeKey(d)===deptMergeKey(expBillDeptFilter)?"active":""}">${esc(d)}</button>`).join("");
   }
+  const typeChips=$("expBillTypeChips");
+  if(typeChips){
+    typeChips.innerHTML=
+      `<button type="button" data-action="expBillTypeChip" data-type="" class="${expBillTypeFilter?"":"active"}">All Bills</button>`+
+      `<button type="button" data-action="expBillTypeChip" data-type="income" class="${expBillTypeFilter==="income"?"active":""}">Income Bills</button>`+
+      `<button type="button" data-action="expBillTypeChip" data-type="expense" class="${expBillTypeFilter==="expense"?"active":""}">Expense Bills</button>`;
+  }
   const query=($("expBillSearch")||{}).value||"";
-  const visible=expenseBillsVisible(expenseBills,expBillDeptFilter,query);
+  const visible=expenseBillsVisible(expenseBills,expBillDeptFilter,query,expBillTypeFilter);
   const totalCount=expenseBills.filter(b=>!b.deleted).length;
   const summary=$("expBillSummary");
   if(summary)summary.textContent=
     "Total bills: "+totalCount+" | Showing: "+visible.length+
-    " | Total amount (showing): "+fmt(expenseBillsTotal(visible))+
+    " | Income bills total (showing): "+fmt(expenseBillsTotal(visible,"income"))+
+    " | Expense bills total (showing): "+fmt(expenseBillsTotal(visible,"expense"))+
     (visible.some(b=>b.amountPaisa==null)
-      ?" (bills without an amount are not counted in the total)":"");
+      ?" (bills without an amount are not counted in the totals)":"");
   const status=$("expBillLoadStatus");
   if(status)status.textContent=expenseBillsLoading
     ?"Loading bills from the cloud…"
@@ -1660,31 +1712,32 @@ function renderExpenseBills(){
         ?"Bills are synced with the mobile app. Tap Refresh bills or Sync now to load new bills added on mobile."
         :"Bills load after login. Tap Refresh bills to load them now.";
   const sig=[expenseBillsLoaded,expenseBillsLoading,expenseBillsError||"",
-    expBillDeptFilter,query,
+    expBillDeptFilter,expBillTypeFilter,query,
     visible.map(b=>b.id+":"+b.updatedAt).join(",")].join("|");
   if(sig===expBillRenderSig)return;
   expBillRenderSig=sig;
   if(expenseBillsLoading&&!totalCount){
-    listEl.innerHTML='<p class="muted">Loading expense bills…</p>';return;
+    listEl.innerHTML='<p class="muted">Loading bills…</p>';return;
   }
   if(!expenseBillsLoaded&&!totalCount){
-    listEl.innerHTML='<p class="muted">Expense bills will load after login. Tap Refresh bills if they do not appear.</p>';
+    listEl.innerHTML='<p class="muted">Bills will load after login. Tap Refresh bills if they do not appear.</p>';
     return;
   }
   if(!totalCount){
-    listEl.innerHTML='<p class="muted">No expense bills yet. Add the first bill picture above.</p>';
+    listEl.innerHTML='<p class="muted">No bills yet. Add the first income or expense bill picture above.</p>';
     return;
   }
   if(!visible.length){
-    listEl.innerHTML='<p class="muted">No bills match this department / search.</p>';
+    listEl.innerHTML='<p class="muted">No bills match this type / department / search.</p>';
     return;
   }
   listEl.innerHTML='<div class="expBillGrid">'+visible.map(bill=>`
     <div class="card expBillCard">
       <img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
-        alt="Expense bill picture — ${esc(bill.department)}"
+        alt="${expenseBillTypeLabel(bill)} picture — ${esc(bill.department)}"
         data-action="expBillView" data-id="${esc(bill.id)}">
-      <h4>${esc(bill.title||"Expense bill")}</h4>
+      <span class="expBillType ${bill.type}">${expenseBillTypeLabel(bill)}</span>
+      <h4>${esc(bill.title||expenseBillTypeLabel(bill))}</h4>
       <div class="expBillMeta">
         <b>${esc(bill.department)}</b><br>
         ${prettyDate(bill.dateEpochDay)}<br>
@@ -4878,6 +4931,7 @@ document.addEventListener("click",ev=>{
   else if(a==="pendDelete")softDeleteExtra("pendingPayments",b.dataset.id,"Pending payment");
   else if(a==="monthReopen")setMonthClosed(b.dataset.month,false);
   else if(a==="expBillChip"){expBillDeptFilter=b.dataset.dept||"";renderExpenseBills()}
+  else if(a==="expBillTypeChip"){expBillTypeFilter=b.dataset.type||"";renderExpenseBills()}
   else if(a==="expBillView")openExpenseBill(b.dataset.id);
   else if(a==="expBillDownload")downloadExpenseBill(b.dataset.id);
   else if(a==="expBillShare")shareExpenseBill(b.dataset.id);
@@ -5389,7 +5443,7 @@ $("logoutBtn").onclick=()=>{
   deletedArchive={version:1,items:[],updatedAt:0};
   billIndex=new Set();billIndexLoaded=false;
   expenseBills=[];expenseBillsLoaded=false;expenseBillsError=null;
-  expBillDeptFilter="";pendingExpBillPhoto=null;currentExpBillId=null;expBillRenderSig="";
+  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;currentExpBillId=null;expBillRenderSig="";
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;
   showAuth();
   msg(keepCache
@@ -5526,7 +5580,7 @@ $("dailyDate").value=todayStr();
       const img=$("expBillPreview");
       img.src=pendingExpBillPhoto.dataUrl;img.classList.remove("hidden");
       $("expBillPhotoStatus").textContent=
-        "Picture is ready ("+pendingExpBillPhoto.kb+" KB). Choose department and tap Save Bill.";
+        "Picture is ready ("+pendingExpBillPhoto.kb+" KB). Select bill type and department, then tap Save Bill.";
       $("expBillRemovePhotoBtn").classList.remove("hidden");
     }catch(e){
       pendingExpBillPhoto=null;$("expBillFile").value="";
