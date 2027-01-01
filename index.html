@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Specific Day / Custom period select with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/Monthly Report) with a Period select (This Month / Specific Month / Specific Day / Custom Start-End Date) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Specific Day / Custom period select with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -378,6 +378,27 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 
 <div id="tab-departments" class="hidden">
       <div class="card">
+        <h3 style="margin-top:0" id="deptTabHeading">Departments &mdash; selected period</h3>
+        <p class="small muted">Every department as a card: net, income and expense for the selected period, with + Income, + Expense, Income View, Expense View and Monthly Report. This is the same period as the Dashboard &mdash; change the period here or on the Dashboard and both update together, so the totals always match. Select a Specific Month or a Custom Start&ndash;End Date to see old data.</p>
+        <div class="row">
+          <div><label>Period</label><select id="deptTabPeriod">
+            <option value="thisMonth" selected>This Month</option>
+            <option value="month">Specific Month</option>
+            <option value="day">Specific Day</option>
+            <option value="custom">Custom Start&ndash;End Date</option>
+          </select></div>
+          <div id="deptTabMonthWrap" class="hidden"><label>Specific Month</label><input type="month" id="deptTabMonth"></div>
+          <div id="deptTabDayWrap" class="hidden"><label>Specific Day</label><input type="date" id="deptTabDate"></div>
+          <div id="deptTabCustomWrap" class="hidden">
+            <div><label>Start Date</label><input type="date" id="deptTabFrom"></div>
+            <div><label>End Date</label><input type="date" id="deptTabTo"></div>
+          </div>
+        </div>
+        <div id="deptTabTotals" class="small muted" style="margin-top:10px"></div>
+      </div>
+      <div id="deptTabCards" class="dashDeptGrid"></div>
+      <div id="deptTabTypeView"></div>
+      <div class="card">
         <h3 style="margin-top:0">New Department</h3>
         <div class="row">
           <div><label>Name</label><input id="newDeptName" placeholder="Example: Pharmacy"></div>
@@ -385,7 +406,9 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
           <div class="narrow" style="align-self:end"><button id="addDeptBtn">Add</button></div>
         </div>
       </div>
-      <div class="card"><div id="deptList"></div></div>
+      <div class="card"><h3 style="margin-top:0">Manage Departments</h3>
+      <p class="small muted">Activate or deactivate a department here. Deactivating never deletes entries: the department card above keeps showing its totals for any period, and its entries still count in All Departments.</p>
+      <div id="deptList"></div></div>
       <div class="card"><h3 style="margin-top:0">Categories</h3>
       <p class="small muted">Custom Income, Expense and Payment categories sync with the mobile app. Renaming or deleting a category does not change old entries.</p>
       <div id="catManage" class="grid"></div></div>
@@ -1241,6 +1264,68 @@ function deptCardsHtml(list,onlyDeptName,periodLabel){
       <button class="dashDeptReport" data-action="dashDeptMonthly" data-dept="${esc(r.name)}">Monthly Report &rsaquo;</button>
     </div>`}).join("");
 }
+/* Departments tab cards (dost, 1 Jan 2027): Departments tab par bhi
+   har department (Dialysis / Eye Department / Laboratory / OPD aur
+   baqi sab, active ho ya inactive) Dashboard jesa card hai — Net,
+   Income, Expense, +Income/+Expense, Income View, Expense View,
+   Monthly Report. Data deptSummaries() se aata hai (sab registered
+   departments + entry-only departments), period wahi jo Dashboard
+   par chuna hai (dashPeriodRange), is liye cards ka kul Dashboard
+   ke All Departments kul se exact milta hai. Eye aliases ek hi
+   "Eye Department" card; alag departments kabhi merge nahi hote;
+   amounts full PKR, kabhi abbreviated nahi; month ka hisaab sirf
+   usi month ka (no carry-forward). */
+function deptTabCardsHtml(data,periodLabel){
+  if(!data||!data.rows.length)
+    return '<div class="card"><p class="muted">No departments yet. Add one below, or sync from the mobile app.</p></div>';
+  return data.rows.map(r=>{const net=r.inc-r.exp;return `
+    <div class="card deptCard dashDeptCard"${r.isActive?"":' style="opacity:.75"'}>
+      <h3>${esc(r.name)}${r.isActive?"":' <span class="badge">Inactive</span>'}</h3>
+      ${periodLabel?`<div class="small muted">Period: ${esc(periodLabel)}</div>`:""}
+      <div class="dashDeptNetLabel">Net Income${periodLabel?" — "+esc(periodLabel):""}</div>
+      <div class="dashDeptNet ${net>=0?"green":"red"}">${fmtPkr(net)}</div>
+      <div class="deptLine" style="margin-top:8px"><span class="muted">Income (${r.incCount})</span><b class="green">${fmtPkr(r.inc)}</b></div>
+      <div class="deptLine"><span class="muted">Expense (${r.expCount})</span><b class="red">${fmtPkr(r.exp)}</b></div>
+      <div class="dashDeptBtns">
+        <button class="incBtn" data-action="deptAddIncome" data-dept="${esc(r.name)}">+ Income</button>
+        <button class="danger" data-action="deptAddExpense" data-dept="${esc(r.name)}">+ Expense</button>
+      </div>
+      <div class="deptViewBtns">
+        <button class="viewIncBtn" data-action="deptIncomeView" data-source="departments" data-dept="${esc(r.name)}">Income View</button>
+        <button class="viewExpBtn" data-action="deptExpenseView" data-source="departments" data-dept="${esc(r.name)}">Expense View</button>
+      </div>
+      <button class="dashDeptReport" data-action="dashDeptMonthly" data-dept="${esc(r.name)}">Monthly Report &rsaquo;</button>
+    </div>`}).join("");
+}
+/* Ek hi period system: Departments tab ke Period controls Dashboard
+   ke controls se dono taraf jude hain. render() har dafa Dashboard
+   ki values Departments tab me copy kar deta hai; Departments tab
+   par period badlo to deptTabPeriodChanged() wahi values Dashboard
+   me copy karke render karta hai. Is liye dono jagah hamesha ek hi
+   period aur milte hue totals dikhte hain. */
+const DEPT_TAB_PERIOD_PAIRS=[["dashPeriod","deptTabPeriod"],
+  ["dashMonth","deptTabMonth"],["dashDate","deptTabDate"],
+  ["dashFrom","deptTabFrom"],["dashTo","deptTabTo"]];
+function syncDeptTabControls(){
+  for(const pair of DEPT_TAB_PERIOD_PAIRS){
+    const from=$(pair[0]),to=$(pair[1]);
+    if(!from||!to||to.value===from.value)continue;
+    if(pair[1]==="deptTabPeriod"&&
+       ["thisMonth","month","day","custom"].indexOf(from.value)<0)continue;
+    to.value=from.value;
+  }
+  const p=($("dashPeriod")&&$("dashPeriod").value)||"thisMonth";
+  if($("deptTabCustomWrap"))$("deptTabCustomWrap").classList.toggle("hidden",p!=="custom");
+  if($("deptTabMonthWrap"))$("deptTabMonthWrap").classList.toggle("hidden",p!=="month");
+  if($("deptTabDayWrap"))$("deptTabDayWrap").classList.toggle("hidden",p!=="day");
+}
+function deptTabPeriodChanged(){
+  for(const pair of DEPT_TAB_PERIOD_PAIRS){
+    const from=$(pair[1]),to=$(pair[0]);
+    if(from&&to&&to.value!==from.value)to.value=from.value;
+  }
+  render();
+}
 function expenseReasonBracket(e){const r=String(e.description||"").trim()||String(e.category||"").trim()||String(e.vendorPayee||"").trim()||"Expense";return "("+r+")"}
 function entryRow(e){
   const billBtn=e.type==="expense"
@@ -1676,14 +1761,15 @@ function deptTypeViewHtml(){
   </div>`;
 }
 function renderDeptTypeView(){
-  const dash=$("dashDeptTypeView"),dept=$("deptTypeView");
-  if(!dash&&!dept)return;
+  const dash=$("dashDeptTypeView"),dept=$("deptTypeView"),tab=$("deptTabTypeView");
+  if(!dash&&!dept&&!tab)return;
   /* Search likhte waqt render aaye to focus/caret na khoye. */
   const active=document.activeElement;
   const keepFocus=!!(active&&active.id==="deptTypeViewSearch");
   const pos=keepFocus&&active.selectionStart!=null?active.selectionStart:null;
-  if(dash)dash.innerHTML=deptTypeView&&deptTypeView.source!=="deptsummary"?deptTypeViewHtml():"";
+  if(dash)dash.innerHTML=deptTypeView&&deptTypeView.source==="dashboard"?deptTypeViewHtml():"";
   if(dept)dept.innerHTML=deptTypeView&&deptTypeView.source==="deptsummary"?deptTypeViewHtml():"";
+  if(tab)tab.innerHTML=deptTypeView&&deptTypeView.source==="departments"?deptTypeViewHtml():"";
   if(keepFocus){
     const el=$("deptTypeViewSearch");
     if(el&&el.focus){el.focus();
@@ -1693,7 +1779,9 @@ function renderDeptTypeView(){
 function openDeptTypeView(dept,type,source){
   const same=deptTypeView&&deptTypeView.dept===dept&&deptTypeView.type===type&&
     deptTypeView.source===source;
-  deptTypeView={dept,type,source:source==="deptsummary"?"deptsummary":"dashboard",
+  deptTypeView={dept,type,
+    source:source==="deptsummary"?"deptsummary":
+      source==="departments"?"departments":"dashboard",
     search:same?(deptTypeView.search||""):"",limit:500};
   render();
   const card=$("deptTypeViewCard");
@@ -3398,7 +3486,23 @@ function render(){
     :"Showing all days' entries grouped by day (newest day first).";
   renderDaySummary(all);
 
-  /* Departments */
+  /* Departments tab: sab departments ke cards, wahi period jo
+     Dashboard par chuna hai (controls dono taraf synced), is liye
+     cards ka kul Dashboard All Departments kul se exact milta hai.
+     Inactive department ka card bhi aata hai (purana data + totals
+     mehfooz); Dashboard cards sirf active departments dikhate hain. */
+  syncDeptTabControls();
+  const deptTabData=deptSummaries(all,dashRange);
+  if($("deptTabHeading"))$("deptTabHeading").textContent=
+    "Departments — "+periodLabel+" ("+rangeLabel+")";
+  if($("deptTabTotals"))$("deptTabTotals").textContent=
+    periodLabel+" ("+rangeLabel+") — All Departments — Income "+
+    fmt(deptTabData.inc)+" | Expense "+fmt(deptTabData.exp)+
+    " | Net "+fmt(deptTabData.net)+" | "+deptTabData.count+
+    " entries, "+deptTabData.rows.length+
+    " departments. The cards below add up to these totals and match the Dashboard for the same period.";
+  if($("deptTabCards"))$("deptTabCards").innerHTML=
+    deptTabCardsHtml(deptTabData,dashRange.label);
   $("deptList").innerHTML=(state.departments||[]).length?
     '<div class="tblWrap"><table><tr><th>Department</th><th>Code</th><th>Status</th><th></th></tr>'+
     state.departments.map(d=>`<tr${d.isActive===false?' style="opacity:.55;background:#eef1f5"':""}><td>${esc(d.name)}${d.isActive===false?' <span class="badge">Inactive</span>':""}</td><td>${esc(d.code||"")}</td>
@@ -4568,6 +4672,8 @@ function switchTab(name){
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 ["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashMonth","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod"]
   .forEach(id=>$(id).addEventListener("input",render));
+["deptTabPeriod","deptTabMonth","deptTabDate","deptTabFrom","deptTabTo"]
+  .forEach(id=>{if($(id))$(id).addEventListener("input",deptTabPeriodChanged)});
 $("clearFiltersBtn").onclick=()=>{
   $("searchBox").value="";$("typeFilter").value="";$("deptFilter").value="";
   if($("catFilter"))$("catFilter").value="";if($("payFilter"))$("payFilter").value="";
@@ -4659,6 +4765,11 @@ if($("dashPeriod"))$("dashPeriod").value="thisMonth";
 if($("dashMonth"))$("dashMonth").value=todayStr().slice(0,7);
 if($("dashFrom"))$("dashFrom").value=todayStr().slice(0,8)+"01";
 if($("dashTo"))$("dashTo").value=todayStr();
+if($("deptTabPeriod"))$("deptTabPeriod").value="thisMonth";
+if($("deptTabMonth"))$("deptTabMonth").value=todayStr().slice(0,7);
+if($("deptTabDate"))$("deptTabDate").value=todayStr();
+if($("deptTabFrom"))$("deptTabFrom").value=todayStr().slice(0,8)+"01";
+if($("deptTabTo"))$("deptTabTo").value=todayStr();
 updateLiveClock();
 setInterval(updateLiveClock,1000);
 $("dailyDate").value=todayStr();
