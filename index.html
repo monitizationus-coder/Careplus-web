@@ -143,9 +143,9 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 .entrySaved{background:#e2f3e8;color:#14532d;border:1px solid #a9d8ba;padding:10px 12px;border-radius:10px;margin:14px 0 0;font-weight:700}
 .insightLine{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0}
 .deptTypeDayHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;background:#e8eff8;border-radius:10px;padding:8px 12px;margin:14px 0 6px}
-.storageNotice{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:760px;margin:0 auto;background:#0b2a5b;color:#fff;border:2px solid #f5c542;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(11,42,91,.4);font-size:14px;line-height:1.5}
+.storageNotice{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:760px;margin:0 auto;background:#0b2a5b;color:#fff;border:2px solid #f5c542;border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(11,42,91,.4);font-size:14px;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;overflow-wrap:break-word}
 .storageNotice a{color:#f5c542;font-weight:700}
-.storageNotice button{background:#f5c542;color:#0b2a5b;font-weight:800;margin-top:10px}
+.storageNotice button{background:#f5c542;color:#0b2a5b;font-weight:800;white-space:nowrap}
 .loginLegal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.6}
 .loginLegal a{color:var(--blue);font-weight:700}
 :focus-visible{outline:3px solid #0b2a5b;outline-offset:2px}
@@ -164,13 +164,7 @@ button,input,select,textarea{overflow-wrap:break-word}
   </div>
 </header>
 <main>
-  <div id="storageNotice" class="storageNotice hidden" role="region" aria-label="Storage notice">
-    <strong>Essential storage only.</strong> CarePlus stores your sign-in session and a cached
-    copy of your own accounts data in this browser (local storage) so the app works fast and
-    offline. CarePlus sets no advertising or analytics cookies and does not track you.
-    See the <a href="privacy.html">Privacy Policy</a>.
-    <br><button type="button" id="storageNoticeOk">I understand</button>
-  </div>
+  <div id="storageNotice" class="storageNotice hidden" role="region" aria-label="Storage notice"><span><strong>Essential storage only</strong> &mdash; no tracking cookies. <a href="privacy.html">Privacy Policy</a></span><button type="button" id="storageNoticeOk">I understand</button></div>
   <div id="msg" class="msg hidden"></div>
 <div id="cacheBanner" class="banner hidden"></div>
 
