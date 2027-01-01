@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/Monthly Report/Share Report) with a Period select (This Month / Specific Month / Specific Day / Custom Start-End Date) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Specific Day / Custom period select with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/Monthly Report/Share Report) with a Period select (This Month / Specific Month / Custom Start-End Date) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Specific Month / Custom period select (Custom Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -219,11 +219,9 @@ button,input,select,textarea{overflow-wrap:break-word}
             <div><label>Period</label><select id="dashPeriod">
               <option value="thisMonth" selected>This Month</option>
               <option value="month">Specific Month</option>
-              <option value="day">Specific Day</option>
               <option value="custom">Custom Start&ndash;End Date</option>
             </select></div>
             <div id="dashMonthWrap" class="hidden"><label>Specific Month</label><input type="month" id="dashMonth"></div>
-            <div id="dashDayWrap" class="hidden"><label>Specific Day</label><input type="date" id="dashDate"></div>
             <div id="dashCustomWrap" class="hidden">
               <div><label>Start Date</label><input type="date" id="dashFrom"></div>
               <div><label>End Date</label><input type="date" id="dashTo"></div>
@@ -417,11 +415,9 @@ button,input,select,textarea{overflow-wrap:break-word}
           <div><label>Period</label><select id="deptTabPeriod">
             <option value="thisMonth" selected>This Month</option>
             <option value="month">Specific Month</option>
-            <option value="day">Specific Day</option>
             <option value="custom">Custom Start&ndash;End Date</option>
           </select></div>
           <div id="deptTabMonthWrap" class="hidden"><label>Specific Month</label><input type="month" id="deptTabMonth"></div>
-          <div id="deptTabDayWrap" class="hidden"><label>Specific Day</label><input type="date" id="deptTabDate"></div>
           <div id="deptTabCustomWrap" class="hidden">
             <div><label>Start Date</label><input type="date" id="deptTabFrom"></div>
             <div><label>End Date</label><input type="date" id="deptTabTo"></div>
@@ -1338,22 +1334,31 @@ function deptTabCardsHtml(data,periodLabel){
    me copy karke render karta hai. Is liye dono jagah hamesha ek hi
    period aur milte hue totals dikhte hain. */
 const DEPT_TAB_PERIOD_PAIRS=[["dashPeriod","deptTabPeriod"],
-  ["dashMonth","deptTabMonth"],["dashDate","deptTabDate"],
+  ["dashMonth","deptTabMonth"],
   ["dashFrom","deptTabFrom"],["dashTo","deptTabTo"]];
+/* Sirf teen period choices hain: This Month / Specific Month / Custom
+   Start-End Date. Purani saved/restored value (masalan "day") aaye to
+   select khud This Month par aa jata hai, blank nahi rehta. */
+const DASH_PERIODS=["thisMonth","month","custom"];
+function normalizePeriodSelect(el){
+  if(el&&DASH_PERIODS.indexOf(el.value)<0)el.value="thisMonth";
+  return el?el.value:"thisMonth";
+}
 function syncDeptTabControls(){
+  normalizePeriodSelect($("dashPeriod"));
   for(const pair of DEPT_TAB_PERIOD_PAIRS){
     const from=$(pair[0]),to=$(pair[1]);
     if(!from||!to||to.value===from.value)continue;
     if(pair[1]==="deptTabPeriod"&&
-       ["thisMonth","month","day","custom"].indexOf(from.value)<0)continue;
+       DASH_PERIODS.indexOf(from.value)<0)continue;
     to.value=from.value;
   }
   const p=($("dashPeriod")&&$("dashPeriod").value)||"thisMonth";
   if($("deptTabCustomWrap"))$("deptTabCustomWrap").classList.toggle("hidden",p!=="custom");
   if($("deptTabMonthWrap"))$("deptTabMonthWrap").classList.toggle("hidden",p!=="month");
-  if($("deptTabDayWrap"))$("deptTabDayWrap").classList.toggle("hidden",p!=="day");
 }
 function deptTabPeriodChanged(){
+  normalizePeriodSelect($("deptTabPeriod"));
   for(const pair of DEPT_TAB_PERIOD_PAIRS){
     const from=$(pair[1]),to=$(pair[0]);
     if(from&&to&&to.value!==from.value)to.value=from.value;
@@ -1559,7 +1564,7 @@ function deptReport(name,periodOverride){
    button: sirf usi department ki sirf income ya sirf expense entries,
    date-wise, category/description/amount ke sath, total ke sath.
    Dashboard se khule to dashboard ka selected date/period filter
-   follow karta hai (Day/Week/Month/Year/Custom); Dept Summary se
+   follow karta hai (This Month/Specific Month/Custom); Dept Summary se
    khule to wahan ka selected period (Today/Monthly/Yearly/All days/
    Date range). Period badle to khula view khud update ho jata hai,
    kyun ke render() har dafa renderDeptTypeView() chalata hai.
@@ -1568,19 +1573,15 @@ function deptReport(name,periodOverride){
 /* Dashboard period (v5.1): This Month is the default and always means
    the CURRENT calendar month only (no carry-forward from last month;
    the month balance starts fixed at the month's own entries). The
-   other choices are Specific Month, Specific Day and Custom
-   Start-End Date. Old internal values week/year still work.
+   other choices are Specific Month and Custom Start-End Date
+   (Start = End shows exactly one day). Any old/unknown value
+   (e.g. a saved "day") safely falls back to This Month.
    anchorMonth/throughDay drive the month comparison card. */
 function dashPeriodRange(){
   const today=todayStr();
-  const dashPeriod=($("dashPeriod")&&$("dashPeriod").value)||"thisMonth";
+  const dashPeriod=normalizePeriodSelect($("dashPeriod"));
   let from,to,periodLabel,anchorMonth,throughDay;
-  if(dashPeriod==="day"){
-    const ds=validDateStr($("dashDate")&&$("dashDate").value)||today;
-    from=to=epochDayStr(ds);
-    periodLabel="Specific Day — "+prettyDate(from);
-    anchorMonth=ds.slice(0,7);throughDay=Number(ds.slice(8,10));
-  }else if(dashPeriod==="custom"){
+  if(dashPeriod==="custom"){
     const fromStr=validDateStr($("dashFrom")&&$("dashFrom").value)||today.slice(0,8)+"01";
     const toStr=validDateStr($("dashTo")&&$("dashTo").value)||today;
     from=Math.min(epochDayStr(fromStr),epochDayStr(toStr));
@@ -1589,21 +1590,9 @@ function dashPeriodRange(){
     const anchorDay=Math.min(to,epochDayStr(today));
     anchorMonth=dayToDate(anchorDay).slice(0,7);
     throughDay=Number(dayToDate(anchorDay).slice(8,10));
-  }else if(dashPeriod==="week"){
-    const ds=validDateStr($("dashDate")&&$("dashDate").value)||today;
-    const anchorDay=epochDayStr(ds);
-    const dow=(new Date(anchorDay*86400000).getUTCDay()+6)%7; /* Monday = 0 */
-    from=anchorDay-dow;to=from+6;periodLabel="Week";
-    anchorMonth=ds.slice(0,7);throughDay=Number(ds.slice(8,10));
-  }else if(dashPeriod==="year"){
-    const ds=validDateStr($("dashDate")&&$("dashDate").value)||today;
-    from=epochDayStr(ds.slice(0,4)+"-01-01");
-    to=epochDayStr(ds.slice(0,4)+"-12-31");
-    periodLabel="Year "+ds.slice(0,4);
-    anchorMonth=ds.slice(0,7);throughDay=Number(ds.slice(8,10));
   }else if(dashPeriod==="month"){
     const ym=validMonthStr($("dashMonth")&&$("dashMonth").value)||
-      (validDateStr($("dashDate")&&$("dashDate").value)||today).slice(0,7);
+      today.slice(0,7);
     const r=monthRangeOf(ym);from=r.from;to=r.to;
     periodLabel=monthFullLabel(ym);
     anchorMonth=ym;
@@ -1697,7 +1686,6 @@ function liveClockText(d){
 function handleDateRollover(prev,today){
   const follow=(id,oldVal,newVal)=>{
     const el=$(id);if(el&&el.value===oldVal)el.value=newVal;};
-  follow("dashDate",prev,today);
   follow("dashTo",prev,today);
   follow("deptTo",prev,today);
   follow("dailyDate",prev,today);
@@ -1824,7 +1812,7 @@ function openDeptTypeView(dept,type,source){
 
 /* Monthly Report button: report card (Dept Summary detail) exact
    selected period par khulta hai — month period par wahi month,
-   Specific Day / Custom Start-End par wahi Start-End range. Is
+   Custom Start-End par wahi Start-End range (Start = End par ek din). Is
    liye report card ke Preview/PDF/Excel/Word/WhatsApp/Share sab
    selected period ki report dete hain. Kuch remove nahi hota. */
 function openDeptReportCard(name){
@@ -3331,7 +3319,7 @@ function shareReportPicker(kind,arg){openSharePicker({type:"period",kind:kind,ar
 function shareDeptPicker(name){openSharePicker({type:"dept",name:name})}
 /* Departments tab Share Report: share hamesha wahi selected period
    ki report bhejta hai jo card par dikh raha hai (This Month /
-   Specific Month / Specific Day / Custom Start-End). Period click
+   Specific Month / Custom Start-End). Period click
    par capture hota hai, taake format chunne tak period badal bhi
    jaye to bheji gayi report wahi rahe jo card par thi. */
 function deptTabSharePeriod(){
@@ -3389,12 +3377,11 @@ function render(){
   $("hospitalName").textContent=state.hospitalName||"CarePlus";
   const all=entries();
 
-  /* Dashboard filter: any date + period (Day/Week/Month/Year/Custom)
-     + department. Every dashboard card, department summary and recent
+  /* Dashboard filter: period (This Month/Specific Month/Custom
+     Start-End Date) + department. Every dashboard card, department summary and recent
      entry below is computed from this one filtered list, so totals
      reconcile exactly (integer paisa). Eye aliases are one department. */
-  const dashStr=$("dashDate").value||todayStr();
-  const dashPeriod=$("dashPeriod")?$("dashPeriod").value:"month";
+  const dashPeriod=normalizePeriodSelect($("dashPeriod"));
   if($("dashDept")){
     const keepDashDept=$("dashDept").value;
     deptOptions($("dashDept"),"All Departments");
@@ -3404,7 +3391,6 @@ function render(){
   const dashDeptSel=$("dashDept")?$("dashDept").value:"";
   if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
   if($("dashMonthWrap"))$("dashMonthWrap").classList.toggle("hidden",dashPeriod!=="month");
-  if($("dashDayWrap"))$("dashDayWrap").classList.toggle("hidden",dashPeriod!=="day");
   const dashRange=dashPeriodRange();
   const rangeStart=dashRange.from,rangeEnd=dashRange.to;
   const periodLabel=dashRange.periodLabel,rangeLabel=dashRange.rangeLabel;
@@ -4112,7 +4098,7 @@ function openEntry(type,entry,lockedDept){
   fillCatSelect($("fCategory"),type,{placeholder:"Select category",
     extra:entry?entry.category||"":""});
   fillCatSelect($("fPay"),"payment",{extra:entry?entry.paymentMethod||"":""});
-  $("fDate").value=entry?dayToDate(entry.dateEpochDay):($("dashDate").value||todayStr());
+  $("fDate").value=entry?dayToDate(entry.dateEpochDay):todayStr();
   $("fDate").max=todayStr();
   $("fAmount").value=entry?paisaToDecimalString(paisaOf(entry)):"";
   $("fDept").value=entry?canonicalDeptName(entry.departmentName):(lockedDept?canonicalDeptName(lockedDept):($("fDept").options[0]?.value||""));
@@ -4804,9 +4790,9 @@ function switchTab(name){
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashDate","dashMonth","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod"]
+["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashMonth","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod"]
   .forEach(id=>$(id).addEventListener("input",render));
-["deptTabPeriod","deptTabMonth","deptTabDate","deptTabFrom","deptTabTo"]
+["deptTabPeriod","deptTabMonth","deptTabFrom","deptTabTo"]
   .forEach(id=>{if($(id))$(id).addEventListener("input",deptTabPeriodChanged)});
 $("clearFiltersBtn").onclick=()=>{
   $("searchBox").value="";$("typeFilter").value="";$("deptFilter").value="";
@@ -4894,14 +4880,12 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredIns
 window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;hideInstallButton()});
 if(installButton)installButton.onclick=async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;hideInstallButton()};
 if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
-$("dashDate").value=todayStr();
 if($("dashPeriod"))$("dashPeriod").value="thisMonth";
 if($("dashMonth"))$("dashMonth").value=todayStr().slice(0,7);
 if($("dashFrom"))$("dashFrom").value=todayStr().slice(0,8)+"01";
 if($("dashTo"))$("dashTo").value=todayStr();
 if($("deptTabPeriod"))$("deptTabPeriod").value="thisMonth";
 if($("deptTabMonth"))$("deptTabMonth").value=todayStr().slice(0,7);
-if($("deptTabDate"))$("deptTabDate").value=todayStr();
 if($("deptTabFrom"))$("deptTabFrom").value=todayStr().slice(0,8)+"01";
 if($("deptTabTo"))$("deptTabTo").value=todayStr();
 updateLiveClock();
