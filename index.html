@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,6 +166,26 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 .chartViewBtn.active{background:linear-gradient(120deg,#0b2a5b,#1565c0);color:#fff;box-shadow:0 3px 10px rgba(11,42,91,.35);outline:2px solid #f5c542;outline-offset:-2px}
 .chartLineSwatch{display:inline-block;width:26px;height:0;border-top:4px solid #1256a8;border-radius:2px;vertical-align:middle;margin-right:6px}
 .chartLegendDot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle;margin-right:6px;border:2px solid #fff;box-shadow:0 0 0 1.5px #b9cbe4}
+.chartCompareRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.chartCompareLabel{font-weight:800;color:#0b2a5b}
+.chartGraphActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chartActionBtn{background:linear-gradient(120deg,#0b2a5b,#1565c0);color:#fff;border:1.5px solid #f5c542;border-radius:999px;font-weight:800;padding:10px 18px;white-space:normal;word-break:break-word;cursor:pointer;box-shadow:0 3px 10px rgba(11,42,91,.3)}
+.chartActionBtn:hover{filter:brightness(1.12)}
+.chartTrend{margin-top:10px;display:inline-block;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.65);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;word-break:break-word}
+.chartTrendGood{background:rgba(46,125,50,.55)}
+.chartTrendBad{background:rgba(183,28,28,.55)}
+.chartTrendFlat{background:rgba(255,255,255,.2)}
+.chartMargins{margin-top:4px}
+.chartMargins h4{margin:8px 0 8px;color:#0b2a5b}
+.chartMarginRow{display:flex;gap:10px;flex-wrap:wrap}
+.chartMarginChip{border:1.5px solid #b9cbe4;border-top:4px solid #2e7d32;border-radius:14px;background:#f7faff;padding:10px 14px;min-width:210px;flex:1 1 210px;word-break:break-word}
+.chartMarginChip.loss{border-top-color:#b3261e}
+.chartMarginChip .mName{font-weight:800;color:#0b2a5b}
+.chartMarginChip .mPct{font-size:22px;font-weight:800;color:#2e7d32}
+.chartMarginChip.loss .mPct{color:#b3261e}
+.chartMarginChip .mDetail{font-size:13px;color:#44546a;line-height:1.5}
+.cgWarnMarker,.cgBestMarker,.cgWorstMarker{cursor:pointer}
+.cgWarnMarker:focus,.cgBestMarker:focus,.cgWorstMarker:focus{outline:none}
 #chartGraphBody{position:relative}
 .chartTooltip{position:absolute;z-index:5;pointer-events:none;background:#0b2a5b;color:#fff;border:2px solid #f5c542;border-radius:12px;padding:9px 13px;line-height:1.5;box-shadow:0 10px 26px rgba(11,42,91,.4);transform:translate(-50%,-112%);max-width:min(340px,92%);overflow-wrap:break-word;opacity:0;transition:opacity .15s ease}
 .chartTooltip.show{opacity:1}
@@ -602,12 +622,27 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
           <button type="button" class="chartViewBtn" data-chart-view="columns" aria-pressed="false">Columns</button>
           <button type="button" class="chartViewBtn active" data-chart-view="line" aria-pressed="true">📈 Line Chart</button>
         </div>
+        <div class="chartCompareRow">
+          <span class="chartCompareLabel">Compare with:</span>
+          <div class="chartViewToggle" id="chartCompareToggle" role="group" aria-label="Compare with previous period" style="margin-top:0">
+            <button type="button" class="chartViewBtn active" data-chart-compare="none" aria-pressed="true">No Comparison</button>
+            <button type="button" class="chartViewBtn" data-chart-compare="month" aria-pressed="false">Previous Month</button>
+            <button type="button" class="chartViewBtn" data-chart-compare="year" aria-pressed="false">Previous Year</button>
+          </div>
+        </div>
+        <div class="chartGraphActions" id="chartGraphActions">
+          <button type="button" class="chartActionBtn" id="chartShareBtn">Share Graph</button>
+          <button type="button" class="chartActionBtn" id="chartPrintBtn">Print / Save as PDF</button>
+          <button type="button" class="chartActionBtn" id="chartDownloadPngBtn">Download PNG Image</button>
+          <button type="button" class="chartActionBtn" id="chartDownloadSvgBtn">Download SVG Image</button>
+        </div>
         <div class="chartLegend" id="chartGraphLegend" style="margin-top:12px">
           <span><span class="chartLineSwatch" style="border-top-color:#1256a8"></span>Income</span>
           <span><span class="chartLineSwatch" style="border-top-color:#c79a1b"></span>Expense</span>
           <span><span class="chartLineSwatch" style="border-top-color:#2e7d32"></span>Net Balance</span>
         </div>
         <div class="chartTotalsGrid" id="chartGraphTotals"></div>
+        <div class="chartMargins" id="chartGraphMargins"></div>
         <div id="chartGraphBody"></div>
         <div class="chartDetail" id="chartGraphDetail">Tap or hover any point or bar to see its full details here.</div>
         <div id="chartGraphTable"></div>
@@ -5659,6 +5694,8 @@ function chartPairHtml(headLabel,inc,exp,max){
 let chartGraphDepts=null; /* null = All Departments, else [names] */
 let chartGraphDetailKey="";
 let chartGraphView="line"; /* "line" (default) or "columns" */
+let chartGraphCompare="none"; /* "none", "month" (previous month) or "year" (previous year) */
+let chartGraphLastData=null; /* last rendered graph data, used by Share/Print/Download */
 function chartGraphDepartments(all){
   const names=[];
   const add=n=>{const c=canonicalDeptName(n);
@@ -5698,7 +5735,129 @@ function chartGraphRange(period,monthStr,fromStr,toStr,today){
   const ym=t.slice(0,7),r=monthRangeOf(ym);
   return{fromDay:r.from,toDay:r.to,label:monthFullLabel(ym)+" (This Month)",error:""};
 }
-function chartGraphData(all,selected,range){
+/* ---------- Line Chart Plus (v6.0) helpers ----------
+   Trend vs previous period, Best/Worst Day markers, Daily Average
+   dashed lines, Profit Margin per department, red Expense warning
+   markers, Previous Month / Previous Year comparison lines and
+   Share / Print / Download of the graph with exact amounts.
+   English UI only; every amount is the full amount. */
+function chartShiftDayYears(day,years){
+  const p=dayToDate(day).split("-").map(Number);
+  const y=p[0]+years,m=p[1];
+  const dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+  return epochDayStr(y+"-"+String(m).padStart(2,"0")+"-"+
+    String(Math.min(p[2],dim)).padStart(2,"0"));
+}
+function chartPrevRange(range,mode){
+  if(!range||range.error||range.toDay<range.fromDay)return null;
+  if(mode==="year"){
+    const fromDay=chartShiftDayYears(range.fromDay,-1);
+    const toDay=chartShiftDayYears(range.toDay,-1);
+    const ym=fullMonthOfRange(fromDay,toDay);
+    return{fromDay,toDay,error:"",
+      label:ym?monthFullLabel(ym)
+        :prettyDate(fromDay)+" to "+prettyDate(toDay)};
+  }
+  const ym=fullMonthOfRange(range.fromDay,range.toDay);
+  if(ym){
+    const prevYm=shiftMonthStr(ym,-1),r=monthRangeOf(prevYm);
+    return{fromDay:r.from,toDay:r.to,label:monthFullLabel(prevYm),error:""};
+  }
+  const span=range.toDay-range.fromDay+1;
+  const toDay=range.fromDay-1,fromDay=toDay-span+1;
+  return{fromDay,toDay,error:"",
+    label:prettyDate(fromDay)+" to "+prettyDate(toDay)};
+}
+function chartTotalsFor(all,selected,range){
+  const list=(all||[]).filter(e=>e.dateEpochDay>=range.fromDay&&
+    e.dateEpochDay<=range.toDay&&
+    (!selected||selected.some(n=>
+      deptMergeKey(n)===deptMergeKey(e.departmentName))));
+  const inc=sum(list.filter(e=>e.type==="income"));
+  const exp=sum(list.filter(e=>e.type==="expense"));
+  return{inc,exp,net:inc-exp,
+    incCount:list.filter(e=>e.type==="income").length,
+    expCount:list.filter(e=>e.type==="expense").length};
+}
+function chartTrendInfo(cur,prev){
+  const diff=cur-prev;
+  const arrow=diff>0?"\u25B2":diff<0?"\u25BC":"\u25A0";
+  if(prev===0){
+    if(diff===0)return{diff,pct:0,arrow,
+      text:arrow+" 0.0% (no change)"};
+    return{diff,pct:null,arrow,
+      text:arrow+" "+(diff>0?"Up":"Down")+
+        " from Rs 0 in the previous period"};
+  }
+  const pct=diff*100/Math.abs(prev);
+  return{diff,pct,arrow,
+    text:arrow+" "+(diff>0?"+":diff<0?"\u2212":"")+
+      Math.abs(pct).toFixed(1)+"%"};
+}
+function chartTrendHtml(cur,prev,prevLabel,kind){
+  const info=chartTrendInfo(cur,prev);
+  const good=kind==="exp"?info.diff<0:info.diff>0;
+  const bad=kind==="exp"?info.diff>0:info.diff<0;
+  const cls=good?"chartTrendGood":bad?"chartTrendBad":"chartTrendFlat";
+  return '<div class="chartTrend '+cls+'">'+esc(info.text)+
+    " vs "+esc(prevLabel)+"</div>";
+}
+function chartProfitMargin(inc,exp){
+  if(!(inc>0))return null;
+  return (inc-exp)*100/inc;
+}
+function chartMarginPctText(inc,exp){
+  const m=chartProfitMargin(inc,exp);
+  if(m===null)return "No income";
+  return (m<0?"\u2212":"")+Math.abs(m).toFixed(1)+"%";
+}
+function chartMarginText(inc,exp){
+  const m=chartProfitMargin(inc,exp);
+  if(m===null)return "No income in this period";
+  return chartMarginPctText(inc,exp)+" profit margin"+
+    (m<0?" (loss)":"");
+}
+function chartMarginsHtml(d){
+  if(!d.deptRows||!d.deptRows.length)
+    return "<h4>Profit Margin by Department</h4>"+
+      '<p class="muted">No departments in this period.</p>';
+  return "<h4>Profit Margin by Department</h4>"+
+    '<div class="chartMarginRow">'+d.deptRows.map(r=>{
+      const m=chartProfitMargin(r.inc,r.exp);
+      return '<div class="chartMarginChip'+(m!==null&&m<0?" loss":"")+
+        '"><div class="mName">'+esc(r.name)+'</div>'+
+        '<div class="mPct">'+esc(chartMarginPctText(r.inc,r.exp))+
+        '</div><div class="mDetail">Profit Margin<br>Income '+
+        esc(fmt(r.inc))+"<br>Expense "+esc(fmt(r.exp))+
+        "<br>Net Balance "+esc(fmt(r.net))+"</div></div>";
+    }).join("")+"</div>";
+}
+function chartBestWorst(buckets){
+  let best=null,worst=null;
+  (buckets||[]).forEach((b,i)=>{
+    if(!b||(b.incCount+b.expCount)===0)return;
+    if(!best||b.net>best.bucket.net)best={index:i,bucket:b};
+    if(!worst||b.net<worst.bucket.net)worst={index:i,bucket:b};
+  });
+  if(!best)return{best:null,worst:null};
+  if(worst&&worst.index===best.index)worst=null;
+  return{best,worst};
+}
+function chartWarningBuckets(buckets){
+  const out=[];
+  (buckets||[]).forEach((b,i)=>{if(b&&b.exp>b.inc)out.push(i)});
+  return out;
+}
+function chartDailyAverages(totals,range){
+  const span=Math.max(1,range.toDay-range.fromDay+1);
+  const effTo=Math.min(range.toDay,epochDayStr(todayStr()));
+  const days=effTo>=range.fromDay?effTo-range.fromDay+1:span;
+  return{days,
+    inc:Math.round(totals.inc/days),
+    exp:Math.round(totals.exp/days),
+    net:Math.round(totals.net/days)};
+}
+function chartGraphData(all,selected,range,compareMode){
   const list=(all||[]).filter(e=>e.dateEpochDay>=range.fromDay&&
     e.dateEpochDay<=range.toDay&&
     (!selected||selected.some(n=>deptMergeKey(n)===deptMergeKey(e.departmentName))));
@@ -5764,9 +5923,24 @@ function chartGraphData(all,selected,range){
     else if(e.type==="expense"){b.exp+=e.amountPaisa;b.expCount++}
     b.net=b.inc-b.exp;
   }
+  const prevRange=chartPrevRange(range,"month");
+  const prevTotals=prevRange?chartTotalsFor(all,selected,prevRange)
+    :{inc:0,exp:0,net:0,incCount:0,expCount:0};
+  let compare=null;
+  if(compareMode==="month"||compareMode==="year"){
+    const cRange=chartPrevRange(range,compareMode);
+    if(cRange){
+      const prevData=chartGraphData(all,selected,cRange);
+      compare={mode:compareMode,range:cRange,label:cRange.label,
+        totals:prevData.totals,deptRows:prevData.deptRows,
+        prevSeries:series.map((b,i)=>prevData.series[i]||null)};
+    }
+  }
   return{mode:selected&&selected.length===1?"series":"compare",
     totals,deptRows,deptSeries,series,bucketKind,range,
-    selectedNames:selected?selected.slice():null};
+    selectedNames:selected?selected.slice():null,
+    prevTotals,prevLabel:prevRange?prevRange.label:"previous period",
+    compare,averages:chartDailyAverages(totals,range)};
 }
 function chartNiceMax(v){
   if(!(v>0))return 10000;
@@ -5786,6 +5960,10 @@ function chartGraphDetailHtml(d,key){
     const ds=(d.deptSeries||[]).find(r=>deptMergeKey(r.name)===deptMergeKey(name));
     if(ds&&ds.buckets[idx]){row=ds.buckets[idx];
       title=ds.name+" — "+row.fullLabel;}
+  }else if(key&&key.indexOf("prevbucket:")===0){
+    const idx=Number(key.slice(11));
+    row=d.compare?d.compare.prevSeries[idx]:null;
+    if(row)title="Previous period — "+row.fullLabel;
   }else if(key&&key.indexOf("bucket:")===0){
     row=d.series[Number(key.slice(7))];
     if(row)title=(d.selectedNames?d.selectedNames[0]+" — ":"")+row.fullLabel;
@@ -5804,7 +5982,8 @@ function chartSeriesSvg(d){
   const slot=58,left=118,right=24,top=128,bottom=78,height=430;
   const width=Math.max(680,left+right+buckets.length*slot);
   const plotW=width-left-right,plotH=height-top-bottom;
-  const maxV=chartNiceMax(Math.max(0,...buckets.map(b=>Math.max(b.inc,b.exp,b.net))));
+  const maxV=chartNiceMax(Math.max(0,d.averages.inc,d.averages.exp,
+    ...buckets.map(b=>Math.max(b.inc,b.exp,b.net))));
   const minNet=Math.min(0,...buckets.map(b=>b.net));
   const minV=minNet<0?-chartNiceMax(-minNet):0;
   const y=v=>top+plotH*(maxV-v)/(maxV-minV);
@@ -5852,13 +6031,22 @@ function chartSeriesSvg(d){
     out+='<circle class="cgBar" data-chart-detail="bucket:'+i+'" tabindex="0" cx="'+
       cx.toFixed(1)+'" cy="'+y(b.net).toFixed(1)+'" r="5" fill="#2e7d32" stroke="#fff" '+
       'stroke-width="2"><title>'+esc(b.fullLabel)+" Net Balance "+esc(fmt(b.net))+
-      "</title></circle>";
+      " Net Balance "+esc(fmt(b.net))+"</title></circle>";
   });
+  const colLay={left,right,top,bottom,width,height,x:i=>
+      left+plotW*(i+0.5)/Math.max(1,buckets.length),y};
+  out+=chartAvgLineSvg(colLay,d.averages.inc,"#1256a8",
+    "Daily Average Income "+fmt(d.averages.inc)+" per day");
+  out+=chartAvgLineSvg(colLay,d.averages.exp,"#9a7b16",
+    "Daily Average Expense "+fmt(d.averages.exp)+" per day");
+  out+=chartMarkersSvg(buckets,{x:colLay.x,y,top:6,
+    bottomY:height-bottom,left,rightX:width-right,
+    detailKeyOf:i=>"bucket:"+i,namePrefix:""});
   return out+"</svg></div>";
 }
 function chartCompareSvg(d){
   const rows=d.deptRows;
-  const width=780,left=10,axisRight=500,right=width-10,top=44,groupH=112;
+  const width=780,left=10,axisRight=500,right=width-10,top=44,groupH=140;
   const height=top+Math.max(1,rows.length)*groupH+16;
   const maxV=chartNiceMax(Math.max(0,...rows.map(r=>Math.max(r.inc,r.exp))));
   const x=v=>left+(axisRight-left)*v/maxV;
@@ -5883,9 +6071,27 @@ function chartCompareSvg(d){
       'fill="#0b2a5b">'+esc(r.name)+"</text>"+
       '<text x="'+left+'" y="'+(gy+38)+'" font-size="15" '+
       'font-weight="800" fill="'+(r.net>=0?"#2e7d32":"#b3261e")+'">Net Balance '+
-      esc(fmt(r.net))+"</text>";
-    [["inc",r.inc,"url(#cgInc)","Income",gy+48,"#0b2a5b"],
-     ["exp",r.exp,"url(#cgExp)","Expense",gy+74,"#9a7b16"]].forEach(
+      esc(fmt(r.net))+"</text>"+
+      '<text x="'+left+'" y="'+(gy+60)+'" font-size="14" '+
+      'font-weight="700" fill="#44546a">Profit Margin '+
+      esc(chartMarginPctText(r.inc,r.exp))+"</text>"+
+      (r.exp>r.inc
+        ?'<g class="cgWarnMarker" data-chart-detail="dept:'+esc(r.name)+
+         '" tabindex="0"><title>Warning: Expense more than Income — '+
+         esc(r.name)+" — Income "+esc(fmt(r.inc))+", Expense "+
+         esc(fmt(r.exp))+"</title>"+
+         '<polygon points="'+(left+8)+","+(gy+118)+" "+left+","+
+         (gy+134)+" "+(left+16)+","+(gy+134)+
+         '" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>'+
+         '<text x="'+(left+8)+'" y="'+(gy+131)+
+         '" text-anchor="middle" font-size="12" font-weight="900" '+
+         'fill="#ffffff">!</text>'+
+         '<text x="'+(left+24)+'" y="'+(gy+132)+
+         '" font-size="14" font-weight="800" fill="#b3261e">'+
+         "Warning: Expense more than Income</text></g>"
+        :"");
+    [["inc",r.inc,"url(#cgInc)","Income",gy+70,"#0b2a5b"],
+     ["exp",r.exp,"url(#cgExp)","Expense",gy+94,"#9a7b16"]].forEach(
       ([kind,val,fill,label,by,color])=>{
       const bw=Math.max(val>0?3:0,x(val)-left);
       out+='<rect class="cgBar" data-chart-detail="dept:'+esc(r.name)+'" tabindex="0" x="'+
@@ -5979,10 +6185,75 @@ function chartLinePoints(buckets,lay,valueOf,color,detailKeyOf,titleOf,radius){
   });
   return out;
 }
+function chartAvgLineSvg(lay,value,color,label){
+  if(!(value>0))return "";
+  const y=lay.y(value);
+  const labelY=y-8<26?y+20:y-8;
+  return '<line class="cgAvgLine" x1="'+lay.left+'" y1="'+y.toFixed(1)+
+    '" x2="'+(lay.width-lay.right)+'" y2="'+y.toFixed(1)+
+    '" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="2 6" '+
+    'stroke-linecap="round" opacity="0.85"><title>'+esc(label)+
+    "</title></line>"+
+    '<text class="cgAvgLabel" x="'+(lay.left+8)+'" y="'+
+    labelY.toFixed(1)+'" font-size="12" font-weight="800" fill="'+
+    color+'" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+
+    esc(label)+"</text>";
+}
+function chartMarkersSvg(buckets,geom){
+  /* geom: {x(i), y(v), top, bottomY, left, rightX, detailKeyOf(i),
+     namePrefix} — Best/Worst Day badges + red warning triangles. */
+  let out="";
+  const clampX=(cx,half)=>Math.max(geom.left+half,
+    Math.min(geom.rightX-half,cx));
+  for(const i of chartWarningBuckets(buckets)){
+    const b=buckets[i],cx=geom.x(i);
+    const ty=Math.max(geom.top+2,geom.y(b.exp)-24);
+    out+='<g class="cgWarnMarker" data-chart-detail="'+
+      esc(geom.detailKeyOf(i))+'" tabindex="0"><title>Warning: '+
+      "Expense more than Income — "+esc(geom.namePrefix)+
+      esc(b.fullLabel)+" — Income "+esc(fmt(b.inc))+", Expense "+
+      esc(fmt(b.exp))+", Net Balance "+esc(fmt(b.net))+"</title>"+
+      '<polygon points="'+cx.toFixed(1)+","+ty.toFixed(1)+" "+
+      (cx-9).toFixed(1)+","+(ty+16).toFixed(1)+" "+
+      (cx+9).toFixed(1)+","+(ty+16).toFixed(1)+
+      '" fill="#b3261e" stroke="#ffffff" stroke-width="2"/>'+
+      '<text x="'+cx.toFixed(1)+'" y="'+(ty+13).toFixed(1)+
+      '" text-anchor="middle" font-size="12" font-weight="900" '+
+      'fill="#ffffff">!</text></g>';
+  }
+  const bw=chartBestWorst(buckets);
+  const badge=(item,label,cls,color,above)=>{
+    if(!item)return "";
+    const b=item.bucket,cx=clampX(geom.x(item.index),52);
+    let by=above?geom.y(b.net)-46:geom.y(b.net)+26;
+    by=Math.max(geom.top+2,Math.min(geom.bottomY-24,by));
+    return '<g class="'+cls+'" data-chart-detail="'+
+      esc(geom.detailKeyOf(item.index))+'" tabindex="0"><title>'+
+      esc(label)+" — "+esc(geom.namePrefix)+esc(b.fullLabel)+
+      " — Net Balance "+esc(fmt(b.net))+" (Income "+
+      esc(fmt(b.inc))+", Expense "+esc(fmt(b.exp))+")</title>"+
+      '<rect x="'+(cx-52).toFixed(1)+'" y="'+by.toFixed(1)+
+      '" width="104" height="22" rx="11" fill="'+color+
+      '" stroke="#ffffff" stroke-width="2"/>'+
+      '<text x="'+cx.toFixed(1)+'" y="'+(by+15).toFixed(1)+
+      '" text-anchor="middle" font-size="12" font-weight="800" '+
+      'fill="#ffffff">'+esc(label)+"</text></g>";
+  };
+  out+=badge(bw.best,"\u2605 Best Day","cgBestMarker","#2e7d32",true);
+  out+=badge(bw.worst,"Worst Day","cgWorstMarker","#b3261e",false);
+  return out;
+}
+function chartMarkerLegendHtml(){
+  return '<span><span class="chartLegendDot" style="background:#2e7d32"></span>\u2605 Best Day</span>'+
+    '<span><span class="chartLegendDot" style="background:#b3261e"></span>Worst Day</span>'+
+    '<span style="color:#b3261e;font-weight:800">\u25B2! Expense more than Income warning</span>'+
+    '<span class="small muted">Dotted line = Daily Average</span>';
+}
 function chartLineSeriesSvg(d){
   const buckets=d.series;
   const lay=chartLineLayout(buckets,
-    Math.max(0,...buckets.map(b=>Math.max(b.inc,b.exp,b.net))),
+    Math.max(0,d.averages.inc,d.averages.exp,
+      ...buckets.map(b=>Math.max(b.inc,b.exp,b.net))),
     Math.min(0,...buckets.map(b=>b.net)));
   const lines=[
     {field:"inc",label:"Income",color:"#1256a8",grad:"cgAreaInc",delay:"0s"},
@@ -6024,6 +6295,14 @@ function chartLineSeriesSvg(d){
         esc(l.label+" "+fmt(buckets[peak][l.field]))+"</text>";
     }
   }
+  out+=chartAvgLineSvg(lay,d.averages.inc,"#1256a8",
+    "Daily Average Income "+fmt(d.averages.inc)+" per day");
+  out+=chartAvgLineSvg(lay,d.averages.exp,"#9a7b16",
+    "Daily Average Expense "+fmt(d.averages.exp)+" per day");
+  out+=chartMarkersSvg(buckets,{x:lay.x,y:lay.y,top:6,
+    bottomY:lay.height-lay.bottom,left:lay.left,
+    rightX:lay.width-lay.right,detailKeyOf:i=>"bucket:"+i,
+    namePrefix:""});
   return out+lay.labels+"</svg></div>";
 }
 function chartLineCompareSvg(d){
@@ -6031,7 +6310,7 @@ function chartLineCompareSvg(d){
   let maxRaw=0;
   for(const r of rows)for(const b of r.buckets)
     maxRaw=Math.max(maxRaw,b.inc,b.exp);
-  const lay=chartLineLayout(buckets,maxRaw,0);
+  const lay=chartLineLayout(buckets,Math.max(maxRaw,d.averages.inc),0);
   let out='<div class="chartSvgWrap"><svg width="'+lay.width+'" height="'+
     lay.height+'" viewBox="0 0 '+lay.width+" "+lay.height+
     '" role="img" aria-label="Department Income and Expense line chart, '+
@@ -6048,7 +6327,8 @@ function chartLineCompareSvg(d){
         " L"+lay.x(buckets.length-1).toFixed(1)+" "+lay.y0.toFixed(1)+
         " L"+lay.x(0).toFixed(1)+" "+lay.y0.toFixed(1)+
         ' Z" fill="url(#cgAreaDept'+i+')"/>';
-    out+='<path class="cgLinePath cgDashed" pathLength="100" d="'+
+    out+='<path class="cgLinePath cgDashed" pathLength="100" '+
+      'stroke-dasharray="1.6 1.1" d="'+
       chartSmoothPath(expPts)+'" fill="none" stroke="'+color+
       '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" '+
       'opacity="0.8" style="animation-delay:'+(i*0.08)+'s"/>'+
@@ -6066,23 +6346,118 @@ function chartLineCompareSvg(d){
     out+=chartLinePoints(r.buckets,lay,b=>b.inc,color,
       j=>"deptbucket:"+r.name+":"+j,title,5);
   });
+  out+=chartAvgLineSvg(lay,d.averages.inc,"#0b2a5b",
+    "Daily Average Income (all selected departments) "+
+    fmt(d.averages.inc)+" per day");
+  out+=chartMarkersSvg(buckets,{x:lay.x,y:lay.y,top:6,
+    bottomY:lay.height-lay.bottom,left:lay.left,
+    rightX:lay.width-lay.right,detailKeyOf:i=>"bucket:"+i,
+    namePrefix:"All selected departments — "});
+  return out+lay.labels+"</svg></div>";
+}
+function chartComparePeriodSvg(d){
+  const buckets=d.series,prev=d.compare?d.compare.prevSeries:[];
+  let maxRaw=Math.max(0,d.averages.inc),minRaw=0;
+  for(const b of buckets){
+    maxRaw=Math.max(maxRaw,b.inc,b.exp,b.net);
+    minRaw=Math.min(minRaw,b.net);
+  }
+  for(const b of prev)if(b){
+    maxRaw=Math.max(maxRaw,b.inc,b.exp,b.net);
+    minRaw=Math.min(minRaw,b.net);
+  }
+  const lay=chartLineLayout(buckets,maxRaw,minRaw);
+  const lines=[
+    {field:"inc",label:"Income",color:"#1256a8",grad:"cgAreaInc",delay:"0s"},
+    {field:"exp",label:"Expense",color:"#c79a1b",grad:"cgAreaExp",delay:".15s"},
+    {field:"net",label:"Net Balance",color:"#2e7d32",grad:"cgAreaNet",delay:".3s"}];
+  let out='<div class="chartSvgWrap"><svg width="'+lay.width+'" height="'+
+    lay.height+'" viewBox="0 0 '+lay.width+" "+lay.height+
+    '" role="img" aria-label="Comparison line chart, '+
+    esc(d.range.label)+" solid lines versus "+
+    esc(d.compare?d.compare.label:"previous period")+' dashed lines">'+
+    "<defs>"+lines.map(l=>chartLineAreaDef(l.grad,l.color,"0.26")).join("")+
+    chartLineGlowDef()+"</defs>"+lay.grid;
+  const ptsOf=(rows,field)=>{
+    const pts=[];
+    rows.forEach((b,i)=>{if(b)pts.push([lay.x(i),lay.y(b[field])])});
+    return pts;
+  };
+  for(const l of lines){
+    const prevPts=ptsOf(prev,l.field);
+    if(prevPts.length)
+      out+='<path class="cgLinePath cgDashed cgPrevLine" pathLength="100" '+
+        'stroke-dasharray="1.6 1.1" d="'+chartSmoothPath(prevPts)+
+        '" fill="none" stroke="'+l.color+'" stroke-width="2.5" '+
+        'stroke-linecap="round" stroke-linejoin="round" opacity="0.75" '+
+        'style="animation-delay:'+l.delay+'"/>';
+    const pts=buckets.map((b,i)=>[lay.x(i),lay.y(b[l.field])]);
+    if(buckets.length>1)
+      out+='<path class="cgAreaPath" d="'+chartSmoothPath(pts)+
+        " L"+lay.x(buckets.length-1).toFixed(1)+" "+lay.y0.toFixed(1)+
+        " L"+lay.x(0).toFixed(1)+" "+lay.y0.toFixed(1)+
+        ' Z" fill="url(#'+l.grad+')"/>';
+    out+='<path class="cgLinePath cgCurLine" pathLength="100" d="'+
+      chartSmoothPath(pts)+'" fill="none" stroke="'+l.color+
+      '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" '+
+      'filter="url(#cgGlow)" style="animation-delay:'+l.delay+'"/>';
+  }
+  for(const l of lines){
+    prev.forEach((b,i)=>{
+      if(!b)return;
+      out+='<circle class="cgBar cgPoint cgPrevPoint" '+
+        'data-chart-detail="prevbucket:'+i+'" tabindex="0" cx="'+
+        lay.x(i).toFixed(1)+'" cy="'+lay.y(b[l.field]).toFixed(1)+
+        '" r="3.5" fill="#ffffff" stroke="'+l.color+
+        '" stroke-width="2"><title>Previous period — '+
+        esc(b.fullLabel)+" — Income "+esc(fmt(b.inc))+", Expense "+
+        esc(fmt(b.exp))+", Net Balance "+esc(fmt(b.net))+
+        "</title></circle>";
+    });
+    out+=chartLinePoints(buckets,lay,b=>b[l.field],l.color,
+      i=>"bucket:"+i,
+      b=>b.fullLabel+" — Income "+fmt(b.inc)+", Expense "+fmt(b.exp)+
+        ", Net Balance "+fmt(b.net),5);
+  }
+  out+=chartAvgLineSvg(lay,d.averages.inc,"#1256a8",
+    "Daily Average Income "+fmt(d.averages.inc)+" per day");
+  out+=chartMarkersSvg(buckets,{x:lay.x,y:lay.y,top:6,
+    bottomY:lay.height-lay.bottom,left:lay.left,
+    rightX:lay.width-lay.right,detailKeyOf:i=>"bucket:"+i,
+    namePrefix:""});
   return out+lay.labels+"</svg></div>";
 }
 function chartGraphLegendHtml(d){
+  if(chartGraphView==="line"&&d.compare){
+    const cur=esc(d.range.label),pre=esc(d.compare.label);
+    const item=(color,label,dashed)=>
+      '<span><span class="chartLineSwatch" style="border-top-color:'+
+      color+(dashed?";border-top-style:dashed":"")+'"></span>'+
+      label+"</span>";
+    return item("#1256a8","Income — "+cur+" (solid line)",false)+
+      item("#1256a8","Income — "+pre+" (dashed line)",true)+
+      item("#c79a1b","Expense — "+cur+" (solid line)",false)+
+      item("#c79a1b","Expense — "+pre+" (dashed line)",true)+
+      item("#2e7d32","Net Balance — "+cur+" (solid line)",false)+
+      item("#2e7d32","Net Balance — "+pre+" (dashed line)",true)+
+      chartMarkerLegendHtml();
+  }
   if(chartGraphView==="line"&&d.mode==="compare")
     return (d.deptSeries||[]).map((r,i)=>
       '<span><span class="chartLegendDot" style="background:'+
       CHART_LINE_COLORS[i%CHART_LINE_COLORS.length]+'"></span>'+
       esc(r.name)+"</span>").join("")+
       '<span class="small muted">Solid line = Income, dashed line = '+
-      "Expense (same colour)</span>";
+      "Expense (same colour)</span>"+chartMarkerLegendHtml();
   if(chartGraphView==="line")
     return '<span><span class="chartLineSwatch" style="border-top-color:#1256a8"></span>Income</span>'+
       '<span><span class="chartLineSwatch" style="border-top-color:#c79a1b"></span>Expense</span>'+
-      '<span><span class="chartLineSwatch" style="border-top-color:#2e7d32"></span>Net Balance</span>';
+      '<span><span class="chartLineSwatch" style="border-top-color:#2e7d32"></span>Net Balance</span>'+
+      chartMarkerLegendHtml();
   return '<span><span class="chartDot" style="background:linear-gradient(90deg,#0b2a5b,#1565c0)"></span>Income</span>'+
     '<span><span class="chartDot" style="background:linear-gradient(90deg,#9a7b16,#f5c542)"></span>Expense</span>'+
-    '<span><span class="chartNetSwatch"></span>Net Balance</span>';
+    '<span><span class="chartNetSwatch"></span>Net Balance</span>'+
+    chartMarkerLegendHtml();
 }
 function chartGraphTableHtml(d){
   const head=d.mode==="series"
@@ -6092,13 +6467,17 @@ function chartGraphTableHtml(d){
     :d.deptRows;
   return '<details class="chartValues" open><summary>Graph Values (full amounts)</summary>'+
     '<div class="tblWrap"><table><tr><th>'+head+'</th><th class="amount">Income</th>'+
-    '<th class="amount">Expense</th><th class="amount">Net Balance</th></tr>'+
+    '<th class="amount">Expense</th><th class="amount">Net Balance</th>'+
+    '<th class="amount">Profit Margin</th></tr>'+
     rows.map(r=>"<tr><td>"+esc(r.name)+'</td><td class="amount green">'+fmt(r.inc)+
       '</td><td class="amount red">'+fmt(r.exp)+'</td><td class="amount">'+fmt(r.net)+
+      '</td><td class="amount">'+esc(chartMarginPctText(r.inc,r.exp))+
       "</td></tr>").join("")+
     '<tr class="totalRow"><td>Total</td><td class="amount green">'+fmt(d.totals.inc)+
     '</td><td class="amount red">'+fmt(d.totals.exp)+'</td><td class="amount">'+
-    fmt(d.totals.net)+"</td></tr></table></div></details>";
+    fmt(d.totals.net)+'</td><td class="amount">'+
+    esc(chartMarginPctText(d.totals.inc,d.totals.exp))+
+    "</td></tr></table></div></details>";
 }
 function renderChartGraph(all){
   const body=$("chartGraphBody");if(!body)return;
@@ -6134,9 +6513,15 @@ function renderChartGraph(all){
     $("chartGraphMonth")?$("chartGraphMonth").value:"",
     $("chartGraphFrom")?$("chartGraphFrom").value:"",
     $("chartGraphTo")?$("chartGraphTo").value:"");
-  const d=chartGraphData(list,chartGraphDepts,range);
+  const d=chartGraphData(list,chartGraphDepts,range,chartGraphCompare);
+  chartGraphLastData=d;
   document.querySelectorAll("[data-chart-view]").forEach(btn=>{
     const on=btn.dataset.chartView===chartGraphView;
+    btn.classList.toggle("active",on);
+    btn.setAttribute("aria-pressed",String(on));
+  });
+  document.querySelectorAll("[data-chart-compare]").forEach(btn=>{
+    const on=btn.dataset.chartCompare===chartGraphCompare;
     btn.classList.toggle("active",on);
     btn.setAttribute("aria-pressed",String(on));
   });
@@ -6144,7 +6529,12 @@ function renderChartGraph(all){
   if(legend)legend.innerHTML=chartGraphLegendHtml(d);
   const hint=$("chartDeptHint");
   if(hint)hint.textContent=range.error?range.error:
-    d.mode==="series"
+    (chartGraphView==="line"&&d.compare)
+      ?"Comparison line chart: "+range.label+
+       " (solid lines) vs "+d.compare.label+
+       " (dashed lines) — Income, Expense and Net Balance for "+
+       (d.selectedNames?d.selectedNames.join(", "):"All Departments")+"."
+    :d.mode==="series"
       ?"One department selected: "+(d.bucketKind==="month"?"month-wise":"date-wise")+
        (chartGraphView==="line"
          ?" Income, Expense and Net Balance line chart — "
@@ -6160,18 +6550,25 @@ function renderChartGraph(all){
   if(totals)totals.innerHTML=
     '<div class="chartTotalCard inc"><div class="label">Total Income</div>'+
     '<div class="value">'+fmt(d.totals.inc)+'</div><div class="small">'+
-    d.totals.incCount+(d.totals.incCount===1?" income entry":" income entries")+"</div></div>"+
+    d.totals.incCount+(d.totals.incCount===1?" income entry":" income entries")+"</div>"+
+    chartTrendHtml(d.totals.inc,d.prevTotals.inc,d.prevLabel,"inc")+"</div>"+
     '<div class="chartTotalCard exp"><div class="label">Total Expense</div>'+
     '<div class="value">'+fmt(d.totals.exp)+'</div><div class="small">'+
-    d.totals.expCount+(d.totals.expCount===1?" expense entry":" expense entries")+"</div></div>"+
+    d.totals.expCount+(d.totals.expCount===1?" expense entry":" expense entries")+"</div>"+
+    chartTrendHtml(d.totals.exp,d.prevTotals.exp,d.prevLabel,"exp")+"</div>"+
     '<div class="chartTotalCard net"><div class="label">Net Balance</div>'+
     '<div class="value">'+fmt(d.totals.net)+'</div><div class="small">'+
-    esc(range.label)+"</div></div>";
+    esc(range.label)+"<br>Profit Margin "+
+    esc(chartMarginPctText(d.totals.inc,d.totals.exp))+"</div>"+
+    chartTrendHtml(d.totals.net,d.prevTotals.net,d.prevLabel,"net")+"</div>";
+  const margins=$("chartGraphMargins");
+  if(margins)margins.innerHTML=range.error?"":chartMarginsHtml(d);
   const hasEntries=d.totals.incCount+d.totals.expCount>0;
   body.innerHTML=range.error
     ?'<p class="muted">'+esc(range.error)+"</p>"
     :(chartGraphView==="line"
-       ?(d.mode==="series"?chartLineSeriesSvg(d):chartLineCompareSvg(d))
+       ?(d.compare?chartComparePeriodSvg(d)
+         :d.mode==="series"?chartLineSeriesSvg(d):chartLineCompareSvg(d))
        :(d.mode==="series"?chartSeriesSvg(d):chartCompareSvg(d)))+
      '<div class="chartTooltip" id="chartGraphTooltip" role="status"></div>'+
      (hasEntries?"":'<p class="muted">No entries in this period for the selected departments.</p>');
@@ -6190,7 +6587,7 @@ function chartGraphShowDetail(key,ev){
     $("chartGraphMonth")?$("chartGraphMonth").value:"",
     $("chartGraphFrom")?$("chartGraphFrom").value:"",
     $("chartGraphTo")?$("chartGraphTo").value:"");
-  const d=chartGraphData(entries(),chartGraphDepts,range);
+  const d=chartGraphData(entries(),chartGraphDepts,range,chartGraphCompare);
   const detail=$("chartGraphDetail");
   if(detail&&!range.error)detail.innerHTML=chartGraphDetailHtml(d,key);
   const body=$("chartGraphBody");
@@ -6209,6 +6606,247 @@ function chartGraphShowDetail(key,ev){
     tip.style.top=(r.top-br.top)+"px";
     if(tip.classList)tip.classList.add("show");
   }
+}
+
+function chartGraphDeptLabel(d){
+  return d.selectedNames?d.selectedNames.join(", "):"All Departments";
+}
+function chartGraphViewLabel(d){
+  if(chartGraphView!=="line")return "Columns";
+  if(d.compare)return "Line Chart — Comparison with "+
+    (d.compare.mode==="year"?"Previous Year":"Previous Month");
+  return "Line Chart";
+}
+function chartGraphSummaryLines(d){
+  const bw=chartBestWorst(d.series);
+  const warn=chartWarningBuckets(d.series);
+  const lines=[
+    "Total Income "+fmt(d.totals.inc)+" | Total Expense "+
+      fmt(d.totals.exp)+" | Net Balance "+fmt(d.totals.net),
+    "Income trend: "+chartTrendInfo(d.totals.inc,d.prevTotals.inc).text+
+      " vs "+d.prevLabel+" | Expense trend: "+
+      chartTrendInfo(d.totals.exp,d.prevTotals.exp).text+
+      " vs "+d.prevLabel+" | Net trend: "+
+      chartTrendInfo(d.totals.net,d.prevTotals.net).text+
+      " vs "+d.prevLabel,
+    "Profit Margin (all selected): "+
+      chartMarginPctText(d.totals.inc,d.totals.exp)+
+      " | Daily Average Income "+fmt(d.averages.inc)+
+      " per day | Daily Average Expense "+fmt(d.averages.exp)+
+      " per day"];
+  for(const r of d.deptRows)
+    lines.push("Profit Margin — "+r.name+": "+
+      chartMarginPctText(r.inc,r.exp)+" (Income "+fmt(r.inc)+
+      ", Expense "+fmt(r.exp)+", Net Balance "+fmt(r.net)+")");
+  if(bw.best)lines.push("Best Day: "+bw.best.bucket.fullLabel+
+    " — Net Balance "+fmt(bw.best.bucket.net)+" (Income "+
+    fmt(bw.best.bucket.inc)+", Expense "+fmt(bw.best.bucket.exp)+")");
+  if(bw.worst)lines.push("Worst Day: "+bw.worst.bucket.fullLabel+
+    " — Net Balance "+fmt(bw.worst.bucket.net)+" (Income "+
+    fmt(bw.worst.bucket.inc)+", Expense "+fmt(bw.worst.bucket.exp)+")");
+  lines.push(warn.length
+    ?"Warning days (Expense more than Income): "+
+      warn.map(i=>d.series[i].fullLabel).join(", ")
+    :"No warning days: Expense was never more than Income in this period.");
+  if(d.compare)lines.push("Comparison: "+d.range.label+
+    " (solid lines) vs "+d.compare.label+" (dashed lines) — "+
+    "Previous period Total Income "+fmt(d.compare.totals.inc)+
+    ", Total Expense "+fmt(d.compare.totals.exp)+
+    ", Net Balance "+fmt(d.compare.totals.net));
+  return lines;
+}
+function chartGraphSummaryText(d){
+  const hospital=(state&&state.hospitalName)||"CarePlus";
+  return [hospital,"Graph — Income vs Expense ("+
+    chartGraphViewLabel(d)+")",
+    chartGraphDeptLabel(d)+" — "+d.range.label]
+    .concat(chartGraphSummaryLines(d))
+    .concat(["— CarePlus"]).join("\n");
+}
+function chartGraphSvgMarkup(d){
+  if(chartGraphView==="line")
+    return d.compare?chartComparePeriodSvg(d)
+      :d.mode==="series"?chartLineSeriesSvg(d):chartLineCompareSvg(d);
+  return d.mode==="series"?chartSeriesSvg(d):chartCompareSvg(d);
+}
+function chartGraphSvgString(d){
+  const hospital=(state&&state.hospitalName)||"CarePlus";
+  const markup=chartGraphSvgMarkup(d)
+    .replace(/^<div class="chartSvgWrap">/,"").replace(/<\/div>$/,"");
+  const wm=/width="(\d+)"/.exec(markup),hm=/height="(\d+)"/.exec(markup);
+  const innerW=wm?Number(wm[1]):780,innerH=hm?Number(hm[1]):440;
+  const headLines=[hospital,
+    "Graph — Income vs Expense ("+chartGraphViewLabel(d)+")",
+    chartGraphDeptLabel(d)+" — "+d.range.label]
+    .concat(chartGraphSummaryLines(d));
+  const longest=Math.max(...headLines.map(l=>l.length));
+  const width=Math.max(innerW,Math.ceil(longest*7.6)+48);
+  const headerH=34+headLines.length*23+8,footerH=34;
+  const height=headerH+innerH+footerH;
+  const xOff=Math.round((width-innerW)/2);
+  const nested=markup.replace("<svg ",
+    '<svg x="'+xOff+'" y="'+headerH+'" ');
+  let texts="";
+  headLines.forEach((line,i)=>{
+    const title=i===0,sub=i<3;
+    texts+='<text x="24" y="'+(36+i*23)+'" font-size="'+
+      (title?23:sub?16:14)+'" font-weight="'+(sub?"800":"700")+
+      '" fill="'+(sub?"#0b2a5b":"#243447")+'">'+esc(line)+"</text>";
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+
+    '" height="'+height+'" viewBox="0 0 '+width+" "+height+
+    '" font-family="Arial, Helvetica, sans-serif">'+
+    '<rect x="0" y="0" width="'+width+'" height="'+height+
+    '" fill="#ffffff"/>'+texts+nested+
+    '<text x="24" y="'+(height-12)+'" font-size="13" fill="#666666">'+
+    esc(hospital)+" — Graph — "+esc(chartGraphDeptLabel(d))+" — "+
+    esc(d.range.label)+" — Exact amounts — CarePlus</text></svg>";
+}
+function chartGraphFilename(d,ext){
+  return "CarePlus-Graph-"+safeFilePart(chartGraphDeptLabel(d))+"-"+
+    safeFilePart(d.range.label)+"."+ext;
+}
+function chartGraphPrintHtml(d){
+  const hospital=(state&&state.hospitalName)||"CarePlus";
+  const title="Graph — Income vs Expense ("+chartGraphViewLabel(d)+")";
+  return "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n"+
+    '<meta name="viewport" content="width=device-width,initial-scale=1">\n'+
+    '<meta name="robots" content="noindex,nofollow">\n<title>'+
+    esc(title)+" — "+esc(chartGraphDeptLabel(d))+" — "+
+    esc(d.range.label)+"</title>\n<style>\n"+
+    "body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#111}"+
+    ".toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}"+
+    ".toolbar button{background:#0b2a5b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}"+
+    "h1{margin:0 0 2px;font-size:24px;color:#0b2a5b}"+
+    ".sub{color:#555;margin-bottom:14px}"+
+    "h2{margin:10px 0 4px;font-size:20px}"+
+    ".line{font-size:15px;line-height:1.6;word-break:break-word}"+
+    "svg{max-width:100%;height:auto;border:1px solid #ccc;border-radius:10px}"+
+    "table{border-collapse:collapse;margin:14px 0}"+
+    "th,td{border:1px solid #ccc;padding:8px 12px;font-size:15px;word-break:break-word;text-align:left}"+
+    "td.amount,th.amount{text-align:right}"+
+    ".footer{color:#666;font-size:13px;margin-top:18px}"+
+    "@media print{.toolbar{display:none}body{margin:0}}"+
+    "\n</style></head><body>\n"+
+    '<div class="toolbar"><button onclick="window.print()">'+
+    "Print / Save as PDF</button></div>\n<h1>"+esc(hospital)+
+    '</h1>\n<div class="sub">CarePlus — Charts</div>\n<h2>'+
+    esc(title)+"</h2>\n"+
+    '<div class="line"><b>'+esc(chartGraphDeptLabel(d))+" — "+
+    esc(d.range.label)+"</b></div>\n"+
+    chartGraphSummaryLines(d).map(l=>'<div class="line">'+
+      esc(l)+"</div>").join("\n")+"\n"+
+    chartGraphSvgString(d)+"\n"+
+    chartGraphTableHtml(d).replace(/<details[^>]*>/,"<div>")
+      .replace("</details>","</div>")+"\n"+
+    '<div class="footer">'+esc(hospital)+" — Graph — "+
+    esc(chartGraphDeptLabel(d))+" — "+esc(d.range.label)+
+    " — Exact amounts — Printed "+esc(fmtDateTime(Date.now()))+
+    "</div>\n</body></html>";
+}
+function chartGraphCurrentData(){
+  if(chartGraphLastData)return chartGraphLastData;
+  const period=$("chartGraphPeriod")?$("chartGraphPeriod").value:"thisMonth";
+  const range=chartGraphRange(period,
+    $("chartGraphMonth")?$("chartGraphMonth").value:"",
+    $("chartGraphFrom")?$("chartGraphFrom").value:"",
+    $("chartGraphTo")?$("chartGraphTo").value:"");
+  return chartGraphData(entries(),chartGraphDepts,range,chartGraphCompare);
+}
+function chartSvgToPngBlob(svgStr){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(
+      new Blob([svgStr],{type:"image/svg+xml;charset=utf-8"}));
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const scale=2,canvas=document.createElement("canvas");
+        canvas.width=img.naturalWidth*scale;
+        canvas.height=img.naturalHeight*scale;
+        const ctx2=canvas.getContext("2d");
+        ctx2.fillStyle="#ffffff";
+        ctx2.fillRect(0,0,canvas.width,canvas.height);
+        ctx2.drawImage(img,0,0,canvas.width,canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(b=>b?resolve(b)
+          :reject(new Error("PNG image could not be made.")),"image/png");
+      }catch(e){URL.revokeObjectURL(url);reject(e)}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);
+      reject(new Error("Graph image could not be made."))};
+    img.src=url;
+  });
+}
+async function shareChartGraph(){
+  const d=chartGraphCurrentData();
+  const title="Graph — Income vs Expense — "+chartGraphDeptLabel(d)+
+    " — "+d.range.label;
+  const text=chartGraphSummaryText(d);
+  let blob=null,filename=chartGraphFilename(d,"png");
+  try{blob=await chartSvgToPngBlob(chartGraphSvgString(d))}
+  catch(e){
+    blob=new Blob([chartGraphSvgString(d)],
+      {type:"image/svg+xml;charset=utf-8"});
+    filename=chartGraphFilename(d,"svg");
+  }
+  try{
+    if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
+      const file=new File([blob],filename,
+        {type:blob.type||"image/png"});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:title,text:text});
+        msg("Graph shared ("+filename+").","ok");
+        return "shared";
+      }
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError"){
+      msg("Sharing cancelled.","info");return "cancelled";
+    }
+  }
+  downloadBlob(blob,filename);
+  msg("Sharing is not available in this browser, so the graph image "+
+    "downloaded ("+filename+") — send it to any app from Downloads.",
+    "info");
+  return "downloaded";
+}
+async function downloadChartGraph(kind){
+  const d=chartGraphCurrentData();
+  try{
+    if(kind==="svg"){
+      const filename=chartGraphFilename(d,"svg");
+      downloadBlob(new Blob([chartGraphSvgString(d)],
+        {type:"image/svg+xml;charset=utf-8"}),filename);
+      msg("Graph SVG image downloaded ("+filename+").","ok");
+      return "downloaded";
+    }
+    const filename=chartGraphFilename(d,"png");
+    const blob=await chartSvgToPngBlob(chartGraphSvgString(d));
+    downloadBlob(blob,filename);
+    msg("Graph PNG image downloaded ("+filename+").","ok");
+    return "downloaded";
+  }catch(e){
+    msg("Graph could not download: "+e.message,"err");
+    return "error";
+  }
+}
+function printChartGraph(){
+  const d=chartGraphCurrentData();
+  const win=window.open("","_blank");
+  const html=chartGraphPrintHtml(d);
+  if(!win){
+    downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
+      chartGraphFilename(d,"html").replace(/\.html$/,"-print.html"));
+    msg("The print window did not open (popups are blocked), so the "+
+      "print page was downloaded as an HTML file. Open it and use "+
+      "Print / Save as PDF.","info");
+    return "downloaded";
+  }
+  win.document.open();win.document.write(html);win.document.close();
+  setTimeout(()=>{try{win.focus();win.print()}catch(e){}},500);
+  msg("Print page is open for this graph — choose your printer or "+
+    "\u201CSave as PDF\u201D there.","ok");
+  return "opened";
 }
 
 function renderCharts(all){
@@ -7494,8 +8132,25 @@ if($("chartViewToggle"))$("chartViewToggle").addEventListener("click",ev=>{
   const btn=ev.target&&ev.target.closest?ev.target.closest("[data-chart-view]"):null;
   if(!btn)return;
   chartGraphView=btn.dataset.chartView==="columns"?"columns":"line";
+  if(chartGraphView==="columns")chartGraphCompare="none";
   chartGraphDetailKey="";render();
 });
+if($("chartCompareToggle"))$("chartCompareToggle").addEventListener("click",ev=>{
+  const btn=ev.target&&ev.target.closest?ev.target.closest("[data-chart-compare]"):null;
+  if(!btn)return;
+  chartGraphCompare=["month","year"].includes(btn.dataset.chartCompare)
+    ?btn.dataset.chartCompare:"none";
+  if(chartGraphCompare!=="none")chartGraphView="line";
+  chartGraphDetailKey="";render();
+});
+if($("chartShareBtn"))$("chartShareBtn").addEventListener("click",
+  ()=>shareChartGraph());
+if($("chartPrintBtn"))$("chartPrintBtn").addEventListener("click",
+  ()=>printChartGraph());
+if($("chartDownloadPngBtn"))$("chartDownloadPngBtn")
+  .addEventListener("click",()=>downloadChartGraph("png"));
+if($("chartDownloadSvgBtn"))$("chartDownloadSvgBtn")
+  .addEventListener("click",()=>downloadChartGraph("svg"));
 if($("chartGraphBody")){
   const graphDetailEvent=ev=>{
     const el=ev.target&&ev.target.closest?ev.target.closest("[data-chart-detail]"):null;
