@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -238,6 +238,19 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
 .expBillFileName{font-size:13px;font-weight:700;word-break:break-all;max-height:54px;overflow:hidden}
 #expBillFrame{width:100%;height:68vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 #expBillDlgFileBox{border:1px solid var(--line);border-radius:12px;padding:22px;text-align:center;background:#fff8e1;color:var(--blue)}
+.pendStatus{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;margin-top:10px}
+.pendStatus.unpaid{background:#fde8e7;color:#7a1712}
+.pendStatus.partial{background:#fff3d6;color:#7a4d00}
+.pendStatus.paid{background:#e2f3e8;color:#14532d}
+.pendOverdue{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;margin-top:10px;margin-left:6px;background:#b3261e;color:#fff}
+.pendAmounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.pendAmounts div{background:#f4f8ff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;word-break:break-word}
+.pendAmounts .pendAmtLabel{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.pendAmounts b{font-size:16px;word-break:break-word}
+.pendHistory{margin:8px 0;font-size:14px;line-height:1.6;word-break:break-word}
+.pendHistoryRow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}
+.pendNoBill{width:100%;height:170px;border-radius:10px;border:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#f4f8ff;color:var(--muted);text-align:center;padding:12px;box-sizing:border-box;font-weight:700;word-break:break-word}
+.pendTotalsBox{background:#f4f8ff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.7;word-break:break-word}
 </style>
 </head>
 <body>
@@ -415,18 +428,53 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
       </div>
       <div class="card">
         <h3 style="margin-top:0">Pending Payments</h3>
-        <p class="small muted">Money to pay or money to receive, with its date. Mark it Done when it is settled. Pending payments are only a reminder list — they do not change income or expense totals until you add the real entry.</p>
+        <p class="small muted">All departments pending bills in one place. Add a pending payment with its department, bill date, total amount and bill picture. Paid amount and remaining amount are calculated automatically, and the status changes automatically: Unpaid, Partially Paid or Paid. Due date is optional — the red Overdue mark shows only when a due date is given. Pending payments have no link with expense or income entries, so income and expense totals never change from this section.</p>
+        <h4 id="pendFormTitle" style="margin-bottom:6px">Add Pending Payment</h4>
         <div class="row">
           <div><label>Type</label><select id="pendDirection"><option value="pay">To Pay</option><option value="receive">To Receive</option></select></div>
           <div><label>Name</label><input id="pendName" placeholder="Example: Medicine supplier"></div>
-          <div><label>Amount (Rs)</label><input id="pendAmount" inputmode="decimal" placeholder="Example: 5000"></div>
-          <div><label>Date</label><input type="date" id="pendDate"></div>
-          <div><label>Note (optional)</label><input id="pendNote"></div>
-          <div class="narrow" style="align-self:end"><button id="pendAddBtn" class="gold">Add Pending</button></div>
+          <div><label class="expBillBigLabel" for="pendDept">Department *</label><select id="pendDept" class="expBillBigSelect" required aria-label="Department"></select></div>
         </div>
-        <div id="pendTotals" class="small" style="margin-top:10px;font-weight:bold"></div>
-        <div id="pendList" style="margin-top:8px"></div>
-        <h4 style="margin-bottom:6px">Done</h4>
+        <div class="row">
+          <div><label>Bill Date</label><input type="date" id="pendDate"></div>
+          <div><label>Total Amount (Rs)</label><input id="pendAmount" inputmode="decimal" placeholder="Example: 50000"></div>
+          <div><label>Paid Amount (Rs, optional)</label><input id="pendPaid" inputmode="decimal" placeholder="Example: 20000"></div>
+          <div><label>Remaining Amount (automatic)</label><div id="pendRemainingPreview" style="font-weight:bold;padding:10px 0">Rs 0</div></div>
+        </div>
+        <p class="small muted" id="pendPaidHint" style="margin:6px 0 0">Write the total bill amount. If some amount is already paid, write it in Paid Amount — the remaining amount and status (Unpaid / Partially Paid / Paid) are calculated automatically.</p>
+        <div class="row">
+          <div><label>Due Date (optional)</label><input type="date" id="pendDueDate"></div>
+          <div class="narrow" style="align-self:end"><button type="button" class="secondary small" id="pendClearDueBtn">Clear Due Date</button></div>
+          <div><label>Note (optional)</label><input id="pendNote" placeholder="Example: medicine bill, paid by cash"></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">Due date is optional. Leave it empty if there is no due date — then no Overdue mark will show.</p>
+        <label>Bill picture (camera / gallery, optional)</label>
+        <input type="file" id="pendBillFile" accept="image/*">
+        <p class="small muted" style="margin:6px 0 0">On mobile, tap above to take a photo with the camera or choose a picture. The photo is automatically resized and compressed before saving, with the same upload system as Bills.</p>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <img id="pendBillPreview" class="thumb hidden" alt="Pending bill picture preview">
+          <div id="pendBillPhotoStatus" class="small muted">No bill picture chosen (optional).</div>
+          <div class="narrow"><button type="button" class="secondary small hidden" id="pendBillRemovePhotoBtn">Remove picture</button></div>
+        </div>
+        <label style="margin-top:14px">OR Bill file (PDF, Word, Excel or any file, optional)</label>
+        <input type="file" id="pendBillDocFile">
+        <p class="small muted" style="margin:6px 0 0">Any file type can be uploaded, up to 100 MB, with the same upload system as Bills. The original file opens, downloads and shares exactly as uploaded.</p>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <div id="pendBillDocStatus" class="small muted">No bill file chosen.</div>
+          <div class="narrow"><button type="button" class="secondary small hidden" id="pendBillRemoveDocBtn">Remove file</button></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="narrow"><button type="button" id="pendAddBtn" class="gold">Add Pending Payment</button></div>
+          <div class="narrow"><button type="button" id="pendCancelEditBtn" class="secondary hidden">Cancel Editing</button></div>
+        </div>
+        <div id="pendTotals" style="margin-top:14px"></div>
+        <div class="row" style="margin-top:12px">
+          <div><label>Search pending payments</label><input id="pendSearch" placeholder="Search name, department, note, status, date or amount"></div>
+        </div>
+        <div id="pendDeptChips" class="periodBtns" style="margin-top:10px"></div>
+        <div id="pendBillLoadStatus" class="small muted" style="margin-top:8px"></div>
+        <div id="pendList" style="margin-top:12px"></div>
+        <h4 style="margin-bottom:6px">Paid / Done</h4>
         <div id="pendDoneList"></div>
       </div>
       <div class="card">
@@ -996,6 +1044,12 @@ let expBillSection="main";     /* "main" = Income & Expense Bills, "other" = Oth
 let otherBillDeptFilter="";    /* Other Bills department chip filter */
 let pendingOtherBillPhoto=null,pendingOtherBillFile=null,pendingOtherBillId=null;
 let otherBillSaving=false,otherBillRenderSig="";
+let pendDeptFilter="";        /* "" = All Departments, "__none__" = No Department */
+let pendingPendPhoto=null,pendingPendFile=null,pendingPendBillId=null;
+let pendEditId=null,pendRemoveBillFlag=false,pendSaving=false;
+let pendPayOpenId=null;       /* jis card par Add Payment form khula hai */
+let pendRenderSig="";
+let pendingPendRecordId=null; /* save retry par wahi pending id */
 let lastSyncAt=0;
 let hasSyncedThisSession=false;
 let syncing=false,syncQueued=false,syncShowMsg=false,localDirty=false,syncTimer=null;
@@ -1096,7 +1150,7 @@ function loadCacheFor(userId,allowLegacyMigration){
   deletedArchive={version:1,items:[],updatedAt:0};lastSyncAt=0;
   billIndex=new Set();billIndexLoaded=false;
   expenseBills=[];expenseBillsLoaded=false;expenseBillsError=null;
-  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";expBillSection="main";otherBillDeptFilter="";pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;otherBillRenderSig="";
+  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";expBillSection="main";otherBillDeptFilter="";pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;otherBillRenderSig="";pendDeptFilter="";pendingPendPhoto=null;pendingPendFile=null;pendingPendBillId=null;pendEditId=null;pendRemoveBillFlag=false;pendPayOpenId=null;pendRenderSig="";
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;hasSyncedThisSession=false;
   try{
     let raw=localStorage.getItem(LS.cache(userId));
@@ -1302,6 +1356,147 @@ function cashChecksList(){
 function pendingPaymentsList(){
   return (state.pendingPayments||[]).filter(p=>p&&!p.deleted);
 }
+/* ---------- Pending Payments v6.2 view model ----------
+   Record (state.pendingPayments, wahi Firebase payload):
+   purane fields id/direction/name/amountPaisa/dueDate/
+   dueDateEpochDay/note/done/doneAt/createdAt/updatedAt/deleted
+   + naye backward-compatible fields department, billDate,
+   billDateEpochDay, totalAmountPaisa, paidAmountPaisa,
+   payments:[{id,date,dateEpochDay,amountPaisa,note,createdAt}],
+   billId (expenseBills doc id, "" = koi bill picture nahi).
+   amountPaisa HAMESHA remaining amount rehta hai, taake purani
+   app/web bhi sahi pending amount dikhaye. Purana record (naye
+   fields nahi): total = amountPaisa, paid = done ? total : 0,
+   bill date = usi ki date, due date = usi ki date (overdue waisa
+   hi jaisa pehle tha). Naya record: dueDate null ho sakta hai
+   (OPTIONAL) — overdue laal nishan sirf due date di ho tab.
+   Expense/income entry se KOI link nahi, totals kabhi nahi badalte. */
+function pendingHasNewFields(p){
+  return !!p&&(p.totalAmountPaisa!==undefined||p.billDate!==undefined||
+    Array.isArray(p.payments)||p.department!==undefined);
+}
+function pendingPaymentsHistory(p){
+  return (Array.isArray(p&&p.payments)?p.payments:[])
+    .filter(x=>x&&isFinite(Number(x.amountPaisa))&&Number(x.amountPaisa)>0)
+    .map(x=>({id:String(x.id||""),date:validDateStr(x.date)||
+        (Number(x.dateEpochDay)>0?dayToDate(Math.round(Number(x.dateEpochDay))):""),
+      dateEpochDay:Number(x.dateEpochDay)>0?Math.round(Number(x.dateEpochDay))
+        :(validDateStr(x.date)?epochDayStr(x.date):0),
+      amountPaisa:Math.round(Number(x.amountPaisa)),
+      note:String(x.note||"").trim()||null,
+      createdAt:Math.round(Number(x.createdAt)||0)}))
+    .sort((a,b)=>a.dateEpochDay-b.dateEpochDay||a.createdAt-b.createdAt);
+}
+function pendingView(p){
+  const hasNew=pendingHasNewFields(p);
+  const payments=pendingPaymentsHistory(p);
+  const total=hasNew&&isFinite(Number(p.totalAmountPaisa))
+    ?Math.max(0,Math.round(Number(p.totalAmountPaisa)))
+    :Math.max(0,Math.round(Number(p&&p.amountPaisa)||0));
+  let paid;
+  if(p&&p.paidAmountPaisa!==undefined&&isFinite(Number(p.paidAmountPaisa)))
+    paid=Math.max(0,Math.round(Number(p.paidAmountPaisa)));
+  else if(payments.length)paid=payments.reduce((t,x)=>t+x.amountPaisa,0);
+  else paid=p&&p.done?total:0;
+  const remaining=Math.max(0,total-paid);
+  const status=total>0&&remaining<=0?"Paid":paid>0?"Partially Paid":"Unpaid";
+  const billDate=validDateStr(p&&p.billDate)||validDateStr(p&&p.dueDate)||
+    (Number(p&&p.dueDateEpochDay)>0?dayToDate(Math.round(Number(p.dueDateEpochDay))):todayStr());
+  let dueDate=null,dueDay=null;
+  if(hasNew){
+    dueDate=validDateStr(p.dueDate)||null;
+    dueDay=dueDate?epochDayStr(dueDate):null;
+  }else{
+    dueDate=validDateStr(p&&p.dueDate)||
+      (Number(p&&p.dueDateEpochDay)>0?dayToDate(Math.round(Number(p.dueDateEpochDay))):null);
+    dueDay=dueDate?epochDayStr(dueDate):null;
+  }
+  return{hasNew,total,paid,remaining,overpaid:Math.max(0,paid-total),status,
+    department:canonicalDeptName(p&&p.department)||"",
+    billDate,billDay:epochDayStr(billDate),dueDate,dueDay,
+    overdue:dueDay!==null&&status!=="Paid"&&dueDay<epochDayStr(todayStr()),
+    payments,billId:String((p&&p.billId)||"").trim(),
+    direction:p&&p.direction==="receive"?"receive":"pay",
+    isDone:status==="Paid"||!!(p&&p.done&&!hasNew)};
+}
+/* Merge: naya updatedAt jeet-ta hai; barabar par naya-format record
+   purane-format par jeet-ta hai. Purani app naye fields strip kar
+   ke record wapas bheje to department/billDate/total/payments/
+   billId mehfooz rehte hain (linkedBillId wala hi usool), aur
+   amountPaisa (remaining) / done purani app ke hisab se paid
+   dobara nikala jata hai. */
+function mergePendingPayments(a,b){
+  const m=new Map();
+  for(const list of[a||[],b||[]])for(const item of list||[]){
+    if(!item||!item.id)continue;
+    const old=m.get(item.id);
+    if(!old){m.set(item.id,{...item});continue}
+    const itemNew=pendingHasNewFields(item),oldNew=pendingHasNewFields(old);
+    const itemWins=(item.updatedAt||0)>(old.updatedAt||0)||
+      ((item.updatedAt||0)===(old.updatedAt||0)&&
+        ((item.deleted&&!old.deleted)||(itemNew&&!oldNew)));
+    const winner=itemWins?item:old,loser=itemWins?old:item;
+    const out={...winner};
+    if(!pendingHasNewFields(winner)&&pendingHasNewFields(loser)&&!winner.deleted){
+      const lv=pendingView(loser);
+      out.department=loser.department;out.billDate=loser.billDate;
+      out.billDateEpochDay=loser.billDateEpochDay;
+      out.totalAmountPaisa=lv.total;out.payments=loser.payments;
+      out.billId=loser.billId||"";
+      out.paidAmountPaisa=winner.done?lv.total
+        :Math.max(0,lv.total-Math.max(0,Math.round(Number(winner.amountPaisa)||0)));
+      /* Purani app dueDate ko bill date bana kar bhejti hai; asal
+         optional due date loser se mehfooz rakho. */
+      out.dueDate=loser.dueDate===undefined?null:loser.dueDate;
+      out.dueDateEpochDay=loser.dueDateEpochDay===undefined?null:loser.dueDateEpochDay;
+    }
+    m.set(item.id,out);
+  }
+  return[...m.values()];
+}
+function pendingDepartments(){
+  const names=[];
+  const add=name=>{
+    const n=canonicalDeptName(name);
+    if(n&&!names.some(x=>deptMergeKey(x)===deptMergeKey(n)))names.push(n);
+  };
+  for(const d of state.departments||[])if(d.isActive!==false)add(d.name);
+  for(const p of pendingPaymentsList())add(pendingView(p).department);
+  return names;
+}
+function pendingMatchesDept(p,deptFilter){
+  if(!deptFilter)return true;
+  const dept=pendingView(p).department;
+  if(deptFilter==="__none__")return !dept;
+  return !!dept&&deptMergeKey(dept)===deptMergeKey(deptFilter);
+}
+/* Pending totals: sirf remaining amount, sirf open (Unpaid +
+   Partially Paid) records. All departments ka TOTAL aur selected
+   department ka TOTAL alag alag, department-wise breakdown ke sath. */
+function pendingTotalsData(list,deptFilter){
+  const open=(list||[]).filter(p=>p&&!p.deleted&&!pendingView(p).isDone);
+  const calc=rows=>{
+    let pay=0,receive=0;
+    for(const p of rows){
+      const v=pendingView(p);
+      if(v.direction==="receive")receive+=v.remaining;else pay+=v.remaining;
+    }
+    return{pay,receive,total:pay+receive,count:rows.length};
+  };
+  const byDept=new Map();
+  for(const p of open){
+    const v=pendingView(p);
+    const key=v.department?deptMergeKey(v.department):"__none__";
+    if(!byDept.has(key))byDept.set(key,{department:v.department||"No Department",
+      pay:0,receive:0,total:0,count:0});
+    const r=byDept.get(key);
+    if(v.direction==="receive")r.receive+=v.remaining;else r.pay+=v.remaining;
+    r.total+=v.remaining;r.count++;
+  }
+  return{all:calc(open),
+    selected:calc(open.filter(p=>pendingMatchesDept(p,deptFilter))),
+    byDepartment:[...byDept.values()].sort((x,y)=>y.total-x.total)};
+}
 function closedMonthRecord(month){
   return (state.closedMonths||[]).find(c=>c&&c.month===month)||null;
 }
@@ -1369,7 +1564,7 @@ function mergeStates(a,b){
   out.expenses=mergeEntries(a.expenses,b.expenses);
   out.tombstones=[...tomb.values()];
   out.cashChecks=mergeExtraList(a.cashChecks,b.cashChecks,c=>c.id);
-  out.pendingPayments=mergeExtraList(a.pendingPayments,b.pendingPayments,p=>p.id);
+  out.pendingPayments=mergePendingPayments(a.pendingPayments,b.pendingPayments);
   out.closedMonths=mergeExtraList(a.closedMonths,b.closedMonths,c=>c.month);
   out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   return out;
@@ -1651,13 +1846,18 @@ async function openBillViewer(entry){
    Android ke sath exact yehi field naam hain. */
 const EXP_BILL_FIELDS=["id","type","department","date","dateEpochDay","amountPaisa",
   "title","note","imageBase64","fileName","mimeType","fileSize","chunkCount",
-  "fileEncoding","fileBase64","linkedEntryId","createdAt","updatedAt","deleted"];
+  "fileEncoding","fileBase64","linkedEntryId","pendingPaymentId",
+  "createdAt","updatedAt","deleted"];
 function expenseBillType(raw){
   const t=String(raw??"").trim().toLowerCase();
   return t==="income"?"income":t==="other"?"other":"expense";
 }
 function isOtherBill(bill){return !!bill&&expenseBillType(bill.type)==="other"}
+function isPendingBill(bill){
+  return !!(bill&&String(bill.pendingPaymentId||"").trim());
+}
 function expenseBillTypeLabel(bill){
+  if(isPendingBill(bill))return "Pending Payment Bill";
   return bill&&bill.type==="income"?"Income Bill"
     :bill&&bill.type==="other"?"Other Bill":"Expense Bill";
 }
@@ -1691,7 +1891,10 @@ function normalizeExpenseBill(raw,fallbackId){
     return n>0?n:0;
   };
   const fileName=String(raw.fileName||"").trim().slice(0,300);
-  const type=expenseBillType(raw.type);
+  const pendingPaymentId=String(raw.pendingPaymentId||"").trim().slice(0,200);
+  /* Pending bill hamesha record-only: type "other", entry link kabhi
+     nahi, Bills/Other lists aur totals me kabhi nahi dikhta. */
+  const type=pendingPaymentId?"other":expenseBillType(raw.type);
   return{id,type,
     department:canonicalDeptName(raw.department)||"General",
     date,dateEpochDay:day,amountPaisa:amount,
@@ -1710,6 +1913,7 @@ function normalizeExpenseBill(raw,fallbackId){
     linkedEntryId:type==="other"?""
       :(raw.linkedEntryId===undefined||raw.linkedEntryId===null)
         ?null:String(raw.linkedEntryId).trim().slice(0,200),
+    pendingPaymentId,
     createdAt:Math.round(Number(raw.createdAt)||0),
     updatedAt:Math.round(Number(raw.updatedAt)||0),
     deleted:raw.deleted===true};
@@ -1763,9 +1967,19 @@ function mergeExpenseBills(a,b){
          link na toote; explicit "" (record-only) ka ehtram hota hai. */
       if(item.linkedEntryId===null&&old&&old.linkedEntryId)
         item.linkedEntryId=old.linkedEntryId;
+      if(!item.pendingPaymentId&&old&&old.pendingPaymentId){
+        item.pendingPaymentId=old.pendingPaymentId;
+        item.type="other";item.linkedEntryId="";
+      }
       m.set(item.id,item);
-    }else if(old&&old.linkedEntryId===null&&item.linkedEntryId)
-      old.linkedEntryId=item.linkedEntryId;
+    }else{
+      if(old&&old.linkedEntryId===null&&item.linkedEntryId)
+        old.linkedEntryId=item.linkedEntryId;
+      if(old&&!old.pendingPaymentId&&item.pendingPaymentId){
+        old.pendingPaymentId=item.pendingPaymentId;
+        old.type="other";old.linkedEntryId="";
+      }
+    }
   }
   return[...m.values()].sort((x,y)=>
     y.dateEpochDay-x.dateEpochDay||y.createdAt-x.createdAt||y.updatedAt-x.updatedAt);
@@ -1793,9 +2007,9 @@ function findEntryAnyType(u){
 /* Duplicate bill warning: same type/department/date/amount aur
    title ya file naam bhi wahi (ya dono title khali). */
 function isDuplicateExpenseBill(cand,excludeId){
-  if(!cand)return false;
+  if(!cand||isPendingBill(cand))return false;
   const titleKey=catKeyOf(cand.title||""),fileKey=catKeyOf(cand.fileName||"");
-  return expenseBills.some(b=>b&&!b.deleted&&b.id!==excludeId&&
+  return expenseBills.some(b=>b&&!b.deleted&&!isPendingBill(b)&&b.id!==excludeId&&
     expenseBillType(b.type)===expenseBillType(cand.type)&&
     deptMergeKey(b.department)===deptMergeKey(cand.department)&&
     b.dateEpochDay===cand.dateEpochDay&&
@@ -2006,7 +2220,7 @@ function fillBillCategorySelect(sel,type,selected){
 function expenseBillsVisible(list,dept,query,typeFilter){
   const q=String(query||"").trim().toLowerCase();
   return mergeExpenseBills(list,[]).filter(bill=>{
-    if(bill.deleted)return false;
+    if(bill.deleted||isPendingBill(bill))return false;
     /* Other bills sirf Other Bills sub-section me: main list (All/
        Income/Expense) me kabhi nahi, aur main bills Other me nahi. */
     if(typeFilter==="other"?bill.type!=="other":bill.type==="other")return false;
@@ -2027,7 +2241,7 @@ function expenseBillsVisible(list,dept,query,typeFilter){
 }
 function expenseBillsTotal(list,type){
   return (list||[]).reduce((total,bill)=>
-    total+(bill&&!bill.deleted&&bill.type!=="other"&&bill.amountPaisa!=null&&
+    total+(bill&&!bill.deleted&&!isPendingBill(bill)&&bill.type!=="other"&&bill.amountPaisa!=null&&
       (!type||expenseBillType(bill.type)===type)?bill.amountPaisa:0),0);
 }
 function expenseBillDepartments(mode){
@@ -2040,13 +2254,16 @@ function expenseBillDepartments(mode){
   /* Chips bhi sub-section ke hisab se: Other ke departments main
      chips me nahi, main ke departments Other chips me nahi. */
   for(const bill of expenseBills)
-    if(!bill.deleted&&(mode==="other"?bill.type==="other":bill.type!=="other"))
+    if(!bill.deleted&&!isPendingBill(bill)&&
+       (mode==="other"?bill.type==="other":bill.type!=="other"))
       add(bill.department);
   return names;
 }
 function buildExpenseBill(input,now,id){
+  const pendingPaymentId=String((input&&input.pendingPaymentId)||"").trim().slice(0,200);
   const rawType=input?input.type:undefined;
-  const type=(rawType===undefined||rawType===null)?"expense"
+  const type=pendingPaymentId?"other"
+    :(rawType===undefined||rawType===null)?"expense"
     :String(rawType).trim().toLowerCase();
   if(type!=="income"&&type!=="expense"&&type!=="other")
     return{error:"Please select the bill type: Income Bill or Expense Bill."};
@@ -2073,6 +2290,7 @@ function buildExpenseBill(input,now,id){
     linkedEntryId:type==="other"?""
       :input.linkedEntryId===undefined?""
       :(input.linkedEntryId===null?null:String(input.linkedEntryId).trim().slice(0,200)),
+    pendingPaymentId,
     createdAt:stamp,updatedAt:stamp,deleted:false};
   const file=input&&input.file;
   if(file){
@@ -2127,6 +2345,7 @@ function expenseBillFirestoreFields(bill){
      woh hamesha standalone pehchani jaye. Nayi/linked bill me string. */
   if(bill.linkedEntryId!==null&&bill.linkedEntryId!==undefined)
     fields.linkedEntryId=str(bill.linkedEntryId);
+  if(bill.pendingPaymentId)fields.pendingPaymentId=str(bill.pendingPaymentId);
   return fields;
 }
 function firestoreFieldValue(field){
@@ -2304,6 +2523,7 @@ async function loadExpenseBills(){
     expenseBillsError=e.message;
   }finally{
     expenseBillsLoading=false;renderExpenseBills();
+    renderCashPending(entries());
   }
 }
 function expenseBillDataUrl(bill){
@@ -2319,6 +2539,9 @@ function expenseBillFilename(bill){
     .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"bill";
   const ext=isExpenseBillFile(bill)
     ?expenseBillFileExt(bill).toLowerCase():"jpg";
+  if(isPendingBill(bill))
+    return "pending-payment-bill-"+bill.date+"-"+slug+"-"+
+      String(bill.id).slice(0,8)+"."+ext;
   return expenseBillType(bill.type)+"-bill-"+bill.date+"-"+slug+"-"+
     String(bill.id).slice(0,8)+"."+ext;
 }
@@ -2443,12 +2666,15 @@ async function saveExpenseBill(){
 async function deleteExpenseBill(id){
   const bill=findExpenseBill(id);if(!bill)return;
   const linkedEntry=linkedEntryForBill(bill);
-  const other=bill.type==="other";
+  const pending=isPendingBill(bill);
+  const other=bill.type==="other"&&!pending;
   if(!confirm("Delete this bill?\n\n"+(bill.title||expenseBillTypeLabel(bill))+
     " — "+bill.department+" — "+prettyDate(bill.dateEpochDay)+
     (bill.amountPaisa==null?"":" — "+fmt(bill.amountPaisa))+
     (isExpenseBillFile(bill)?"\nFile: "+(bill.fileName||""):"")+
-    (other
+    (pending
+      ?"\n\nThis is a pending payment bill picture. Only the picture will be deleted; the pending payment record will stay, and no daily entry or total will change."
+      :other
       ?"\n\nThis is an Other bill record only; no daily entry or total will change."
       :linkedEntry
       ?"\n\nThis bill is linked to a daily "+bill.type+" entry. That entry will also be deleted (it can be restored from the Deleted section, without this bill)."
@@ -2468,7 +2694,12 @@ async function deleteExpenseBill(id){
       editingExpBillId=null;
       const ed=$("expBillEditDialog");if(ed&&ed.open)ed.close();
     }
-    msg(other?"Other bill deleted. Record only — no entry or totals changed."
+    if(pending){
+      const rec=(state.pendingPayments||[]).find(x=>x.id===bill.pendingPaymentId);
+      if(rec&&rec.billId===bill.id){rec.billId="";rec.updatedAt=Date.now();touch()}
+    }
+    msg(pending?"Pending bill picture deleted. The pending payment record is still here — no entry or totals changed."
+      :other?"Other bill deleted. Record only — no entry or totals changed."
       :linkedEntry?"Bill and its linked daily entry deleted.":"Bill deleted.","ok");
   }catch(e){
     msg("Bill could not delete: "+e.message+
@@ -2497,7 +2728,10 @@ async function shareExpenseBill(id){
   try{blob=await expenseBillBlob(bill)}
   catch(e){msg("Bill could not load for sharing: "+e.message,"err");return "error"}
   const title=(bill.title||expenseBillTypeLabel(bill))+" — "+bill.department;
-  const text=[title,prettyDate(bill.dateEpochDay)+
+  const pendRec=isPendingBill(bill)
+    ?pendingPaymentsList().find(x=>x.id===bill.pendingPaymentId):null;
+  const text=pendRec?[pendingShareText(pendRec),"— CarePlus"].join("\n")
+    :[title,prettyDate(bill.dateEpochDay)+
     (bill.amountPaisa==null?"":" — "+fmt(bill.amountPaisa)),
     bill.type==="other"?"Other bill record only — not counted in any total.":"",
     bill.note||"","— CarePlus"].filter(Boolean).join("\n");
@@ -2551,7 +2785,9 @@ function expenseBillMetaText(bill){
         (bill.fileSize?" ("+formatBillFileSize(bill.fileSize)+")":"")
       :" — picture size about "+
         Math.round((bill.imageBase64||"").length*3/4/1024)+" KB")+
-    (bill.type==="other"
+    (isPendingBill(bill)
+      ?" — Pending payment bill: no daily entry, not counted in income or expense totals"
+      :bill.type==="other"
       ?" — Other bill record only: no daily entry, amount not counted in any total":"");
 }
 /* Har bill ka View: picture bari modal me; PDF seedha browser viewer
@@ -2618,6 +2854,10 @@ function expBillEditErrorShow(text){
 }
 function openExpenseBillEdit(id){
   const bill=findExpenseBill(id);if(!bill)return;
+  if(isPendingBill(bill)){
+    msg("This is a pending payment bill. Edit it from Cash & Pending — Pending Payments — Edit.","info");
+    return;
+  }
   editingExpBillId=id;editingExpBillEntryId=null;
   pendingEditBillPhoto=null;pendingEditBillFile=null;
   const linkedEntry=linkedEntryForBill(bill);
@@ -2906,7 +3146,7 @@ function renderOtherBills(){
   }
   const query=($("otherBillSearch")||{}).value||"";
   const visible=expenseBillsVisible(expenseBills,otherBillDeptFilter,query,"other");
-  const totalCount=expenseBills.filter(b=>!b.deleted&&b.type==="other").length;
+  const totalCount=expenseBills.filter(b=>!b.deleted&&!isPendingBill(b)&&b.type==="other").length;
   const summary=$("otherBillSummary");
   if(summary)summary.textContent=
     "Other bills: "+totalCount+" | Showing: "+visible.length+
@@ -2943,13 +3183,25 @@ function renderOtherBills(){
    Popup band ho to picture bill ki print page HTML download, file
    bill ki asal file download (report wala hi usool). */
 function expenseBillPrintHtml(bill,mediaKind,mediaSrc){
-  const other=bill.type==="other";
+  const pending=isPendingBill(bill);
+  const other=bill.type==="other"&&!pending;
   const title=bill.title||expenseBillTypeLabel(bill);
   const hospital=(state&&state.hospitalName)||"CarePlus";
   const rows=[["Bill type",expenseBillTypeLabel(bill)],
     ["Department",bill.department],
     ["Date",prettyDate(bill.dateEpochDay)+" ("+bill.date+")"],
     ["Amount",bill.amountPaisa==null?"Not written":fmt(bill.amountPaisa)]];
+  if(pending){
+    const rec=pendingPaymentsList().find(x=>x.id===bill.pendingPaymentId);
+    if(rec){
+      const v=pendingView(rec);
+      rows.push(["Pending payment",rec.name||""],
+        ["Status",v.status],
+        ["Total amount",fmt(v.total)],["Paid amount",fmt(v.paid)],
+        ["Remaining amount",fmt(v.remaining)],
+        ["Due date",v.dueDate?prettyDate(v.dueDay)+" ("+v.dueDate+")":"Not set (optional)"]);
+    }
+  }
   if(bill.note)rows.push(["Note",bill.note]);
   if(isExpenseBillFile(bill))rows.push(["File",(bill.fileName||"")+
     " ("+expenseBillFileKind(bill)+
@@ -2991,7 +3243,7 @@ td.k{font-weight:700;background:#f4f8ff;width:150px}
 <div class="sub">CarePlus — Bills</div>
 <span class="badge">${esc(expenseBillTypeLabel(bill))}</span>
 <h2>${esc(title)}</h2>
-${other?'<div class="otherNote">Other Bill — record only. Not counted in income, expense or any total, and not linked to a daily entry.</div>':""}
+${pending?'<div class="otherNote">Pending Payment Bill — record only. Not linked to a daily expense or income entry, and not counted in income, expense or any total.</div>':other?'<div class="otherNote">Other Bill — record only. Not counted in income, expense or any total, and not linked to a daily entry.</div>':""}
 <table>${rows.map(r=>`<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>
 ${media}
 <div class="footer">${esc(hospital)} — ${esc(expenseBillTypeLabel(bill))} — ${esc(bill.department)} — ${esc(prettyDate(bill.dateEpochDay))} — Printed ${esc(fmtDateTime(Date.now()))}</div>
@@ -3079,7 +3331,7 @@ function renderExpenseBills(){
   }
   const query=($("expBillSearch")||{}).value||"";
   const visible=expenseBillsVisible(expenseBills,expBillDeptFilter,query,expBillTypeFilter);
-  const totalCount=expenseBills.filter(b=>!b.deleted&&b.type!=="other").length;
+  const totalCount=expenseBills.filter(b=>!b.deleted&&!isPendingBill(b)&&b.type!=="other").length;
   const summary=$("expBillSummary");
   if(summary)summary.textContent=
     "Total bills: "+totalCount+" | Showing: "+visible.length+
@@ -5307,32 +5559,106 @@ function renderCashPending(all){
         <td class="actions"><button class="danger small" data-action="cashDelete" data-id="${esc(c.id)}">Delete</button></td></tr>`).join("")+"</table></div>"
       :'<p class="muted">No cash checks yet.</p>';
   }
+  /* Pending Payments v6.2: sab departments ek jagah, department
+     filter chips, Pending TOTAL all + selected department alag. */
+  const pendSel=$("pendDept");
+  if(pendSel){
+    const keepDept=pendSel.value;
+    deptOptions(pendSel,"Select Department",keepDept||null);
+    if(keepDept&&[...(pendSel.options||[])].some(o=>o.value===keepDept))
+      pendSel.value=keepDept;
+  }
+  updatePendRemainingPreview();
   const pend=pendingPaymentsList();
-  const open=pend.filter(p=>!p.done).sort((a,b)=>(a.dueDateEpochDay||0)-(b.dueDateEpochDay||0));
-  const done=pend.filter(p=>p.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  const payTotal=sum(open.filter(p=>p.direction!=="receive").map(p=>({amountPaisa:p.amountPaisa})));
-  const recTotal=sum(open.filter(p=>p.direction==="receive").map(p=>({amountPaisa:p.amountPaisa})));
-  const totals=$("pendTotals");
-  if(totals)totals.innerHTML=open.length
-    ?'Pending: <span class="red">To Pay '+fmt(payTotal)+'</span> | <span class="green">To Receive '+fmt(recTotal)+'</span> ('+open.length+' open)'
-    :"No pending payments.";
-  const rowHtml=(p,isDone)=>{
-    const overdue=!isDone&&p.dueDateEpochDay<epochDayStr(todayStr());
-    return `<tr${isDone?' style="opacity:.6"':""}><td><b>${p.direction==="receive"?"To Receive":"To Pay"}</b></td>
-      <td>${esc(p.name||"")}${p.note?`<div class="small muted">${esc(p.note)}</div>`:""}</td>
-      <td class="amount ${p.direction==="receive"?"green":"red"}">${fmt(p.amountPaisa)}</td>
-      <td style="white-space:nowrap" class="${overdue?"red":""}">${p.dueDateEpochDay?prettyDate(p.dueDateEpochDay):""}${overdue?" (overdue)":""}</td>
-      <td class="actions">${isDone
-        ?`<button class="secondary small" data-action="pendUndo" data-id="${esc(p.id)}">Undo</button>`
-        :`<button class="small" data-action="pendDone" data-id="${esc(p.id)}">Done ✓</button>`}
-        <button class="danger small" data-action="pendDelete" data-id="${esc(p.id)}">Delete</button></td></tr>`;
+  const pendQuery=String(($("pendSearch")||{}).value||"").trim().toLowerCase();
+  const pendMatchesSearch=p=>{
+    if(!pendQuery)return true;
+    const v=pendingView(p);
+    const hay=[p.name||"",v.department,p.note||"",v.status,v.billDate,
+      v.dueDate||"",prettyDate(v.billDay),fmt(v.total),fmt(v.paid),
+      fmt(v.remaining),v.direction==="receive"?"to receive":"to pay",
+      v.overdue?"overdue":""].join(" ").toLowerCase();
+    return pendQuery.split(/\s+/).every(w=>hay.includes(w));
   };
-  const pl=$("pendList");
-  if(pl)pl.innerHTML=open.length?'<div class="tblWrap"><table><tr><th>Type</th><th>Name</th><th class="amount">Amount</th><th>Date</th><th></th></tr>'+
-    open.map(p=>rowHtml(p,false)).join("")+"</table></div>":'<p class="muted">Nothing pending.</p>';
-  const dl=$("pendDoneList");
-  if(dl)dl.innerHTML=done.length?'<div class="tblWrap"><table><tr><th>Type</th><th>Name</th><th class="amount">Amount</th><th>Date</th><th></th></tr>'+
-    done.slice(0,50).map(p=>rowHtml(p,true)).join("")+"</table></div>":'<p class="muted">No completed payments yet.</p>';
+  const pendVisible=pend.filter(p=>pendingMatchesDept(p,pendDeptFilter)&&
+    pendMatchesSearch(p));
+  const pendOpen=pendVisible.filter(p=>!pendingView(p).isDone)
+    .sort((a,b)=>{
+      const va=pendingView(a),vb=pendingView(b);
+      return (vb.overdue?1:0)-(va.overdue?1:0)||
+        (va.dueDay===null?1:0)-(vb.dueDay===null?1:0)||
+        (va.dueDay||0)-(vb.dueDay||0)||vb.billDay-va.billDay||
+        (b.createdAt||0)-(a.createdAt||0);
+    });
+  const pendDone=pendVisible.filter(p=>pendingView(p).isDone)
+    .sort((a,b)=>(b.doneAt||b.updatedAt||0)-(a.doneAt||a.updatedAt||0));
+  const pendTotals=pendingTotalsData(pend,pendDeptFilter);
+  const pendSelLabel=!pendDeptFilter?"All Departments"
+    :pendDeptFilter==="__none__"?"No Department":pendDeptFilter;
+  const totals=$("pendTotals");
+  if(totals)totals.innerHTML='<div class="pendTotalsBox">'+
+    '<b>Pending TOTAL (All Departments):</b> '+
+    '<span class="red">To Pay '+fmt(pendTotals.all.pay)+'</span> | '+
+    '<span class="green">To Receive '+fmt(pendTotals.all.receive)+'</span> | '+
+    '<b>Total Remaining '+fmt(pendTotals.all.total)+'</b> ('+
+    pendTotals.all.count+' open)<br>'+
+    '<b>Pending TOTAL (Selected Department: '+esc(pendSelLabel)+'):</b> '+
+    '<span class="red">To Pay '+fmt(pendTotals.selected.pay)+'</span> | '+
+    '<span class="green">To Receive '+fmt(pendTotals.selected.receive)+'</span> | '+
+    '<b>Total Remaining '+fmt(pendTotals.selected.total)+'</b> ('+
+    pendTotals.selected.count+' open)'+
+    (pendTotals.byDepartment.length
+      ?'<br><span class="small">Department-wise pending total: '+
+        pendTotals.byDepartment.map(r=>'<b>'+esc(r.department)+'</b> — '+
+          'To Pay '+fmt(r.pay)+' | To Receive '+fmt(r.receive)+
+          ' | Total Remaining '+fmt(r.total)+' ('+r.count+' open)')
+          .join('<br>')+'</span>'
+      :'<br><span class="small">No pending payments. Add the first pending payment above.</span>')+
+    '<br><span class="small muted">Pending totals show the remaining amount only. '+
+    'They do not change income or expense totals.</span></div>';
+  const pendChips=$("pendDeptChips");
+  if(pendChips){
+    const depts=pendingDepartments();
+    const hasNoDept=pend.some(p=>!pendingView(p).department);
+    if(pendDeptFilter&&pendDeptFilter!=="__none__"&&
+       !depts.some(d=>deptMergeKey(d)===deptMergeKey(pendDeptFilter)))
+      pendDeptFilter="";
+    if(pendDeptFilter==="__none__"&&!hasNoDept)pendDeptFilter="";
+    pendChips.innerHTML=
+      '<button type="button" data-action="pendChip" data-dept="" class="'+
+        (pendDeptFilter?"":"active")+'">All Departments</button>'+
+      depts.map(d=>'<button type="button" data-action="pendChip" data-dept="'+
+        esc(d)+'" class="'+(deptMergeKey(d)===deptMergeKey(pendDeptFilter)
+          ?"active":"")+'">'+esc(d)+'</button>').join("")+
+      (hasNoDept?'<button type="button" data-action="pendChip" data-dept="__none__" class="'+
+        (pendDeptFilter==="__none__"?"active":"")+'">No Department</button>':"");
+  }
+  const pendBillStatus=$("pendBillLoadStatus");
+  if(pendBillStatus)pendBillStatus.textContent=expenseBillsLoading
+    ?"Loading pending bill pictures from the cloud…"
+    :expenseBillsError
+      ?"Bill pictures could not load: "+expenseBillsError+" Tap Sync now to try again."
+      :expenseBillsLoaded?"":"Bill pictures load after login. Tap Sync now if a picture does not appear.";
+  const pendSig=[pendDeptFilter,pendQuery,pendPayOpenId||"",
+    expenseBillsLoaded,expenseBillsLoading,
+    pendVisible.map(p=>p.id+":"+(p.updatedAt||0)+":"+(p.billId||"")).join(","),
+    expenseBills.filter(b=>isPendingBill(b))
+      .map(b=>b.id+":"+(b.updatedAt||0)+":"+(b.deleted?1:0)).join(",")
+    ].join("|");
+  if(pendSig!==pendRenderSig){
+    pendRenderSig=pendSig;
+    const pl=$("pendList");
+    if(pl)pl.innerHTML=pendOpen.length
+      ?'<div class="expBillGrid">'+pendOpen.map(p=>pendingCardHtml(p)).join("")+"</div>"
+      :'<p class="muted">'+(pend.length
+          ?"No open pending payments match this department / search."
+          :"Nothing pending. Add the first pending payment above.")+"</p>";
+    const dl=$("pendDoneList");
+    if(dl)dl.innerHTML=pendDone.length
+      ?'<div class="expBillGrid">'+pendDone.slice(0,50)
+          .map(p=>pendingCardHtml(p)).join("")+"</div>"
+      :'<p class="muted">No paid / done payments yet.</p>';
+  }
   const cm=$("closedMonthsList");
   if(cm){
     const closed=(state.closedMonths||[]).filter(c=>c&&c.closed)
@@ -5366,27 +5692,446 @@ function saveCashCheck(){
   $("cashActual").value="";$("cashNote").value="";
   touch();msg("Cash check saved. Difference: "+fmt(actual-sys)+".","ok");
 }
-function addPendingPayment(){
-  const name=$("pendName").value.trim();
-  const amount=parseAmountToPaisa($("pendAmount").value);
-  const ds=$("pendDate").value||todayStr();
-  if(!name){msg("Please write the name for this pending payment.","err");return}
-  if(amount==null||amount<=0){msg("Please enter a valid amount, for example 5000.","err");return}
-  if(!validDateStr(ds)){msg("Please select the date.","err");return}
+/* ---------- Pending Payments v6.2 actions ---------- */
+function buildPendingPayment(input,now,id,existing){
+  const name=String((input&&input.name)||"").trim();
+  if(!name)return{error:"Please write the name for this pending payment."};
+  const department=canonicalDeptName(input&&input.department);
+  if(!department)return{error:"Please select a department."};
+  const billDate=validDateStr(input&&input.billDate);
+  if(!billDate)return{error:"Please select the bill date."};
+  const totalText=String((input&&input.totalText)??"").trim();
+  const total=totalText===""?null:parseAmountToPaisa(totalText);
+  if(total==null||total<=0)
+    return{error:"Please enter the total amount, for example 50000."};
+  const paidText=String((input&&input.paidText)??"").trim();
+  const paid=paidText===""?0:parseAmountToPaisa(paidText);
+  if(paid==null||paid<0)
+    return{error:"Please enter a valid paid amount, for example 20000, or leave it empty."};
+  if(paid>total)
+    return{error:"Paid amount ("+fmt(paid)+") cannot be more than the total amount ("+
+      fmt(total)+"). Please correct the amounts."};
+  const dueText=String((input&&input.dueDate)||"").trim();
+  const dueDate=dueText?validDateStr(dueText):null;
+  if(dueText&&!dueDate)
+    return{error:"Please select a correct due date, or clear the due date (it is optional)."};
+  const stamp=Math.round(Number(now)||Date.now());
+  const remaining=total-paid;
+  const status=remaining<=0?"Paid":paid>0?"Partially Paid":"Unpaid";
+  const payments=existing?pendingPaymentsHistory(existing)
+    :(paid>0?[{id:String(id)+"-initial",date:billDate,
+        dateEpochDay:epochDayStr(billDate),amountPaisa:paid,
+        note:"Initial payment",createdAt:stamp}]:[]);
+  return{record:{id:String(id||uid()),
+    direction:input&&input.direction==="receive"?"receive":"pay",
+    name,department,
+    billDate,billDateEpochDay:epochDayStr(billDate),
+    totalAmountPaisa:total,paidAmountPaisa:paid,payments,
+    amountPaisa:remaining,
+    dueDate,dueDateEpochDay:dueDate?epochDayStr(dueDate):null,
+    dateEpochDay:epochDayStr(billDate),
+    note:String((input&&input.note)||"").trim()||null,
+    billId:existing?pendingView(existing).billId:"",
+    done:status==="Paid",
+    doneAt:status==="Paid"?((existing&&existing.doneAt)||stamp):null,
+    createdAt:existing?Math.round(Number(existing.createdAt)||stamp):stamp,
+    updatedAt:stamp,deleted:false}};
+}
+function pendingShareText(p){
+  const v=pendingView(p);
+  return["Pending Payment — "+(p.name||""),
+    "Type: "+(v.direction==="receive"?"To Receive":"To Pay"),
+    "Department: "+(v.department||"No Department"),
+    "Bill Date: "+prettyDate(v.billDay)+" ("+v.billDate+")",
+    "Total Amount: "+fmt(v.total),
+    "Paid Amount: "+fmt(v.paid),
+    "Remaining Amount: "+fmt(v.remaining),
+    "Status: "+v.status+(v.overdue?" (Overdue)":""),
+    "Due Date: "+(v.dueDate?prettyDate(v.dueDay)+" ("+v.dueDate+")":"Not set (optional)"),
+    v.payments.length?"Payment History: "+v.payments.map(x=>
+      prettyDate(x.dateEpochDay)+" — "+fmt(x.amountPaisa)+
+      (x.note?" ("+x.note+")":"")).join("; "):"Payment History: No payment yet",
+    p.note?"Note: "+p.note:"",
+    "Pending payment record only — not counted in income or expense totals."]
+    .filter(Boolean).join("\n");
+}
+function pendingBillFor(p){
+  const v=pendingView(p);
+  return expenseBills.find(b=>b&&!b.deleted&&isPendingBill(b)&&
+    (b.id===v.billId||b.pendingPaymentId===p.id))||null;
+}
+function pendingCardHtml(p){
+  const v=pendingView(p);
+  const bill=pendingBillFor(p);
+  const isFile=bill&&isExpenseBillFile(bill);
+  const thumb=bill?(isFile
+    ?`<div class="expBillFileThumb" data-action="pendBillView" data-id="${esc(p.id)}" role="button" aria-label="View pending bill file ${esc(bill.fileName||"")}">
+      <div class="expBillFileExt">${esc(expenseBillFileKind(bill))}</div>
+      <div class="expBillFileName">${esc(bill.fileName||"Bill file")}</div>
+      <div class="small">${esc(formatBillFileSize(bill.fileSize))}</div>
+    </div>`
+    :`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
+      alt="Pending payment bill picture — ${esc(v.department||"No Department")}"
+      data-action="pendBillView" data-id="${esc(p.id)}">`)
+    :`<div class="pendNoBill"><div>No bill picture</div>
+      <div class="small">${v.billId?"Bill picture is loading from the cloud. Tap Sync now if it does not appear.":"Tap Edit or Add Bill Picture to add the bill picture or file."}</div></div>`;
+  const statusClass=v.status==="Paid"?"paid":v.status==="Partially Paid"?"partial":"unpaid";
+  const history=v.payments.length
+    ?v.payments.map(x=>`<div class="pendHistoryRow">
+        <span>${prettyDate(x.dateEpochDay)} (${esc(x.date)})${x.note?` — ${esc(x.note)}`:""}</span>
+        <span><b>${fmt(x.amountPaisa)}</b>
+        <button type="button" class="danger small" data-action="pendPayDelete" data-id="${esc(p.id)}" data-pay="${esc(x.id)}">Delete</button></span>
+      </div>`).join("")
+    :`<div class="small muted">${v.paid>0
+        ?"Paid amount is recorded. Payment history will show from the next payment."
+        :"No payment yet."}</div>`;
+  const payForm=(!v.isDone&&pendPayOpenId===p.id)
+    ?`<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0">
+        <b>Add Payment — Remaining ${fmt(v.remaining)}</b>
+        <div><label>Payment Date</label><input type="date" id="pendPayDate-${esc(p.id)}" value="${todayStr()}"></div>
+        <div><label>Payment Amount (Rs)</label><input id="pendPayAmount-${esc(p.id)}" inputmode="decimal" placeholder="Example: 10000"></div>
+        <div><label>Note (optional)</label><input id="pendPayNote-${esc(p.id)}" placeholder="Example: paid by cash"></div>
+        <div class="deptBtns" style="margin-top:10px">
+          <button type="button" class="gold small" data-action="pendAddPaySave" data-id="${esc(p.id)}">Save Payment</button>
+          <button type="button" class="secondary small" data-action="pendAddPayToggle" data-id="${esc(p.id)}">Cancel</button>
+        </div>
+      </div>`:"";
+  const lastPayment=v.payments[v.payments.length-1];
+  const canUndo=v.isDone&&(!v.payments.length||
+    (lastPayment&&/^Marked done/.test(lastPayment.note||"")));
+  return `
+  <div class="card expBillCard">
+    ${thumb}
+    <span class="pendStatus ${statusClass}">${v.status}</span>${v.overdue?'<span class="pendOverdue">Overdue</span>':""}
+    <h4>${esc(p.name||"Pending payment")}</h4>
+    <div class="expBillMeta">
+      <b>${esc(v.department||"No Department")}</b> — ${v.direction==="receive"?"To Receive":"To Pay"}<br>
+      Bill Date: ${prettyDate(v.billDay)} (${esc(v.billDate)})<br>
+      Due Date: ${v.dueDate?prettyDate(v.dueDay)+" ("+esc(v.dueDate)+")":"Not set (optional)"}${v.overdue?' <b class="red">— Overdue</b>':""}
+      ${p.note?"<br>"+esc(p.note):""}
+    </div>
+    <div class="pendAmounts">
+      <div><span class="pendAmtLabel">Total Amount</span><b>${fmt(v.total)}</b></div>
+      <div><span class="pendAmtLabel">Paid Amount</span><b class="green">${fmt(v.paid)}</b></div>
+      <div><span class="pendAmtLabel">Remaining Amount</span><b class="${v.remaining>0?"red":"green"}">${fmt(v.remaining)}</b></div>
+      ${v.overpaid>0?`<div><span class="pendAmtLabel">Paid Extra</span><b>${fmt(v.overpaid)}</b></div>`:""}
+    </div>
+    <b>Payment History</b>
+    <div class="pendHistory">${history}</div>
+    ${payForm}
+    <div class="deptBtns">
+      ${v.isDone?"":`<button type="button" class="gold small" data-action="pendAddPayToggle" data-id="${esc(p.id)}">Add Payment</button>`}
+      ${bill?`<button type="button" class="gold small" data-action="pendBillView" data-id="${esc(p.id)}">View Bill</button>
+      <button type="button" class="secondary small" data-action="pendBillDownload" data-id="${esc(p.id)}">Download Bill</button>
+      <button type="button" class="secondary small" data-action="pendBillPrint" data-id="${esc(p.id)}">Print Bill</button>`
+      :`<button type="button" class="secondary small" data-action="pendEdit" data-id="${esc(p.id)}">Add Bill Picture</button>`}
+      <button type="button" class="secondary small" data-action="pendShare" data-id="${esc(p.id)}">Share</button>
+      <button type="button" class="secondary small" data-action="pendEdit" data-id="${esc(p.id)}">Edit</button>
+      ${v.isDone?(canUndo?`<button type="button" class="secondary small" data-action="pendUndo" data-id="${esc(p.id)}">Undo</button>`:"")
+        :`<button type="button" class="small" data-action="pendDone" data-id="${esc(p.id)}">Mark Done ✓</button>`}
+      <button type="button" class="danger small" data-action="pendDelete" data-id="${esc(p.id)}">Delete</button>
+    </div>
+  </div>`;
+}
+function updatePendRemainingPreview(){
+  const el=$("pendRemainingPreview");if(!el)return;
+  const total=parseAmountToPaisa(($("pendAmount")||{}).value||"");
+  const paid=parseAmountToPaisa(($("pendPaid")||{}).value||"");
+  if(total==null||total<=0){el.textContent="Enter total amount";return}
+  if(paid==null||paid<0){el.textContent="Enter a correct paid amount";return}
+  if(paid>total){el.textContent="Paid amount is more than total amount";return}
+  const remaining=total-paid;
+  el.textContent=fmt(remaining)+" — Status: "+
+    (remaining<=0?"Paid":paid>0?"Partially Paid":"Unpaid");
+}
+function resetPendingForm(){
+  pendEditId=null;pendRemoveBillFlag=false;
+  pendingPendPhoto=null;pendingPendFile=null;
+  pendingPendBillId=null;pendingPendRecordId=null;
+  if($("pendFormTitle"))$("pendFormTitle").textContent="Add Pending Payment";
+  if($("pendAddBtn"))$("pendAddBtn").textContent="Add Pending Payment";
+  if($("pendCancelEditBtn"))$("pendCancelEditBtn").classList.add("hidden");
+  if($("pendDirection"))$("pendDirection").value="pay";
+  if($("pendName"))$("pendName").value="";
+  if($("pendDept"))$("pendDept").value="";
+  if($("pendDate"))$("pendDate").value=todayStr();
+  if($("pendAmount"))$("pendAmount").value="";
+  if($("pendPaid")){$("pendPaid").value="";$("pendPaid").disabled=false}
+  if($("pendPaidHint"))$("pendPaidHint").textContent=
+    "Write the total bill amount. If some amount is already paid, write it in Paid Amount — the remaining amount and status (Unpaid / Partially Paid / Paid) are calculated automatically.";
+  if($("pendDueDate"))$("pendDueDate").value="";
+  if($("pendNote"))$("pendNote").value="";
+  if($("pendBillFile"))$("pendBillFile").value="";
+  if($("pendBillDocFile"))$("pendBillDocFile").value="";
+  if($("pendBillPreview")){$("pendBillPreview").classList.add("hidden");
+    $("pendBillPreview").removeAttribute("src")}
+  if($("pendBillPhotoStatus"))$("pendBillPhotoStatus").textContent=
+    "No bill picture chosen (optional).";
+  if($("pendBillDocStatus"))$("pendBillDocStatus").textContent="No bill file chosen.";
+  if($("pendBillRemovePhotoBtn"))$("pendBillRemovePhotoBtn").classList.add("hidden");
+  if($("pendBillRemoveDocBtn"))$("pendBillRemoveDocBtn").classList.add("hidden");
+  updatePendRemainingPreview();
+}
+function openPendingEdit(id){
+  const p=(state.pendingPayments||[]).find(x=>x.id===id&&!x.deleted);
+  if(!p)return;
+  const v=pendingView(p);
+  resetPendingForm();
+  pendEditId=id;
+  if($("pendFormTitle"))$("pendFormTitle").textContent="Edit Pending Payment";
+  if($("pendAddBtn"))$("pendAddBtn").textContent="Save Changes";
+  if($("pendCancelEditBtn"))$("pendCancelEditBtn").classList.remove("hidden");
+  if($("pendDirection"))$("pendDirection").value=v.direction;
+  if($("pendName"))$("pendName").value=p.name||"";
+  if($("pendDept")){
+    deptOptions($("pendDept"),"Select Department",v.department||null);
+    $("pendDept").value=v.department;
+  }
+  if($("pendDate"))$("pendDate").value=v.billDate;
+  if($("pendAmount"))$("pendAmount").value=paisaToDecimalString(v.total);
+  if($("pendPaid")){$("pendPaid").value=paisaToDecimalString(v.paid);
+    $("pendPaid").disabled=true}
+  if($("pendPaidHint"))$("pendPaidHint").textContent=
+    "Paid amount is locked here so payment history stays correct. Use Add Payment on the card to add a payment, or delete a payment from the history.";
+  if($("pendDueDate"))$("pendDueDate").value=v.dueDate||"";
+  if($("pendNote"))$("pendNote").value=p.note||"";
+  const bill=pendingBillFor(p);
+  if(bill){
+    if(!isExpenseBillFile(bill)&&$("pendBillPreview")){
+      $("pendBillPreview").src=expenseBillDataUrl(bill);
+      $("pendBillPreview").classList.remove("hidden");
+    }
+    if($("pendBillPhotoStatus"))$("pendBillPhotoStatus").textContent=
+      isExpenseBillFile(bill)
+        ?"Current bill file: "+(bill.fileName||"")+" ("+expenseBillFileKind(bill)+
+          "). Choose a picture or file above only to replace it."
+        :"Current bill picture is saved. Choose a picture or file above only to replace it.";
+    if($("pendBillRemovePhotoBtn"))$("pendBillRemovePhotoBtn").classList.remove("hidden");
+    if($("pendBillRemoveDocBtn"))$("pendBillRemoveDocBtn").classList.remove("hidden");
+  }
+  updatePendRemainingPreview();
+  const title=$("pendFormTitle");
+  if(title&&title.scrollIntoView)title.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function addPendingPayment(){
+  if(pendSaving)return;
+  const existing=pendEditId
+    ?(state.pendingPayments||[]).find(x=>x.id===pendEditId&&!x.deleted):null;
+  if(pendEditId&&!existing){resetPendingForm();
+    msg("This pending payment is no longer here. The form is ready for a new pending payment.","err");return}
   const now=Date.now();
+  if(!existing&&!pendingPendRecordId)pendingPendRecordId=uid();
+  const built=buildPendingPayment({
+    direction:$("pendDirection")?$("pendDirection").value:"pay",
+    name:$("pendName")?$("pendName").value:"",
+    department:$("pendDept")?$("pendDept").value:"",
+    billDate:$("pendDate")?$("pendDate").value:"",
+    totalText:$("pendAmount")?$("pendAmount").value:"",
+    paidText:existing?paisaToDecimalString(pendingView(existing).paid)
+      :($("pendPaid")?$("pendPaid").value:""),
+    dueDate:$("pendDueDate")?$("pendDueDate").value:"",
+    note:$("pendNote")?$("pendNote").value:""
+  },now,existing?existing.id:pendingPendRecordId,existing);
+  if(built.error){
+    if(existing&&/cannot be more than the total amount/.test(built.error))
+      msg("Total amount cannot be less than the paid amount already recorded ("+
+        fmt(pendingView(existing).paid)+"). Delete a payment from the history first, or write a bigger total amount.","err");
+    else msg(built.error,"err");
+    return;
+  }
+  const record=built.record;
+  const photo=pendingPendPhoto,file=pendingPendFile;
+  const oldBill=existing?pendingBillFor(existing):null;
+  if(photo||file){
+    if(!session){
+      msg("Please log in first to upload the bill picture. Without a picture, the pending payment can be saved now and the picture added later with Edit.","err");
+      return;
+    }
+    if(!pendingPendBillId)pendingPendBillId=uid();
+    const builtBill=buildExpenseBill({
+      type:"other",pendingPaymentId:record.id,
+      department:record.department,date:record.billDate,
+      amountText:paisaToDecimalString(record.totalAmountPaisa),
+      title:record.name,
+      note:"Pending payment bill — "+pendingView(record).status+
+        " — Remaining "+fmt(record.amountPaisa),
+      linkedEntryId:"",
+      imageBase64:photo?photo.base64:"",
+      file:file?{fileName:file.name,mimeType:file.type,fileSize:file.size,
+        chunkCount:Math.max(1,Math.ceil(file.size/EXP_BILL_CHUNK_BYTES))}:null
+    },now,pendingPendBillId);
+    if(builtBill.error){msg(builtBill.error,"err");return}
+    pendSaving=true;
+    const btn=$("pendAddBtn");if(btn)btn.disabled=true;
+    try{
+      if(file){
+        const status=$("pendBillDocStatus");
+        if(status)status.textContent="Preparing file "+file.name+
+          " ("+formatBillFileSize(file.size)+")…";
+        const prepared=await prepareExpenseBillFile(file);
+        builtBill.bill.chunkCount=prepared.chunkCount;
+        builtBill.bill.fileEncoding=prepared.fileEncoding;
+        await writeExpenseBillChunks(builtBill.bill,prepared.storedBytes,
+          (done,total)=>{if(status)status.textContent=
+            "Uploading file part "+done+" of "+total+" — please wait…";});
+      }
+      await writeExpenseBill(builtBill.bill);
+      expenseBills=mergeExpenseBills(expenseBills,[builtBill.bill]);
+      expenseBillsLoaded=true;expenseBillsError=null;
+      record.billId=builtBill.bill.id;
+      if(oldBill&&oldBill.id!==builtBill.bill.id)
+        tombstoneExpenseBillDoc(oldBill,Date.now(),true).catch(()=>{});
+    }catch(e){
+      msg("Bill picture could not upload: "+e.message+
+        " — check internet and tap Save again. Your picture/file and details are still here.","err");
+      return;
+    }finally{
+      pendSaving=false;if(btn)btn.disabled=false;
+    }
+  }else if(pendRemoveBillFlag&&existing){
+    record.billId="";
+    if(oldBill&&session)
+      tombstoneExpenseBillDoc(oldBill,Date.now(),true).catch(()=>{});
+  }
   normalizeExtraState(state);
-  state.pendingPayments.push({id:uid(),
-    direction:$("pendDirection").value==="receive"?"receive":"pay",
-    name,amountPaisa:amount,dueDate:ds,dueDateEpochDay:epochDayStr(ds),
-    note:$("pendNote").value.trim()||null,done:false,doneAt:null,
-    createdAt:now,updatedAt:now});
-  $("pendName").value="";$("pendAmount").value="";$("pendNote").value="";
-  touch();msg("Pending payment added.","ok");
+  if(existing){
+    const at=state.pendingPayments.findIndex(x=>x.id===existing.id);
+    if(at>=0)state.pendingPayments[at]=record;
+    else state.pendingPayments.push(record);
+  }else state.pendingPayments.push(record);
+  pendDeptFilter="";
+  if($("pendSearch"))$("pendSearch").value="";
+  const v=pendingView(record);
+  resetPendingForm();
+  touch();
+  msg("Pending payment saved in "+record.department+" — Status: "+v.status+
+    " | Total "+fmt(v.total)+" | Paid "+fmt(v.paid)+
+    " | Remaining "+fmt(v.remaining)+
+    ". No expense or income entry was created, so totals are unchanged.","ok");
+}
+function applyPendingAmounts(p,paid,now){
+  const v=pendingView(p);
+  p.department=v.department;p.billDate=v.billDate;
+  p.billDateEpochDay=v.billDay;p.totalAmountPaisa=v.total;
+  p.paidAmountPaisa=Math.max(0,Math.round(paid));
+  p.payments=v.payments;p.billId=v.billId;
+  p.dueDate=v.dueDate;p.dueDateEpochDay=v.dueDay;
+  p.dateEpochDay=v.billDay;
+  p.amountPaisa=Math.max(0,v.total-p.paidAmountPaisa);
+  p.done=v.total>0&&p.amountPaisa<=0;
+  p.doneAt=p.done?(p.doneAt||now):null;
+  p.updatedAt=now;
+  return pendingView(p);
+}
+function addPaymentToPending(id,dateStr,amountText,note){
+  const p=(state.pendingPayments||[]).find(x=>x.id===id&&!x.deleted);
+  if(!p)return false;
+  const v=pendingView(p);
+  if(v.isDone){msg("This pending payment is already Paid. No more payment is needed.","info");return false}
+  const date=validDateStr(dateStr);
+  if(!date){msg("Please select the payment date.","err");return false}
+  const amount=parseAmountToPaisa(amountText);
+  if(amount==null||amount<=0){
+    msg("Please enter a valid payment amount, for example 10000.","err");return false}
+  if(amount>v.remaining){
+    msg("Payment amount ("+fmt(amount)+") is more than the remaining amount ("+
+      fmt(v.remaining)+"). Please enter "+fmt(v.remaining)+" or less.","err");
+    return false;
+  }
+  const now=Date.now();
+  p.payments=[...v.payments,{id:uid(),date,dateEpochDay:epochDayStr(date),
+    amountPaisa:amount,note:String(note||"").trim()||null,createdAt:now}];
+  const after=applyPendingAmounts(p,v.paid+amount,now);
+  pendPayOpenId=null;
+  touch();
+  msg("Payment added — "+prettyDate(epochDayStr(date))+" — "+fmt(amount)+
+    ". Paid "+fmt(after.paid)+" | Remaining "+fmt(after.remaining)+
+    " | Status: "+after.status+". Income and expense totals are unchanged.","ok");
+  return true;
+}
+function deletePendingPaymentEntry(id,paymentId){
+  const p=(state.pendingPayments||[]).find(x=>x.id===id&&!x.deleted);
+  if(!p)return false;
+  const v=pendingView(p);
+  const entry=v.payments.find(x=>x.id===paymentId);
+  if(!entry)return false;
+  p.payments=v.payments.filter(x=>x.id!==paymentId);
+  const after=applyPendingAmounts(p,Math.max(0,v.paid-entry.amountPaisa),Date.now());
+  touch();
+  msg("Payment deleted — "+prettyDate(entry.dateEpochDay)+" — "+fmt(entry.amountPaisa)+
+    ". Paid "+fmt(after.paid)+" | Remaining "+fmt(after.remaining)+
+    " | Status: "+after.status+".","ok");
+  return true;
 }
 function setPendingDone(id,done){
-  const p=(state.pendingPayments||[]).find(x=>x.id===id);if(!p)return;
-  p.done=!!done;p.doneAt=done?Date.now():null;p.updatedAt=Date.now();
-  touch();msg(done?"Marked done ✓":"Moved back to pending.","ok");
+  const p=(state.pendingPayments||[]).find(x=>x.id===id&&!x.deleted);
+  if(!p)return;
+  const v=pendingView(p),now=Date.now();
+  if(done){
+    if(v.remaining>0){
+      p.payments=[...v.payments,{id:uid(),date:todayStr(),
+        dateEpochDay:epochDayStr(todayStr()),amountPaisa:v.remaining,
+        note:"Marked done — full remaining amount",createdAt:now}];
+    }
+    const after=applyPendingAmounts(p,v.total,now);
+    touch();
+    msg("Marked done ✓ Status: "+after.status+" | Paid "+fmt(after.paid)+
+      " | Remaining "+fmt(after.remaining)+".","ok");
+  }else{
+    const last=v.payments[v.payments.length-1];
+    if(last&&/^Marked done/.test(last.note||"")){
+      p.payments=v.payments.slice(0,-1);
+      const after=applyPendingAmounts(p,Math.max(0,v.paid-last.amountPaisa),now);
+      touch();
+      msg("Moved back to pending. Status: "+after.status+
+        " | Remaining "+fmt(after.remaining)+".","ok");
+    }else if(!v.payments.length){
+      const after=applyPendingAmounts(p,0,now);
+      touch();
+      msg("Moved back to pending. Status: "+after.status+
+        " | Remaining "+fmt(after.remaining)+".","ok");
+    }else{
+      msg("This payment is Paid through its payment history. Delete a payment from the history to move it back to pending.","info");
+    }
+  }
+}
+async function deletePendingPayment(id){
+  const p=(state.pendingPayments||[]).find(x=>x.id===id&&!x.deleted);
+  if(!p)return;
+  const v=pendingView(p);
+  if(!confirm("Delete this pending payment?\n\n"+(p.name||"")+" — "+
+    (v.department||"No Department")+" — Total "+fmt(v.total)+
+    " | Paid "+fmt(v.paid)+" | Remaining "+fmt(v.remaining)+
+    " | Status: "+v.status+
+    "\n\nIts bill picture will also be deleted. No income or expense entry or total will change."))return;
+  const bill=pendingBillFor(p);
+  p.deleted=true;p.updatedAt=Date.now();
+  if(pendEditId===id)resetPendingForm();
+  if(pendPayOpenId===id)pendPayOpenId=null;
+  touch();
+  msg("Pending payment deleted. No income or expense totals changed.","ok");
+  if(bill&&session)tombstoneExpenseBillDoc(bill,Date.now(),true).catch(()=>{});
+}
+async function sharePendingPayment(id){
+  const p=pendingPaymentsList().find(x=>x.id===id);
+  if(!p)return;
+  const bill=pendingBillFor(p);
+  if(bill)return shareExpenseBill(bill.id);
+  const text=pendingShareText(p)+"\n— CarePlus";
+  const title="Pending Payment — "+(p.name||"");
+  try{
+    if(navigator.share){
+      await navigator.share({title:title,text:text});
+      msg("Pending payment shared.","ok");
+      return "shared";
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError"){msg("Sharing cancelled.","info");return "cancelled"}
+  }
+  const slug=String(p.name||"pending").toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"pending";
+  return shareBlobFile(new Blob([text],{type:"text/plain;charset=utf-8"}),
+    "pending-payment-"+pendingView(p).billDate+"-"+slug+".txt",title,text);
 }
 function softDeleteExtra(listName,id,label){
   const item=(state[listName]||[]).find(x=>x.id===id);if(!item)return;
@@ -7905,7 +8650,38 @@ document.addEventListener("click",ev=>{
   else if(a==="cashDelete")softDeleteExtra("cashChecks",b.dataset.id,"Cash check");
   else if(a==="pendDone")setPendingDone(b.dataset.id,true);
   else if(a==="pendUndo")setPendingDone(b.dataset.id,false);
-  else if(a==="pendDelete")softDeleteExtra("pendingPayments",b.dataset.id,"Pending payment");
+  else if(a==="pendDelete")deletePendingPayment(b.dataset.id);
+  else if(a==="pendChip"){pendDeptFilter=b.dataset.dept||"";renderCashPending(entries())}
+  else if(a==="pendEdit")openPendingEdit(b.dataset.id);
+  else if(a==="pendShare")sharePendingPayment(b.dataset.id);
+  else if(a==="pendAddPayToggle"){
+    pendPayOpenId=pendPayOpenId===b.dataset.id?null:b.dataset.id;
+    renderCashPending(entries());
+  }
+  else if(a==="pendAddPaySave"){
+    const pid=b.dataset.id;
+    addPaymentToPending(pid,
+      ($("pendPayDate-"+pid)||{}).value||todayStr(),
+      ($("pendPayAmount-"+pid)||{}).value||"",
+      ($("pendPayNote-"+pid)||{}).value||"");
+  }
+  else if(a==="pendPayDelete"){
+    const rec=pendingPaymentsList().find(x=>x.id===b.dataset.id);
+    const entry=rec?pendingView(rec).payments.find(x=>x.id===b.dataset.pay):null;
+    if(entry&&confirm("Delete this payment from the history?\n\n"+
+      prettyDate(entry.dateEpochDay)+" — "+fmt(entry.amountPaisa)+
+      "\n\nPaid, remaining and status will be calculated again."))
+      deletePendingPaymentEntry(b.dataset.id,b.dataset.pay);
+  }
+  else if(a==="pendBillView"||a==="pendBillDownload"||
+          a==="pendBillPrint"){
+    const rec=pendingPaymentsList().find(x=>x.id===b.dataset.id);
+    const bill=rec?pendingBillFor(rec):null;
+    if(!bill){msg("Bill picture is not loaded yet. Tap Sync now, then try again.","info")}
+    else if(a==="pendBillView")openExpenseBill(bill.id);
+    else if(a==="pendBillDownload")downloadExpenseBill(bill.id);
+    else printExpenseBill(bill.id);
+  }
   else if(a==="monthReopen")setMonthClosed(b.dataset.month,false);
   else if(a==="expBillChip"){expBillDeptFilter=b.dataset.dept||"";renderExpenseBills()}
   else if(a==="expBillTypeChip"){expBillTypeFilter=b.dataset.type||"";renderExpenseBills()}
@@ -8502,7 +9278,7 @@ $("logoutBtn").onclick=()=>{
   deletedArchive={version:1,items:[],updatedAt:0};
   billIndex=new Set();billIndexLoaded=false;
   expenseBills=[];expenseBillsLoaded=false;expenseBillsError=null;
-  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";expBillSection="main";otherBillDeptFilter="";pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;otherBillRenderSig="";
+  expBillDeptFilter="";expBillTypeFilter="";pendingExpBillPhoto=null;pendingExpBillFile=null;pendingExpBillId=null;pendingExpBillEntryId=null;editingExpBillId=null;editingExpBillEntryId=null;pendingEditBillPhoto=null;pendingEditBillFile=null;pendingBill=null;pendingEntryBillFile=null;removeBillFlag=false;expBillFileCache=new Map();currentExpBillId=null;expBillRenderSig="";expBillSection="main";otherBillDeptFilter="";pendingOtherBillPhoto=null;pendingOtherBillFile=null;pendingOtherBillId=null;otherBillRenderSig="";pendDeptFilter="";pendingPendPhoto=null;pendingPendFile=null;pendingPendBillId=null;pendEditId=null;pendRemoveBillFlag=false;pendPayOpenId=null;pendRenderSig="";
   selectedDeptKey=null;selectedSummaryDay=null;deptTypeView=null;
   showAuth();
   msg(keepCache
@@ -8525,7 +9301,7 @@ function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
   ["dashboard","entries","departments","reports","charts","calculator","cash","bills","deleted"]
     .forEach(t=>{const el=$("tab-"+t);if(el)el.classList.toggle("hidden",t!==name)});
-  if(name==="bills"&&session&&!expenseBillsLoaded)loadExpenseBills();
+  if((name==="bills"||name==="cash")&&session&&!expenseBillsLoaded)loadExpenseBills();
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
@@ -8688,6 +9464,94 @@ $("dailyDate").value=todayStr();
   if($("closeMonthInput"))$("closeMonthInput").value=todayStr().slice(0,7);
   if($("cashSaveBtn"))$("cashSaveBtn").onclick=saveCashCheck;
   if($("pendAddBtn"))$("pendAddBtn").onclick=addPendingPayment;
+  if($("pendCancelEditBtn"))$("pendCancelEditBtn").onclick=()=>{
+    resetPendingForm();renderCashPending(entries());
+    msg("Editing cancelled. The form is ready for a new pending payment.","info");
+  };
+  if($("pendClearDueBtn"))$("pendClearDueBtn").onclick=()=>{
+    if($("pendDueDate"))$("pendDueDate").value="";
+    msg("Due date cleared. It is optional — no Overdue mark will show.","info");
+  };
+  ["pendAmount","pendPaid"].forEach(id=>{
+    if($(id))$(id).addEventListener("input",updatePendRemainingPreview);
+  });
+  if($("pendSearch"))$("pendSearch").addEventListener("input",
+    ()=>renderCashPending(entries()));
+  if($("pendBillFile"))$("pendBillFile").addEventListener("change",async()=>{
+    const file=$("pendBillFile").files&&$("pendBillFile").files[0];
+    if(!file)return;
+    $("pendBillPhotoStatus").textContent="Resizing picture…";
+    try{
+      pendingPendPhoto=await processBillFile(file,EXP_BILL_MAX_B64);
+      pendingPendFile=null;pendingPendBillId=null;pendRemoveBillFlag=false;
+      if($("pendBillDocFile"))$("pendBillDocFile").value="";
+      if($("pendBillDocStatus"))$("pendBillDocStatus").textContent="No bill file chosen.";
+      if($("pendBillRemoveDocBtn"))$("pendBillRemoveDocBtn").classList.add("hidden");
+      const img=$("pendBillPreview");
+      img.src=pendingPendPhoto.dataUrl;img.classList.remove("hidden");
+      $("pendBillPhotoStatus").textContent=
+        "Picture is ready ("+pendingPendPhoto.kb+" KB). Select department, then tap "+
+        (pendEditId?"Save Changes.":"Add Pending Payment.");
+      $("pendBillRemovePhotoBtn").classList.remove("hidden");
+    }catch(e){
+      pendingPendPhoto=null;$("pendBillFile").value="";
+      $("pendBillPhotoStatus").textContent=e.message;
+    }
+  });
+  if($("pendBillRemovePhotoBtn"))$("pendBillRemovePhotoBtn").onclick=()=>{
+    if(pendingPendPhoto){
+      pendingPendPhoto=null;pendingPendBillId=null;
+      if($("pendBillFile"))$("pendBillFile").value="";
+      $("pendBillPreview").classList.add("hidden");
+      $("pendBillPreview").removeAttribute("src");
+      $("pendBillRemovePhotoBtn").classList.add("hidden");
+      $("pendBillPhotoStatus").textContent="No bill picture chosen (optional).";
+    }else if(pendEditId){
+      pendRemoveBillFlag=true;
+      $("pendBillPreview").classList.add("hidden");
+      $("pendBillPreview").removeAttribute("src");
+      $("pendBillPhotoStatus").textContent=
+        "Bill picture will be removed when you tap Save Changes. The pending payment record will stay.";
+    }
+  };
+  if($("pendBillDocFile"))$("pendBillDocFile").addEventListener("change",()=>{
+    const file=$("pendBillDocFile").files&&$("pendBillDocFile").files[0];
+    if(!file)return;
+    if(file.size<=0){
+      pendingPendFile=null;$("pendBillDocFile").value="";
+      $("pendBillDocStatus").textContent="This file is empty. Please choose another file.";
+      return;
+    }
+    if(file.size>EXP_BILL_MAX_FILE_BYTES){
+      pendingPendFile=null;$("pendBillDocFile").value="";
+      $("pendBillDocStatus").textContent="This file is larger than 100 MB ("+
+        formatBillFileSize(file.size)+"). Please choose a file up to 100 MB.";
+      return;
+    }
+    pendingPendFile=file;pendingPendPhoto=null;pendingPendBillId=null;
+    pendRemoveBillFlag=false;
+    if($("pendBillFile"))$("pendBillFile").value="";
+    if($("pendBillPreview"))$("pendBillPreview").classList.add("hidden");
+    if($("pendBillPhotoStatus"))$("pendBillPhotoStatus").textContent=
+      "No bill picture chosen (optional).";
+    if($("pendBillRemovePhotoBtn"))$("pendBillRemovePhotoBtn").classList.add("hidden");
+    $("pendBillDocStatus").textContent="File is ready: "+file.name+" ("+
+      formatBillFileSize(file.size)+"). Select department, then tap "+
+      (pendEditId?"Save Changes.":"Add Pending Payment.");
+    $("pendBillRemoveDocBtn").classList.remove("hidden");
+  });
+  if($("pendBillRemoveDocBtn"))$("pendBillRemoveDocBtn").onclick=()=>{
+    if(pendingPendFile){
+      pendingPendFile=null;pendingPendBillId=null;
+      if($("pendBillDocFile"))$("pendBillDocFile").value="";
+      $("pendBillRemoveDocBtn").classList.add("hidden");
+      $("pendBillDocStatus").textContent="No bill file chosen.";
+    }else if(pendEditId){
+      pendRemoveBillFlag=true;
+      $("pendBillDocStatus").textContent=
+        "Bill file will be removed when you tap Save Changes. The pending payment record will stay.";
+    }
+  };
   if($("closeMonthBtn"))$("closeMonthBtn").onclick=()=>setMonthClosed($("closeMonthInput").value,true);
   ["cashDate","cashActual"].forEach(id=>{if($(id))$(id).addEventListener("input",()=>renderCashPending(entries()))});
   if($("expBillDate"))$("expBillDate").value=todayStr();
