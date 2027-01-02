@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v6.6 (Charts Royal Blue & Gold theme, Sample 1): the EXISTING Charts (Line Chart, Columns, Pie Chart, Histogram) are restyled in place — no new or duplicate chart section. White/light chart background, Income columns/bars/slices in a sky-blue to royal/navy-blue gradient, Expense in a light-gold to orange-gold gradient, Net Balance green (red when negative), a thick navy Income Trend line with an arrow head and white-ring dots on the Line and Columns charts, navy titles and gold-bordered totals. A clear Chart Shows selector (Income Only / Expense Only / Comparison — Income vs Expense vs Net Balance) and a Grouping selector (Daily / Weekly / Monthly, from the actual entries, existing department and period selection kept) are added to the same graph card. Legend/label text overlap and double-bold fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v77. Previous CarePlus Web v6.5 (Charts legend text overlap fix): selecting or hovering a Pie Chart legend row (or any chart legend/label) no longer makes its text double, overwritten or extra bold. The selected outline now applies only to chart shapes (bars, slices, points), never to text: chart text always has no stroke and no text-shadow, legend rows show a light background highlight when hovered/selected, and every chart legend/label uses normal bold (font-weight 700 maximum). The same fix covers Pie Chart (Income vs Expense vs Net Balance main view and the Department Income/Expense Share extra views, including the department comparison rows), Line Chart, Columns and Histogram legend, labels and axis rows. On the live page only one tooltip shows (the custom tooltip; the browser title is kept as an aria-label, and downloaded/printed SVG keeps its titles). Totals, amounts, percents and Balance Sheet unchanged. Previous CarePlus Web v6.4 (Charts Income vs Expense vs Net Balance Comparison): every Charts graph type (Line Chart, Columns, Pie Chart, Histogram) now shows the Income vs Expense vs Net Balance comparison clearly for the selected department(s) and period as the main/default view. Pie Chart main view has three slices — Income, Expense and Net Balance — each with its exact full amount and percent in the legend (a negative Net Balance is shown red as a loss with its exact negative amount; the slice size uses the amount without the minus sign); Department Income Share / Department Expense Share are kept as secondary views, so one department no longer shows only a single 100% share slice. Columns show Income, Expense and Net Balance columns for every department (negative Net Balance column below the axis in red). Line Chart with multiple departments adds a dotted Net Balance line per department (solid Income, dashed Expense). Histogram main view compares Daily Income, Expense and Net Balance amount ranges side by side (negative Net Balance loss ranges included); Daily Income / Daily Expense department ranges are kept as secondary views. Department comparison stays in every view and in the values table. Share / Print / Download carry the comparison with exact amounts. English UI only, noindex and no analytics unchanged, Balance Sheet unchanged. Previous CarePlus Web v6.3 (Pending Full-Paid Rule + Duplicate Bill Badge): if any bill may be a duplicate — same department, amount and date, or the same bill picture — both bills stay shown in their lists (Income/Expense/Other Bills and Pending Payments, checked across both) with a red Duplicate? badge and warning line giving the reason, and Edit/Delete options on both cards; saving a matching new bill first shows a confirm warning; nothing is auto-deleted, hidden or changed in any total.  Pending Payments is only for unpaid or partially paid bills. Adding a new pending payment whose paid amount equals the total amount (fully paid) is blocked with a clear English message to add that bill in Expense (To Pay) or Income (To Receive) with its bill picture, so a fully paid bill stays in Expense/Income only and no duplicate pending record or bill picture is created. A pending bill that becomes fully paid later through payments stays in Paid / Done with its payment history, and editing an existing Paid record still saves. Expense bills never create a pending copy. English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v6.7 (Line Chart Violet & Cyan theme, Sample 3): the EXISTING Line Chart is updated in place to Sample 3 — light lavender background, light violet vertical and horizontal grid lines, cumulative Income Trend thick violet line with arrow head, Expense Trend cyan line, Net Balance Trend orange dashed line, legend at the top-left inside the chart and boxed end labels with exact total amounts; Daily / Weekly / Monthly grouping from the actual entries, Income Only / Expense Only / Comparison buttons work on both Line and Columns. Columns, Pie and Histogram keep the Sample 1 Royal Blue & Gold theme. No new or duplicate chart section, legend/label overlap fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v78. Previous CarePlus Web v6.6 (Charts Royal Blue & Gold theme, Sample 1): the EXISTING Charts (Line Chart, Columns, Pie Chart, Histogram) are restyled in place — no new or duplicate chart section. White/light chart background, Income columns/bars/slices in a sky-blue to royal/navy-blue gradient, Expense in a light-gold to orange-gold gradient, Net Balance green (red when negative), a thick navy Income Trend line with an arrow head and white-ring dots on the Line and Columns charts, navy titles and gold-bordered totals. A clear Chart Shows selector (Income Only / Expense Only / Comparison — Income vs Expense vs Net Balance) and a Grouping selector (Daily / Weekly / Monthly, from the actual entries, existing department and period selection kept) are added to the same graph card. Legend/label text overlap and double-bold fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v77. Previous CarePlus Web v6.5 (Charts legend text overlap fix): selecting or hovering a Pie Chart legend row (or any chart legend/label) no longer makes its text double, overwritten or extra bold. The selected outline now applies only to chart shapes (bars, slices, points), never to text: chart text always has no stroke and no text-shadow, legend rows show a light background highlight when hovered/selected, and every chart legend/label uses normal bold (font-weight 700 maximum). The same fix covers Pie Chart (Income vs Expense vs Net Balance main view and the Department Income/Expense Share extra views, including the department comparison rows), Line Chart, Columns and Histogram legend, labels and axis rows. On the live page only one tooltip shows (the custom tooltip; the browser title is kept as an aria-label, and downloaded/printed SVG keeps its titles). Totals, amounts, percents and Balance Sheet unchanged. Previous CarePlus Web v6.4 (Charts Income vs Expense vs Net Balance Comparison): every Charts graph type (Line Chart, Columns, Pie Chart, Histogram) now shows the Income vs Expense vs Net Balance comparison clearly for the selected department(s) and period as the main/default view. Pie Chart main view has three slices — Income, Expense and Net Balance — each with its exact full amount and percent in the legend (a negative Net Balance is shown red as a loss with its exact negative amount; the slice size uses the amount without the minus sign); Department Income Share / Department Expense Share are kept as secondary views, so one department no longer shows only a single 100% share slice. Columns show Income, Expense and Net Balance columns for every department (negative Net Balance column below the axis in red). Line Chart with multiple departments adds a dotted Net Balance line per department (solid Income, dashed Expense). Histogram main view compares Daily Income, Expense and Net Balance amount ranges side by side (negative Net Balance loss ranges included); Daily Income / Daily Expense department ranges are kept as secondary views. Department comparison stays in every view and in the values table. Share / Print / Download carry the comparison with exact amounts. English UI only, noindex and no analytics unchanged, Balance Sheet unchanged. Previous CarePlus Web v6.3 (Pending Full-Paid Rule + Duplicate Bill Badge): if any bill may be a duplicate — same department, amount and date, or the same bill picture — both bills stay shown in their lists (Income/Expense/Other Bills and Pending Payments, checked across both) with a red Duplicate? badge and warning line giving the reason, and Edit/Delete options on both cards; saving a matching new bill first shows a confirm warning; nothing is auto-deleted, hidden or changed in any total.  Pending Payments is only for unpaid or partially paid bills. Adding a new pending payment whose paid amount equals the total amount (fully paid) is blocked with a clear English message to add that bill in Expense (To Pay) or Income (To Receive) with its bill picture, so a fully paid bill stays in Expense/Income only and no duplicate pending record or bill picture is created. A pending bill that becomes fully paid later through payments stays in Paid / Done with its payment history, and editing an existing Paid record still saves. Expense bills never create a pending copy. English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -215,7 +215,8 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 @keyframes cgDrawDashed{0%{stroke-dasharray:100;stroke-dashoffset:100}99%{stroke-dasharray:100;stroke-dashoffset:0}100%{stroke-dasharray:1.6 1.1;stroke-dashoffset:0}}
 @keyframes cgFade{to{opacity:1}}
 .cgTrendArrow{opacity:0;animation:cgFade .5s ease 1s forwards}
-@media (prefers-reduced-motion:reduce){.cgLinePath,.cgDashed{animation:none;stroke-dashoffset:0}.cgDashed{stroke-dasharray:7 5}.cgAreaPath,.cgTrendArrow{animation:none;opacity:1}}
+.cgNetTrend{opacity:0;animation:cgFade .9s ease .3s forwards}
+@media (prefers-reduced-motion:reduce){.cgLinePath,.cgDashed{animation:none;stroke-dashoffset:0}.cgDashed{stroke-dasharray:7 5}.cgAreaPath,.cgTrendArrow,.cgNetTrend{animation:none;opacity:1}}
 .liveClock{font-size:15px;font-weight:800;letter-spacing:.3px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .entryError{background:#fde8e7;color:#7a1712;border:1px solid #f3b8b3;padding:10px 12px;border-radius:10px;margin:14px 0 0;font-weight:700}
 .entrySaved{background:#e2f3e8;color:#14532d;border:1px solid #a9d8ba;padding:10px 12px;border-radius:10px;margin:14px 0 0;font-weight:700}
@@ -7022,7 +7023,7 @@ function chartGraphData(all,selected,range,compareMode,grouping){
 function chartNiceMax(v){
   if(!(v>0))return 10000;
   const pow=Math.pow(10,Math.floor(Math.log10(v)));
-  for(const m of[1,2,2.5,5,10])if(v<=m*pow)return m*pow;
+  for(const m of[1,1.5,2,2.5,3,4,5,7.5,10])if(v<=m*pow)return m*pow;
   return 10*pow;
 }
 function chartGraphDetailHtml(d,key){
@@ -7310,24 +7311,59 @@ function chartSmoothPath(pts){
   }
   return out;
 }
+/* ---------- Line chart (Sample 3 Violet & Cyan, cumulative trend) --
+   The EXISTING Line Chart updated in place: light lavender
+   background with light violet vertical + horizontal grid lines,
+   Income Trend thick violet line with arrow head, Expense Trend
+   cyan line, Net Balance Trend orange dashed line, legend at the
+   top-left inside the chart and boxed end labels with the exact
+   total amounts. Lines are cumulative (running total) from the
+   actual Daily / Weekly / Monthly entries, so the last point of
+   each line is the exact period total. Income Only / Expense Only /
+   Comparison buttons select which trend lines show. Hand-built SVG,
+   no CDN, English UI, full amounts. */
+const CHART_LINE_THEME={bg:"#f3f0ff",plot:"#ece7ff",grid:"#c4b5fd",
+  gridSoft:"#ddd6fe",ink:"#2e1065",income:"#7c3aed",expense:"#06b6d4",
+  net:"#f59e0b"};
+const CHART_LINE_DEPT_COLORS=["#7c3aed","#06b6d4","#f59e0b","#a855f7",
+  "#0891b2","#ea580c","#6d28d9","#22d3ee","#9333ea","#0e7490",
+  "#d97706","#8b5cf6"];
+function chartCumulative(buckets){
+  let inc=0,exp=0;
+  return (buckets||[]).map(b=>{
+    inc+=b.inc||0;exp+=b.exp||0;
+    return{inc,exp,net:inc-exp};
+  });
+}
 function chartLineLayout(buckets,maxRaw,minRaw){
-  const slot=58,left=118,right=30,top=64,bottom=78,height=440;
-  const width=Math.max(680,left+right+buckets.length*slot);
+  const slot=58,left=118,right=212,top=54,bottom=78,height=460;
+  const width=Math.max(860,left+right+buckets.length*slot);
   const plotW=width-left-right,plotH=height-top-bottom;
   const maxV=chartNiceMax(Math.max(0,maxRaw));
   const minV=minRaw<0?-chartNiceMax(-minRaw):0;
   const x=i=>buckets.length===1?left+plotW/2
     :left+26+(plotW-52)*i/(buckets.length-1);
   const y=v=>top+plotH*(maxV-v)/(maxV-minV);
-  let grid=chartPlotBg(width,height);
+  let grid='<rect x="0" y="0" width="'+width+'" height="'+height+
+    '" fill="'+CHART_LINE_THEME.bg+'"/>'+
+    '<rect x="'+left+'" y="'+top+'" width="'+plotW+'" height="'+plotH+
+    '" fill="'+CHART_LINE_THEME.plot+'" stroke="'+CHART_LINE_THEME.grid+
+    '" stroke-width="1.5"/>';
+  const vStep=Math.max(1,Math.ceil(buckets.length/40));
+  buckets.forEach((b,i)=>{
+    if(i%vStep!==0&&i!==buckets.length-1)return;
+    grid+='<line x1="'+x(i).toFixed(1)+'" y1="'+top+'" x2="'+
+      x(i).toFixed(1)+'" y2="'+(top+plotH)+'" stroke="'+
+      CHART_LINE_THEME.gridSoft+'" stroke-width="1"/>';
+  });
   for(let g=0;g<=4;g++){
     const v=minV+(maxV-minV)*g/4,gy=y(v);
     grid+='<line x1="'+left+'" y1="'+gy.toFixed(1)+'" x2="'+(width-right)+
-      '" y2="'+gy.toFixed(1)+'" stroke="'+(v===0?"#0b2a5b":"#dbe5f2")+
-      '" stroke-width="'+(v===0?2:1)+'"'+
-      (v===0?"":' stroke-dasharray="5 5"')+'/>'+
+      '" y2="'+gy.toFixed(1)+'" stroke="'+
+      (v===0?"#7c3aed":CHART_LINE_THEME.grid)+'" stroke-width="'+
+      (v===0?2:1)+'"/>'+
       '<text x="'+(left-8)+'" y="'+(gy+4).toFixed(1)+
-      '" text-anchor="end" font-size="12" fill="#44546a">'+
+      '" text-anchor="end" font-size="12" fill="'+CHART_LINE_THEME.ink+'">'+
       esc(fmt(Math.round(v)))+"</text>";
   }
   let labels="";
@@ -7335,7 +7371,7 @@ function chartLineLayout(buckets,maxRaw,minRaw){
     labels+='<text transform="rotate(-35 '+x(i).toFixed(1)+" "+
       (height-bottom+18)+')" x="'+x(i).toFixed(1)+'" y="'+
       (height-bottom+18)+'" text-anchor="end" font-size="12" '+
-      'fill="#0b2a5b">'+esc(b.label)+"</text>";
+      'fill="'+CHART_LINE_THEME.ink+'">'+esc(b.label)+"</text>";
   });
   return{width,height,left,right,top,bottom,maxV,minV,x,y,y0:y(0),grid,labels};
 }
@@ -7354,14 +7390,14 @@ function chartLineAreaDef(id,color,topOpacity){
 function chartLinePoints(buckets,lay,valueOf,color,detailKeyOf,titleOf,radius){
   let out="";
   buckets.forEach((b,i)=>{
-    const cx=lay.x(i),cy=lay.y(valueOf(b)),key=detailKeyOf(i);
+    const cx=lay.x(i),cy=lay.y(valueOf(b,i)),key=detailKeyOf(i);
     out+='<circle class="cgHalo" data-chart-detail="'+esc(key)+'" cx="'+
       cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="11" fill="'+color+
       '" opacity="0.16"/>'+
       '<circle class="cgBar cgPoint" data-chart-detail="'+esc(key)+
       '" tabindex="0" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+
       '" r="'+radius+'" fill="'+color+'" stroke="#fff" stroke-width="2">'+
-      "<title>"+esc(titleOf(b))+"</title></circle>";
+      "<title>"+esc(titleOf(b,i))+"</title></circle>";
   });
   return out;
 }
@@ -7381,15 +7417,65 @@ function chartAvgLineSvg(lay,value,color,label,alignRight){
     color+'">'+
     esc(label)+"</text>";
 }
+function chartLineLegendSvg(entries,lay){
+  /* Legend box at the top-left inside the chart (Sample 3). */
+  if(!entries.length||entries.length>8)return "";
+  const w=Math.ceil(Math.max(...entries.map(e=>e.label.length))*7.4)+58;
+  const h=entries.length*24+14,x=lay.left+10,y=lay.top+10;
+  let out='<g class="cgLineLegend"><rect x="'+x+'" y="'+y+'" width="'+w+
+    '" height="'+h+'" rx="8" fill="#ffffff" fill-opacity="0.88" stroke="'+
+    CHART_LINE_THEME.grid+'" stroke-width="1.5"/>';
+  entries.forEach((e,i)=>{
+    const ly=y+22+i*24;
+    out+='<line x1="'+(x+10)+'" y1="'+(ly-4)+'" x2="'+(x+38)+'" y2="'+
+      (ly-4)+'" stroke="'+e.color+'" stroke-width="'+(e.width||4)+
+      '" stroke-linecap="round"'+(e.dashed?' stroke-dasharray="6 4"':"")+'/>'+
+      '<circle cx="'+(x+24)+'" cy="'+(ly-4)+'" r="3.5" fill="'+e.color+
+      '" stroke="#ffffff" stroke-width="1.5"/>'+
+      '<text x="'+(x+46)+'" y="'+ly+'" font-size="13" font-weight="700" '+
+      'fill="'+CHART_LINE_THEME.ink+'">'+esc(e.label)+"</text>";
+  });
+  return out+"</g>";
+}
+function chartLineEndLabels(items,lay){
+  /* Boxed end labels with exact amounts at the right of the last
+     point (Sample 3), de-overlapped vertically. */
+  if(!items.length)return "";
+  const sorted=items.map(it=>({...it})).sort((a,b)=>a.y-b.y);
+  const minY=lay.top+13,maxY=lay.height-lay.bottom-13;
+  sorted.forEach((it,i)=>{
+    it.y=Math.max(minY,Math.min(maxY,it.y));
+    if(i>0)it.y=Math.max(it.y,sorted[i-1].y+28);
+  });
+  for(let i=sorted.length-1;i>=0;i--){
+    sorted[i].y=Math.min(sorted[i].y,maxY-(sorted.length-1-i)*28);
+    if(i>0)sorted[i-1].y=Math.min(sorted[i-1].y,sorted[i].y-28);
+  }
+  const x=lay.width-lay.right+16;
+  return sorted.map(it=>{
+    const w=Math.ceil(it.label.length*7.3)+18;
+    return '<g class="cgEndLabel"><rect x="'+x+'" y="'+(it.y-13)+
+      '" width="'+w+'" height="26" rx="7" fill="#ffffff" stroke="'+
+      it.color+'" stroke-width="1.8"/>'+
+      '<text x="'+(x+9)+'" y="'+(it.y+5)+'" font-size="13" '+
+      'font-weight="700" fill="'+it.color+'">'+esc(it.label)+
+      "</text></g>";
+  }).join("");
+}
 function chartMarkersSvg(buckets,geom){
   /* geom: {x(i), y(v), top, bottomY, left, rightX, detailKeyOf(i),
-     namePrefix} — Best/Worst Day badges + red warning triangles. */
+     namePrefix, unit, yNet(i), yExp(i)} — Best/Worst badges + red
+     warning triangles. yNet/yExp let the cumulative Line Chart
+     place markers on the cumulative lines while titles keep the
+     exact bucket amounts. */
   let out="";
   const clampX=(cx,half)=>Math.max(geom.left+half,
     Math.min(geom.rightX-half,cx));
+  const yNet=geom.yNet||(i=>geom.y(buckets[i].net));
+  const yExp=geom.yExp||(i=>geom.y(buckets[i].exp));
   for(const i of chartWarningBuckets(buckets)){
     const b=buckets[i],cx=geom.x(i);
-    const ty=Math.max(geom.top+2,geom.y(b.exp)-24);
+    const ty=Math.max(geom.top+2,yExp(i)-24);
     out+='<g class="cgWarnMarker" data-chart-detail="'+
       esc(geom.detailKeyOf(i))+'" tabindex="0"><title>Warning: '+
       "Expense more than Income — "+esc(geom.namePrefix)+
@@ -7407,7 +7493,7 @@ function chartMarkersSvg(buckets,geom){
   const badge=(item,label,cls,color,above)=>{
     if(!item)return "";
     const b=item.bucket,cx=clampX(geom.x(item.index),52);
-    let by=above?geom.y(b.net)-46:geom.y(b.net)+26;
+    let by=above?yNet(item.index)-46:yNet(item.index)+26;
     by=Math.max(geom.top+2,Math.min(geom.bottomY-24,by));
     return '<g class="'+cls+'" data-chart-detail="'+
       esc(geom.detailKeyOf(item.index))+'" tabindex="0"><title>'+
@@ -7426,102 +7512,100 @@ function chartMarkersSvg(buckets,geom){
   out+=badge(bw.worst,"Worst "+unitName,"cgWorstMarker","#b3261e",false);
   return out;
 }
-function chartMarkerLegendHtml(d){
+function chartMarkerLegendHtml(d,hideAverage){
   const unitName=d&&d.bucketKind==="week"?"Week"
     :d&&d.bucketKind==="month"?"Month":"Day";
   return '<span><span class="chartLegendDot" style="background:#2e7d32"></span>\u2605 Best '+unitName+'</span>'+
     '<span><span class="chartLegendDot" style="background:#b3261e"></span>Worst '+unitName+'</span>'+
     '<span style="color:#b3261e;font-weight:700">\u25B2! Expense more than Income warning</span>'+
-    '<span class="small muted">Dotted line = '+chartGroupingLabel(d?d.grouping:"daily")+' Average</span>';
+    (hideAverage
+      ?'<span class="small muted">Lines are cumulative (running total) from the actual entries</span>'
+      :'<span class="small muted">Dotted line = '+chartGroupingLabel(d?d.grouping:"daily")+' Average</span>');
+}
+function chartTrendLines(){
+  const all=[
+    {field:"inc",label:"Income Trend",short:"Income",
+     color:CHART_LINE_THEME.income,grad:"cgAreaInc",delay:"0s",width:5},
+    {field:"exp",label:"Expense Trend",short:"Expense",
+     color:CHART_LINE_THEME.expense,grad:"cgAreaExp",delay:".15s",width:4},
+    {field:"net",label:"Net Balance Trend",short:"Net Balance",
+     color:CHART_LINE_THEME.net,grad:"cgAreaNet",delay:".3s",width:3.5,
+     dashed:true}];
+  return chartGraphSeriesKind==="income"?all.slice(0,1)
+    :chartGraphSeriesKind==="expense"?all.slice(1,2):all;
 }
 function chartLineSeriesSvg(d){
-  const buckets=d.series;
+  const buckets=d.series,cum=chartCumulative(buckets);
   const lay=chartLineLayout(buckets,
-    Math.max(0,chartBucketAverage(d,"inc").value,
-      chartBucketAverage(d,"exp").value,
-      ...buckets.map(b=>Math.max(b.inc,b.exp,b.net))),
-    Math.min(0,...buckets.map(b=>b.net)));
-  const allLines=[
-    {field:"inc",label:"Income",color:CHART_THEME.incLine,grad:"cgAreaInc",delay:"0s",width:5},
-    {field:"exp",label:"Expense",color:CHART_THEME.expLine,grad:"cgAreaExp",delay:".15s",width:3.5},
-    {field:"net",label:"Net Balance",color:CHART_THEME.net,grad:"cgAreaNet",delay:".3s",width:3}];
-  const lines=chartGraphSeriesKind==="income"?allLines.slice(0,1)
-    :chartGraphSeriesKind==="expense"?allLines.slice(1,2):allLines;
+    Math.max(0,...cum.map(c=>Math.max(c.inc,c.exp,c.net))),
+    Math.min(0,...cum.map(c=>c.net)));
+  const lines=chartTrendLines();
   let out='<div class="chartSvgWrap"><svg width="'+lay.width+'" height="'+
     lay.height+'" viewBox="0 0 '+lay.width+" "+lay.height+
-    '" role="img" aria-label="Income, Expense and Net Balance line chart for '+
+    '" role="img" aria-label="Cumulative Income, Expense and Net Balance trend line chart for '+
     esc(d.selectedNames?d.selectedNames[0]:"")+", "+esc(d.range.label)+'">'+
-    "<defs>"+lines.map(l=>chartLineAreaDef(l.grad,l.color,"0.30")).join("")+
+    "<defs>"+lines.map(l=>chartLineAreaDef(l.grad,l.color,"0.20")).join("")+
     chartLineGlowDef()+"</defs>"+lay.grid;
   for(const l of lines){
-    const pts=buckets.map((b,i)=>[lay.x(i),lay.y(b[l.field])]);
-    if(buckets.length>1)
+    const pts=buckets.map((b,i)=>[lay.x(i),lay.y(cum[i][l.field])]);
+    if(buckets.length>1&&l.field!=="net")
       out+='<path class="cgAreaPath" d="'+chartSmoothPath(pts)+
         " L"+lay.x(buckets.length-1).toFixed(1)+" "+lay.y0.toFixed(1)+
         " L"+lay.x(0).toFixed(1)+" "+lay.y0.toFixed(1)+
         ' Z" fill="url(#'+l.grad+')"/>';
-    out+='<path class="cgLinePath" pathLength="100" d="'+
-      chartSmoothPath(pts)+'" fill="none" stroke="'+l.color+
-      '" stroke-width="'+l.width+'" stroke-linecap="round" stroke-linejoin="round" '+
-      'filter="url(#cgGlow)" style="animation-delay:'+l.delay+'"/>';
-    /* Thick trend line arrow head (Sample 1) on Income, and on
-       Expense when Expense Only is selected. */
+    out+=l.dashed
+      ?'<path class="cgNetTrend" d="'+chartSmoothPath(pts)+
+        '" fill="none" stroke="'+l.color+'" stroke-width="'+l.width+
+        '" stroke-dasharray="8 6" stroke-linecap="round" '+
+        'stroke-linejoin="round"/>'
+      :'<path class="cgLinePath" pathLength="100" d="'+
+        chartSmoothPath(pts)+'" fill="none" stroke="'+l.color+
+        '" stroke-width="'+l.width+'" stroke-linecap="round" '+
+        'stroke-linejoin="round" filter="url(#cgGlow)" '+
+        'style="animation-delay:'+l.delay+'"/>';
     if(l.field==="inc"||chartGraphSeriesKind==="expense")
-      out+=chartTrendArrowHead(pts,l.color,19);
+      out+=chartTrendArrowHead(pts,l.color,20);
   }
   for(const l of lines)
-    out+=chartLinePoints(buckets,lay,b=>b[l.field],l.color,
+    out+=chartLinePoints(buckets,lay,(b,i)=>cum[i][l.field],l.color,
       i=>"bucket:"+i,
-      b=>b.fullLabel+" — Income "+fmt(b.inc)+", Expense "+fmt(b.exp)+
-        ", Net Balance "+fmt(b.net),5);
-  for(const l of lines){
-    let peak=0;buckets.forEach((b,i)=>{
-      if(b[l.field]>buckets[peak][l.field])peak=i});
-    if(buckets.length&&buckets[peak][l.field]>0){
-      const px=lay.x(peak),py=lay.y(buckets[peak][l.field]);
-      const anchor=px<lay.left+95?"start"
-        :(px>lay.width-lay.right-95?"end":"middle");
-      out+='<text x="'+px.toFixed(1)+'" y="'+
-        (py-16<24?py+28:py-16).toFixed(1)+'" text-anchor="'+anchor+
-        '" font-size="13" font-weight="700" fill="'+l.color+'">'+
-        esc(l.label+" "+fmt(buckets[peak][l.field]))+"</text>";
-    }
-  }
-  if(chartGraphSeriesKind!=="expense"){
-    const av=chartBucketAverage(d,"inc");
-    out+=chartAvgLineSvg(lay,av.value,"#1e88e5",av.label);
-  }
-  if(chartGraphSeriesKind!=="income"){
-    const av=chartBucketAverage(d,"exp");
-    out+=chartAvgLineSvg(lay,av.value,"#b85c00",av.label,true);
-  }
+      (b,i)=>b.fullLabel+" — Income "+fmt(b.inc)+
+        " (Cumulative "+fmt(cum[i].inc)+"), Expense "+fmt(b.exp)+
+        " (Cumulative "+fmt(cum[i].exp)+"), Net Balance "+fmt(b.net)+
+        " (Cumulative "+fmt(cum[i].net)+")",4.5);
   out+=chartMarkersSvg(buckets,{x:lay.x,y:lay.y,top:6,
     bottomY:lay.height-lay.bottom,left:lay.left,
     rightX:lay.width-lay.right,detailKeyOf:i=>"bucket:"+i,
-    namePrefix:"",unit:d.bucketKind});
+    namePrefix:"",unit:d.bucketKind,
+    yNet:i=>lay.y(cum[i].net),yExp:i=>lay.y(cum[i].exp)});
+  out+=chartLineLegendSvg(lines.map(l=>({label:l.label,color:l.color,
+    dashed:!!l.dashed,width:l.width})),lay);
+  if(buckets.length)out+=chartLineEndLabels(lines.map(l=>({
+    label:l.short+" "+fmt(cum[cum.length-1][l.field]),color:l.color,
+    y:lay.y(cum[cum.length-1][l.field])})),lay);
   return out+lay.labels+"</svg></div>";
 }
 function chartLineCompareSvg(d){
   const buckets=d.series,rows=d.deptSeries||[];
+  const rowCum=rows.map(r=>chartCumulative(r.buckets));
   let maxRaw=0,minRaw=0;
-  for(const r of rows)for(const b of r.buckets){
-    maxRaw=Math.max(maxRaw,b.inc,b.exp,b.net);
-    minRaw=Math.min(minRaw,b.net);
+  for(const cum of rowCum)for(const c of cum){
+    maxRaw=Math.max(maxRaw,c.inc,c.exp,c.net);
+    minRaw=Math.min(minRaw,c.net);
   }
-  const lay=chartLineLayout(buckets,
-    Math.max(maxRaw,chartBucketAverage(d,"inc").value),minRaw);
+  const lay=chartLineLayout(buckets,maxRaw,minRaw);
+  const colorOf=i=>CHART_LINE_DEPT_COLORS[i%CHART_LINE_DEPT_COLORS.length];
   let out='<div class="chartSvgWrap"><svg width="'+lay.width+'" height="'+
     lay.height+'" viewBox="0 0 '+lay.width+" "+lay.height+
-    '" role="img" aria-label="Department Income, Expense and Net Balance line chart, '+
+    '" role="img" aria-label="Department cumulative Income, Expense and Net Balance trend line chart, '+
     esc(d.range.label)+'"><defs>'+
-    rows.map((r,i)=>chartLineAreaDef("cgAreaDept"+i,
-      CHART_LINE_COLORS[i%CHART_LINE_COLORS.length],"0.20")).join("")+
+    rows.map((r,i)=>chartLineAreaDef("cgAreaDept"+i,colorOf(i),"0.14")).join("")+
     chartLineGlowDef()+"</defs>"+lay.grid;
   rows.forEach((r,i)=>{
-    const color=CHART_LINE_COLORS[i%CHART_LINE_COLORS.length];
-    const incPts=r.buckets.map((b,j)=>[lay.x(j),lay.y(b.inc)]);
-    const expPts=r.buckets.map((b,j)=>[lay.x(j),lay.y(b.exp)]);
-    const netPts=r.buckets.map((b,j)=>[lay.x(j),lay.y(b.net)]);
+    const color=colorOf(i),cum=rowCum[i];
+    const incPts=r.buckets.map((b,j)=>[lay.x(j),lay.y(cum[j].inc)]);
+    const expPts=r.buckets.map((b,j)=>[lay.x(j),lay.y(cum[j].exp)]);
+    const netPts=r.buckets.map((b,j)=>[lay.x(j),lay.y(cum[j].net)]);
     if(rows.length<=3&&buckets.length>1&&chartGraphSeriesKind!=="expense")
       out+='<path class="cgAreaPath" d="'+chartSmoothPath(incPts)+
         " L"+lay.x(buckets.length-1).toFixed(1)+" "+lay.y0.toFixed(1)+
@@ -7531,125 +7615,141 @@ function chartLineCompareSvg(d){
       out+='<path class="cgLinePath cgDashed" pathLength="100" '+
         'stroke-dasharray="1.6 1.1" d="'+
         chartSmoothPath(expPts)+'" fill="none" stroke="'+color+
-        '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" '+
-        'opacity="0.8" style="animation-delay:'+(i*0.08)+'s"/>';
-    if(chartGraphSeriesKind==="comparison")
-      out+='<path class="cgLinePath cgDotted cgNetLine" pathLength="100" '+
-        'stroke-dasharray="0.2 1.4" d="'+
-        chartSmoothPath(netPts)+'" fill="none" stroke="'+color+
         '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" '+
-        'opacity="0.95" style="animation-delay:'+(i*0.08)+'s"/>';
+        'opacity="0.85" style="animation-delay:'+(i*0.08)+'s"/>';
+    if(chartGraphSeriesKind==="comparison")
+      out+='<path class="cgNetTrend" d="'+chartSmoothPath(netPts)+
+        '" fill="none" stroke="'+color+'" stroke-width="3" '+
+        'stroke-dasharray="2 7" stroke-linecap="round" '+
+        'stroke-linejoin="round" opacity="0.95"/>';
     if(chartGraphSeriesKind!=="expense")
       out+='<path class="cgLinePath" pathLength="100" d="'+
         chartSmoothPath(incPts)+'" fill="none" stroke="'+color+
-        '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" '+
+        '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" '+
         'filter="url(#cgGlow)" style="animation-delay:'+(i*0.08)+'s"/>'+
-        chartTrendArrowHead(incPts,color,15);
+        chartTrendArrowHead(incPts,color,16);
     if(chartGraphSeriesKind==="expense")
-      out+=chartTrendArrowHead(expPts,color,15);
+      out+=chartTrendArrowHead(expPts,color,16);
   });
   rows.forEach((r,i)=>{
-    const color=CHART_LINE_COLORS[i%CHART_LINE_COLORS.length];
-    const title=b=>r.name+" — "+b.fullLabel+" — Income "+fmt(b.inc)+
-      ", Expense "+fmt(b.exp)+", Net Balance "+fmt(b.net);
+    const color=colorOf(i),cum=rowCum[i];
+    const title=(b,j)=>r.name+" — "+b.fullLabel+" — Income "+fmt(b.inc)+
+      " (Cumulative "+fmt(cum[j].inc)+"), Expense "+fmt(b.exp)+
+      " (Cumulative "+fmt(cum[j].exp)+"), Net Balance "+fmt(b.net)+
+      " (Cumulative "+fmt(cum[j].net)+")";
     if(chartGraphSeriesKind!=="income")
-      out+=chartLinePoints(r.buckets,lay,b=>b.exp,color,
+      out+=chartLinePoints(r.buckets,lay,(b,j)=>cum[j].exp,color,
         j=>"deptbucket:"+r.name+":"+j,title,3.5);
     if(chartGraphSeriesKind==="comparison")
-      out+=chartLinePoints(r.buckets,lay,b=>b.net,color,
+      out+=chartLinePoints(r.buckets,lay,(b,j)=>cum[j].net,color,
         j=>"deptbucket:"+r.name+":"+j,title,4);
     if(chartGraphSeriesKind!=="expense")
-      out+=chartLinePoints(r.buckets,lay,b=>b.inc,color,
-        j=>"deptbucket:"+r.name+":"+j,title,5);
+      out+=chartLinePoints(r.buckets,lay,(b,j)=>cum[j].inc,color,
+        j=>"deptbucket:"+r.name+":"+j,title,4.5);
   });
-  if(chartGraphSeriesKind!=="expense"){
-    const av=chartBucketAverage(d,"inc");
-    out+=chartAvgLineSvg(lay,av.value,"#0b2a5b",
-      av.label.replace("Average Income",
-        "Average Income (all selected departments)"));
-  }
+  const allCum=chartCumulative(buckets);
   out+=chartMarkersSvg(buckets,{x:lay.x,y:lay.y,top:6,
     bottomY:lay.height-lay.bottom,left:lay.left,
     rightX:lay.width-lay.right,detailKeyOf:i=>"bucket:"+i,
-    namePrefix:"All selected departments — ",unit:d.bucketKind});
+    namePrefix:"All selected departments — ",unit:d.bucketKind,
+    yNet:i=>lay.y(allCum[i].net),yExp:i=>lay.y(allCum[i].exp)});
+  out+=chartLineLegendSvg(rows.map((r,i)=>({label:r.name,
+    color:colorOf(i),width:4})),lay);
+  if(buckets.length&&rows.length<=8){
+    const field=chartGraphSeriesKind==="expense"?"exp":"inc";
+    const word=field==="exp"?"Expense":"Income";
+    out+=chartLineEndLabels(rows.map((r,i)=>({
+      label:r.name+" "+word+" "+fmt(rowCum[i][rowCum[i].length-1][field]),
+      color:colorOf(i),
+      y:lay.y(rowCum[i][rowCum[i].length-1][field])})),lay);
+  }
   return out+lay.labels+"</svg></div>";
 }
 function chartComparePeriodSvg(d){
   const buckets=d.series,prev=d.compare?d.compare.prevSeries:[];
-  let maxRaw=Math.max(0,chartBucketAverage(d,"inc").value),minRaw=0;
-  for(const b of buckets){
-    maxRaw=Math.max(maxRaw,b.inc,b.exp,b.net);
-    minRaw=Math.min(minRaw,b.net);
-  }
-  for(const b of prev)if(b){
-    maxRaw=Math.max(maxRaw,b.inc,b.exp,b.net);
-    minRaw=Math.min(minRaw,b.net);
+  const cum=chartCumulative(buckets);
+  const prevBuckets=prev.map(b=>b||{inc:0,exp:0,net:0,fullLabel:""});
+  const prevCum=chartCumulative(prevBuckets);
+  let maxRaw=0,minRaw=0;
+  for(const c of cum.concat(prevCum)){
+    maxRaw=Math.max(maxRaw,c.inc,c.exp,c.net);
+    minRaw=Math.min(minRaw,c.net);
   }
   const lay=chartLineLayout(buckets,maxRaw,minRaw);
-  const allLines=[
-    {field:"inc",label:"Income",color:CHART_THEME.incLine,grad:"cgAreaInc",delay:"0s",width:5},
-    {field:"exp",label:"Expense",color:CHART_THEME.expLine,grad:"cgAreaExp",delay:".15s",width:3.5},
-    {field:"net",label:"Net Balance",color:CHART_THEME.net,grad:"cgAreaNet",delay:".3s",width:3}];
-  const lines=chartGraphSeriesKind==="income"?allLines.slice(0,1)
-    :chartGraphSeriesKind==="expense"?allLines.slice(1,2):allLines;
+  const lines=chartTrendLines();
   let out='<div class="chartSvgWrap"><svg width="'+lay.width+'" height="'+
     lay.height+'" viewBox="0 0 '+lay.width+" "+lay.height+
-    '" role="img" aria-label="Comparison line chart, '+
+    '" role="img" aria-label="Cumulative comparison trend line chart, '+
     esc(d.range.label)+" solid lines versus "+
     esc(d.compare?d.compare.label:"previous period")+' dashed lines">'+
-    "<defs>"+lines.map(l=>chartLineAreaDef(l.grad,l.color,"0.26")).join("")+
+    "<defs>"+lines.map(l=>chartLineAreaDef(l.grad,l.color,"0.16")).join("")+
     chartLineGlowDef()+"</defs>"+lay.grid;
-  const ptsOf=(rows,field)=>{
-    const pts=[];
-    rows.forEach((b,i)=>{if(b)pts.push([lay.x(i),lay.y(b[field])])});
-    return pts;
-  };
   for(const l of lines){
-    const prevPts=ptsOf(prev,l.field);
+    const prevPts=[];
+    prev.forEach((b,i)=>{if(b)prevPts.push([lay.x(i),lay.y(prevCum[i][l.field])])});
     if(prevPts.length)
       out+='<path class="cgLinePath cgDashed cgPrevLine" pathLength="100" '+
         'stroke-dasharray="1.6 1.1" d="'+chartSmoothPath(prevPts)+
         '" fill="none" stroke="'+l.color+'" stroke-width="2.5" '+
-        'stroke-linecap="round" stroke-linejoin="round" opacity="0.75" '+
+        'stroke-linecap="round" stroke-linejoin="round" opacity="0.65" '+
         'style="animation-delay:'+l.delay+'"/>';
-    const pts=buckets.map((b,i)=>[lay.x(i),lay.y(b[l.field])]);
-    if(buckets.length>1)
+    const pts=buckets.map((b,i)=>[lay.x(i),lay.y(cum[i][l.field])]);
+    if(buckets.length>1&&l.field!=="net")
       out+='<path class="cgAreaPath" d="'+chartSmoothPath(pts)+
         " L"+lay.x(buckets.length-1).toFixed(1)+" "+lay.y0.toFixed(1)+
         " L"+lay.x(0).toFixed(1)+" "+lay.y0.toFixed(1)+
         ' Z" fill="url(#'+l.grad+')"/>';
-    out+='<path class="cgLinePath cgCurLine" pathLength="100" d="'+
-      chartSmoothPath(pts)+'" fill="none" stroke="'+l.color+
-      '" stroke-width="'+l.width+'" stroke-linecap="round" stroke-linejoin="round" '+
-      'filter="url(#cgGlow)" style="animation-delay:'+l.delay+'"/>';
+    out+=l.dashed
+      ?'<path class="cgNetTrend" d="'+chartSmoothPath(pts)+
+        '" fill="none" stroke="'+l.color+'" stroke-width="'+l.width+
+        '" stroke-dasharray="8 6" stroke-linecap="round" '+
+        'stroke-linejoin="round"/>'
+      :'<path class="cgLinePath cgCurLine" pathLength="100" d="'+
+        chartSmoothPath(pts)+'" fill="none" stroke="'+l.color+
+        '" stroke-width="'+l.width+'" stroke-linecap="round" '+
+        'stroke-linejoin="round" filter="url(#cgGlow)" '+
+        'style="animation-delay:'+l.delay+'"/>';
     if(l.field==="inc"||chartGraphSeriesKind==="expense")
-      out+=chartTrendArrowHead(pts,l.color,19);
+      out+=chartTrendArrowHead(pts,l.color,20);
   }
   for(const l of lines){
     prev.forEach((b,i)=>{
       if(!b)return;
       out+='<circle class="cgBar cgPoint cgPrevPoint" '+
         'data-chart-detail="prevbucket:'+i+'" tabindex="0" cx="'+
-        lay.x(i).toFixed(1)+'" cy="'+lay.y(b[l.field]).toFixed(1)+
+        lay.x(i).toFixed(1)+'" cy="'+lay.y(prevCum[i][l.field]).toFixed(1)+
         '" r="3.5" fill="#ffffff" stroke="'+l.color+
         '" stroke-width="2"><title>Previous period — '+
-        esc(b.fullLabel)+" — Income "+esc(fmt(b.inc))+", Expense "+
-        esc(fmt(b.exp))+", Net Balance "+esc(fmt(b.net))+
-        "</title></circle>";
+        esc(b.fullLabel)+" — Income "+esc(fmt(b.inc))+
+        " (Cumulative "+esc(fmt(prevCum[i].inc))+"), Expense "+
+        esc(fmt(b.exp))+" (Cumulative "+esc(fmt(prevCum[i].exp))+
+        "), Net Balance "+esc(fmt(b.net))+
+        " (Cumulative "+esc(fmt(prevCum[i].net))+")</title></circle>";
     });
-    out+=chartLinePoints(buckets,lay,b=>b[l.field],l.color,
+    out+=chartLinePoints(buckets,lay,(b,i)=>cum[i][l.field],l.color,
       i=>"bucket:"+i,
-      b=>b.fullLabel+" — Income "+fmt(b.inc)+", Expense "+fmt(b.exp)+
-        ", Net Balance "+fmt(b.net),5);
-  }
-  if(chartGraphSeriesKind!=="expense"){
-    const av=chartBucketAverage(d,"inc");
-    out+=chartAvgLineSvg(lay,av.value,"#1e88e5",av.label);
+      (b,i)=>b.fullLabel+" — Income "+fmt(b.inc)+
+        " (Cumulative "+fmt(cum[i].inc)+"), Expense "+fmt(b.exp)+
+        " (Cumulative "+fmt(cum[i].exp)+"), Net Balance "+fmt(b.net)+
+        " (Cumulative "+fmt(cum[i].net)+")",4.5);
   }
   out+=chartMarkersSvg(buckets,{x:lay.x,y:lay.y,top:6,
     bottomY:lay.height-lay.bottom,left:lay.left,
     rightX:lay.width-lay.right,detailKeyOf:i=>"bucket:"+i,
-    namePrefix:"",unit:d.bucketKind});
+    namePrefix:"",unit:d.bucketKind,
+    yNet:i=>lay.y(cum[i].net),yExp:i=>lay.y(cum[i].exp)});
+  const legendEntries=[];
+  for(const l of lines){
+    legendEntries.push({label:l.label+" — "+d.range.label,
+      color:l.color,dashed:!!l.dashed,width:l.width});
+    legendEntries.push({label:l.label+" — "+
+      (d.compare?d.compare.label:"Previous period"),
+      color:l.color,dashed:true,width:2.5});
+  }
+  out+=chartLineLegendSvg(legendEntries,lay);
+  if(buckets.length)out+=chartLineEndLabels(lines.map(l=>({
+    label:l.short+" "+fmt(cum[cum.length-1][l.field]),color:l.color,
+    y:lay.y(cum[cum.length-1][l.field])})),lay);
   return out+lay.labels+"</svg></div>";
 }
 /* ---------- Pie Chart + Histogram (v6.1, comparison main view v6.4) --
@@ -8276,20 +8376,20 @@ function chartGraphLegendHtml(d){
       color+(dashed?";border-top-style:dashed":"")+'"></span>'+
       label+"</span>";
     return (chartGraphSeriesKind!=="expense"
-        ?item("#0a2a8f","Income — "+cur+" (thick navy trend line with arrow)",false)+
-         item("#0a2a8f","Income — "+pre+" (dashed line)",true):"")+
+        ?item("#7c3aed","Income Trend — "+cur+" (thick violet line with arrow)",false)+
+         item("#7c3aed","Income Trend — "+pre+" (dashed line)",true):"")+
       (chartGraphSeriesKind!=="income"
-        ?item("#e69500","Expense — "+cur+" (solid line)",false)+
-         item("#e69500","Expense — "+pre+" (dashed line)",true):"")+
+        ?item("#06b6d4","Expense Trend — "+cur+" (cyan line)",false)+
+         item("#06b6d4","Expense Trend — "+pre+" (dashed line)",true):"")+
       (chartGraphSeriesKind==="comparison"
-        ?item("#2e7d32","Net Balance — "+cur+" (solid line)",false)+
-         item("#2e7d32","Net Balance — "+pre+" (dashed line)",true):"")+
-      chartMarkerLegendHtml(d);
+        ?item("#f59e0b","Net Balance Trend — "+cur+" (orange dashed line)",true)+
+         item("#f59e0b","Net Balance Trend — "+pre+" (dashed line)",true):"")+
+      chartMarkerLegendHtml(d,true);
   }
   if(chartGraphView==="line"&&d.mode==="compare")
     return (d.deptSeries||[]).map((r,i)=>
       '<span><span class="chartLegendDot" style="background:'+
-      CHART_LINE_COLORS[i%CHART_LINE_COLORS.length]+'"></span>'+
+      CHART_LINE_DEPT_COLORS[i%CHART_LINE_DEPT_COLORS.length]+'"></span>'+
       esc(r.name)+"</span>").join("")+
       '<span class="small muted">'+
       (chartGraphSeriesKind==="income"
@@ -8299,15 +8399,15 @@ function chartGraphLegendHtml(d){
         :"Solid line with arrow head = Income Trend, dashed line = "+
          "Expense, dotted line = Net Balance (same colour per department)")+
       "</span>"+
-      chartMarkerLegendHtml(d);
+      chartMarkerLegendHtml(d,true);
   if(chartGraphView==="line")
     return (chartGraphSeriesKind!=="expense"
-        ?'<span><span class="chartTrendSwatch"></span>Income Trend (thick navy line with arrow)</span>':"")+
+        ?'<span><span class="chartLineSwatch" style="border-top-color:#7c3aed;border-top-width:5px"></span>Income Trend (thick violet line with arrow)</span>':"")+
       (chartGraphSeriesKind!=="income"
-        ?'<span><span class="chartLineSwatch" style="border-top-color:#e69500"></span>Expense</span>':"")+
+        ?'<span><span class="chartLineSwatch" style="border-top-color:#06b6d4"></span>Expense Trend (cyan line)</span>':"")+
       (chartGraphSeriesKind==="comparison"
-        ?'<span><span class="chartLineSwatch" style="border-top-color:#2e7d32"></span>Net Balance</span>':"")+
-      chartMarkerLegendHtml(d);
+        ?'<span><span class="chartLineSwatch" style="border-top-color:#f59e0b;border-top-style:dashed"></span>Net Balance Trend (orange dashed line)</span>':"")+
+      chartMarkerLegendHtml(d,true);
   return (chartGraphSeriesKind!=="expense"
       ?'<span><span class="chartDot" style="background:linear-gradient(180deg,#6ec6ff,#1e88e5,#0a2a8f)"></span>Income columns (royal blue)</span>'+
        '<span><span class="chartTrendSwatch"></span>Income Trend (thick navy line with arrow)</span>':"")+
@@ -8451,7 +8551,7 @@ function renderChartGraph(all){
     :d.mode==="series"
       ?"One department selected: "+chartGroupingLabel(d.grouping).toLowerCase()+
        " "+chartSeriesKindLabel(chartGraphSeriesKind)+" "+
-       (chartGraphView==="line"?"line chart":"columns")+" — "+
+       (chartGraphView==="line"?"cumulative trend line chart":"columns")+" — "+
        range.label+"."
       :(chartGraphDepts?chartGraphDepts.length+" departments selected"
         :"All Departments")+
@@ -8548,11 +8648,11 @@ function chartGraphViewLabel(d){
     return "Columns (Vertical Bar Chart) — "+
       chartGroupingLabel(d.grouping)+" — "+
       chartSeriesKindLabel(chartGraphSeriesKind);
-  if(d.compare)return "Line Chart — "+chartGroupingLabel(d.grouping)+
+  if(d.compare)return "Line Chart (Cumulative Trend) — "+chartGroupingLabel(d.grouping)+
     " — "+chartSeriesKindLabel(chartGraphSeriesKind)+
     " — Comparison with "+
     (d.compare.mode==="year"?"Previous Year":"Previous Month");
-  return "Line Chart — "+chartGroupingLabel(d.grouping)+" — "+
+  return "Line Chart (Cumulative Trend) — "+chartGroupingLabel(d.grouping)+" — "+
     chartSeriesKindLabel(chartGraphSeriesKind);
 }
 function chartGraphSummaryLines(d){
