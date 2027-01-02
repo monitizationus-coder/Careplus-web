@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v6.3 (Pending Full-Paid Rule + Duplicate Bill Badge): if any bill may be a duplicate — same department, amount and date, or the same bill picture — both bills stay shown in their lists (Income/Expense/Other Bills and Pending Payments, checked across both) with a red Duplicate? badge and warning line giving the reason, and Edit/Delete options on both cards; saving a matching new bill first shows a confirm warning; nothing is auto-deleted, hidden or changed in any total.  Pending Payments is only for unpaid or partially paid bills. Adding a new pending payment whose paid amount equals the total amount (fully paid) is blocked with a clear English message to add that bill in Expense (To Pay) or Income (To Receive) with its bill picture, so a fully paid bill stays in Expense/Income only and no duplicate pending record or bill picture is created. A pending bill that becomes fully paid later through payments stays in Paid / Done with its payment history, and editing an existing Paid record still saves. Expense bills never create a pending copy. English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -251,6 +251,8 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
 .pendHistoryRow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}
 .pendNoBill{width:100%;height:170px;border-radius:10px;border:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#f4f8ff;color:var(--muted);text-align:center;padding:12px;box-sizing:border-box;font-weight:700;word-break:break-word}
 .pendTotalsBox{background:#f4f8ff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.7;word-break:break-word}
+.dupBadge{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;margin-top:10px;margin-left:6px;background:#b3261e;color:#fff}
+.dupWarning{background:#fde8e7;border:1px solid #b3261e;color:#7a1712;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:13px;font-weight:700;line-height:1.5;word-break:break-word}
 </style>
 </head>
 <body>
@@ -428,7 +430,7 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
       </div>
       <div class="card">
         <h3 style="margin-top:0">Pending Payments</h3>
-        <p class="small muted">All departments pending bills in one place. Add a pending payment with its department, bill date, total amount and bill picture. Paid amount and remaining amount are calculated automatically, and the status changes automatically: Unpaid, Partially Paid or Paid. Due date is optional — the red Overdue mark shows only when a due date is given. Pending payments have no link with expense or income entries, so income and expense totals never change from this section.</p>
+        <p class="small muted">All departments pending bills in one place. Add a pending payment with its department, bill date, total amount and bill picture. Paid amount and remaining amount are calculated automatically, and the status changes automatically: Unpaid, Partially Paid or Paid. Due date is optional — the red Overdue mark shows only when a due date is given. Pending Payments is only for unpaid or partially paid bills: a fully paid bill belongs in Expense (or Income for money received) with its bill picture, and is not added here, so no duplicate bill is created. Pending payments have no link with expense or income entries, so income and expense totals never change from this section. If a pending bill may duplicate another bill (same department, amount and date, or the same bill picture), both bills stay shown with a red Duplicate? badge — check both and Edit or Delete the extra one.</p>
         <h4 id="pendFormTitle" style="margin-bottom:6px">Add Pending Payment</h4>
         <div class="row">
           <div><label>Type</label><select id="pendDirection"><option value="pay">To Pay</option><option value="receive">To Receive</option></select></div>
@@ -441,7 +443,7 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
           <div><label>Paid Amount (Rs, optional)</label><input id="pendPaid" inputmode="decimal" placeholder="Example: 20000"></div>
           <div><label>Remaining Amount (automatic)</label><div id="pendRemainingPreview" style="font-weight:bold;padding:10px 0">Rs 0</div></div>
         </div>
-        <p class="small muted" id="pendPaidHint" style="margin:6px 0 0">Write the total bill amount. If some amount is already paid, write it in Paid Amount — the remaining amount and status (Unpaid / Partially Paid / Paid) are calculated automatically.</p>
+        <p class="small muted" id="pendPaidHint" style="margin:6px 0 0">Write the total bill amount. If some amount is already paid, write it in Paid Amount — the remaining amount and status (Unpaid / Partially Paid) are calculated automatically. If the bill is fully paid, do not add it here: add it in Expense with its bill picture, because Pending Payments is only for unpaid or partially paid bills.</p>
         <div class="row">
           <div><label>Due Date (optional)</label><input type="date" id="pendDueDate"></div>
           <div class="narrow" style="align-self:end"><button type="button" class="secondary small" id="pendClearDueBtn">Clear Due Date</button></div>
@@ -497,7 +499,7 @@ select.expBillBigSelect{font-size:17px;font-weight:800;padding:12px;border:2px s
     <div id="tab-bills" class="hidden">
       <div class="card">
         <h3 style="margin-top:0">Bills</h3>
-        <p class="small muted">Income bills and expense bills together in one place, department-wise. Add a bill below: first select the bill type (Income or Expense) and the department, then choose a bill picture (camera/gallery) or upload a bill file (PDF, Word, Excel or any other file). Bills sync with the mobile app, so the same bills show on mobile and PC. This is one linked system: if you write an amount, the matching daily income/expense entry is also created and the amount is counted once (in that entry). Leave the amount empty for a bill record only, with no entry. A bill added on a daily entry also appears here. Editing or deleting either side updates the other side. Bills that do not belong to income or expense go in the separate Other Bills sub-section — record only, never counted in any total and never linked to a daily entry.</p>
+        <p class="small muted">Income bills and expense bills together in one place, department-wise. Add a bill below: first select the bill type (Income or Expense) and the department, then choose a bill picture (camera/gallery) or upload a bill file (PDF, Word, Excel or any other file). Bills sync with the mobile app, so the same bills show on mobile and PC. This is one linked system: if you write an amount, the matching daily income/expense entry is also created and the amount is counted once (in that entry). Leave the amount empty for a bill record only, with no entry. A bill added on a daily entry also appears here. Editing or deleting either side updates the other side. Bills that do not belong to income or expense go in the separate Other Bills sub-section — record only, never counted in any total and never linked to a daily entry. If a bill may duplicate another bill or a pending payment (same department, amount and date, or the same bill picture), both stay shown with a red Duplicate? badge — check both and Edit or Delete the extra one.</p>
         <div class="expBillSectionBtns" role="tablist" aria-label="Bills sub-sections">
           <button type="button" data-action="expBillSection" data-section="main" id="expBillSectionMainBtn" class="active">Income &amp; Expense Bills</button>
           <button type="button" data-action="expBillSection" data-section="other" id="expBillSectionOtherBtn">Other Bills</button>
@@ -2031,6 +2033,135 @@ function duplicateBillConfirmText(cand){
     (cand.amountPaisa==null?" — amount not written":" — "+fmt(cand.amountPaisa))+
     "\n\nSave anyway? The amount will be counted in the daily entry.";
 }
+/* ---------- Duplicate bill detection v6.3 ----------
+   Dost ka rule: kisi bhi bill ki duplicate entry bane to warning /
+   duplicate nishan aaye aur dono bill show hon. Detection: same
+   department + amount + date, YA same bill picture. Check Bills
+   (income/expense/other) aur Pending Payments dono ke darmiyan hota
+   hai. Pending record ek item hai apni hidden bill picture ke sath;
+   us ki apni picture record us ki duplicate kabhi nahi. Dono bill
+   apni list me rehte hain, dono par Duplicate? badge + wajah wali
+   warning, Edit/Delete dono par. Kuch auto-delete/hide nahi hota,
+   totals/entries kabhi nahi badalte. */
+function billPictureKey(bill){
+  const data=String((bill&&(bill.imageBase64||bill.fileBase64))||"");
+  if(data.length<32)return "";
+  let h1=5381,h2=52711;
+  for(let i=0;i<data.length;i++){
+    const c=data.charCodeAt(i);
+    h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0;
+  }
+  return data.length+":"+h1.toString(36)+":"+h2.toString(36);
+}
+function billDuplicateItem(bill){
+  return{key:"bill:"+bill.id,kind:"bill",id:bill.id,
+    section:bill.type==="other"?"Other Bills":"Bills",
+    department:bill.department||"",
+    amountPaisa:bill.amountPaisa==null?null:Math.round(Number(bill.amountPaisa)),
+    dateEpochDay:Math.round(Number(bill.dateEpochDay)||0),
+    pictureKey:billPictureKey(bill)};
+}
+function pendingDuplicateItem(p,pictureData){
+  const v=pendingView(p);
+  const bill=pictureData===undefined?pendingBillFor(p):null;
+  return{key:"pend:"+p.id,kind:"pending",id:p.id,
+    section:"Pending Payments",department:v.department||"",
+    amountPaisa:v.total,dateEpochDay:v.billDay,
+    pictureKey:pictureData!==undefined
+      ?billPictureKey({imageBase64:pictureData||""})
+      :billPictureKey(bill)};
+}
+function duplicateBillItems(){
+  const items=[];
+  for(const bill of expenseBills||[])
+    if(bill&&!bill.deleted&&!isPendingBill(bill))
+      items.push(billDuplicateItem(bill));
+  for(const p of pendingPaymentsList())
+    items.push(pendingDuplicateItem(p));
+  return items;
+}
+function duplicateReasonBetween(a,b){
+  const reasons=[];
+  if(a.pictureKey&&a.pictureKey===b.pictureKey)
+    reasons.push("same bill picture");
+  if(a.department&&b.department&&
+     deptMergeKey(a.department)===deptMergeKey(b.department)&&
+     a.amountPaisa!=null&&a.amountPaisa>0&&
+     a.amountPaisa===b.amountPaisa&&
+     a.dateEpochDay>0&&a.dateEpochDay===b.dateEpochDay)
+    reasons.push("same department, amount and date");
+  return reasons;
+}
+/* Map: item key -> {reasons:[...], sections:[...]} sirf un items ke
+   liye jin ka koi duplicate match hai. Dono taraf badge lagta hai. */
+function duplicateBillMap(items){
+  const list=items||duplicateBillItems();
+  const map=new Map();
+  const add=(item,reason,section)=>{
+    if(!map.has(item.key))map.set(item.key,{reasons:[],sections:[]});
+    const info=map.get(item.key);
+    if(!info.reasons.includes(reason))info.reasons.push(reason);
+    if(section&&!info.sections.includes(section))info.sections.push(section);
+  };
+  const groups=new Map();
+  const group=(gkey,item)=>{
+    if(!gkey)return;
+    if(!groups.has(gkey))groups.set(gkey,[]);
+    groups.get(gkey).push(item);
+  };
+  for(const item of list){
+    if(item.pictureKey)group("pic:"+item.pictureKey,item);
+    if(item.department&&item.amountPaisa!=null&&item.amountPaisa>0&&
+       item.dateEpochDay>0)
+      group("dad:"+deptMergeKey(item.department)+"|"+item.amountPaisa+
+        "|"+item.dateEpochDay,item);
+  }
+  for(const [gkey,members] of groups){
+    if(members.length<2)continue;
+    const reason=gkey.startsWith("pic:")
+      ?"same bill picture":"same department, amount and date";
+    for(const item of members)
+      for(const other of members)
+        if(other.key!==item.key)add(item,reason,other.section);
+  }
+  return map;
+}
+function duplicateMatchesForItem(item){
+  if(!item)return[];
+  return duplicateBillItems()
+    .filter(other=>other.key!==item.key)
+    .map(other=>({other,reasons:duplicateReasonBetween(item,other)}))
+    .filter(m=>m.reasons.length);
+}
+function duplicateConfirmText(matches){
+  const reasons=[...new Set(matches.flatMap(m=>m.reasons))].join(" and ");
+  const sections=[...new Set(matches.map(m=>m.other.section))].join(" / ");
+  return "Possible duplicate bill: "+reasons+
+    " as a bill already in "+sections+".\n\n"+
+    "Save anyway? Both bills will stay shown with a red Duplicate? "+
+    "badge, and you can Edit or Delete the extra one.";
+}
+function duplicateBadgeHtml(info){
+  if(!info)return "";
+  return '<span class="dupBadge">Duplicate?</span>';
+}
+function duplicateWarningHtml(info){
+  if(!info)return "";
+  return '<div class="dupWarning">⚠ Possible duplicate — '+
+    esc(info.reasons.join(" and "))+" as another bill"+
+    (info.sections.length?" in "+esc(info.sections.join(" / ")):"")+
+    ". Both bills are shown with a Duplicate? badge. "+
+    "Please check both and Edit or Delete the extra one.</div>";
+}
+function duplicateCountIn(map,kind){
+  let n=0;
+  for(const key of map.keys())if(key.startsWith(kind+":"))n++;
+  return n;
+}
+function duplicateMapSig(map){
+  return [...map.entries()]
+    .map(([k,v])=>k+":"+v.reasons.join("+")).sort().join(",");
+}
 /* Bill se linked daily entry ka object (purani entry ke baqi fields
    mehfooz; type badle to receipt/voucher fields saaf). */
 function entryFromBill(bill,category,now,oldEntry){
@@ -2219,6 +2350,7 @@ function fillBillCategorySelect(sel,type,selected){
 
 function expenseBillsVisible(list,dept,query,typeFilter){
   const q=String(query||"").trim().toLowerCase();
+  const dupMapSearch=q?duplicateBillMap():null;
   return mergeExpenseBills(list,[]).filter(bill=>{
     if(bill.deleted||isPendingBill(bill))return false;
     /* Other bills sirf Other Bills sub-section me: main list (All/
@@ -2228,6 +2360,8 @@ function expenseBillsVisible(list,dept,query,typeFilter){
     if(dept&&deptMergeKey(bill.department)!==deptMergeKey(dept))return false;
     if(!q)return true;
     const hay=[bill.title||"",bill.note||"",bill.department,bill.date,
+      dupMapSearch&&dupMapSearch.has("bill:"+bill.id)
+        ?"duplicate duplicate? warning":"",
       bill.fileName||"",expenseBillFileKind(bill),
       bill.type==="other"?"other bill record only no entry not counted"
         :bill.linkedEntryId?"linked entry":"standalone record",
@@ -2595,8 +2729,10 @@ async function saveExpenseBill(){
      category:billCategory,amountPaisa:built.bill.amountPaisa,
      description:built.bill.title||expenseBillTypeLabel(built.bill)},
     built.bill.linkedEntryId);
-  if((isDuplicateExpenseBill(built.bill,built.bill.id)||dupEntry)&&
-     !confirm(duplicateBillConfirmText(built.bill)+
+  const dupCross=duplicateMatchesForItem(billDuplicateItem(built.bill));
+  if((isDuplicateExpenseBill(built.bill,built.bill.id)||dupEntry||dupCross.length)&&
+     !confirm((dupCross.length&&!isDuplicateExpenseBill(built.bill,built.bill.id)
+       ?duplicateConfirmText(dupCross):duplicateBillConfirmText(built.bill))+
        (dupEntry?"\n\nA matching daily entry also already exists.":""))){
     msg("Not saved — possible duplicate bill. Change the bill details, or tap Save Bill again and choose OK to save it anyway.","err");return}
   expBillSaving=true;
@@ -3011,8 +3147,9 @@ async function saveExpenseBillEdit(){
 
 /* Bill card (main + Other dono sub-sections me ek hi card): View,
    Edit, Print, Download, Share, Delete har bill par. */
-function billCardHtml(bill){
+function billCardHtml(bill,dupMap){
   const isFile=isExpenseBillFile(bill);
+  const dupInfo=(dupMap||duplicateBillMap()).get("bill:"+bill.id);
   const thumb=isFile
     ?`<div class="expBillFileThumb" data-action="expBillView" data-id="${esc(bill.id)}" role="button" aria-label="View ${esc(expenseBillFileKind(bill))} bill file ${esc(bill.fileName||"")}">
       <div class="expBillFileExt">${esc(expenseBillFileKind(bill))}</div>
@@ -3025,8 +3162,9 @@ function billCardHtml(bill){
   return `
   <div class="card expBillCard">
     ${thumb}
-    <span class="expBillType ${bill.type}">${expenseBillTypeLabel(bill)}</span>
+    <span class="expBillType ${bill.type}">${expenseBillTypeLabel(bill)}</span>${duplicateBadgeHtml(dupInfo)}
     <h4>${esc(bill.title||expenseBillTypeLabel(bill))}</h4>
+    ${duplicateWarningHtml(dupInfo)}
     <div class="expBillMeta">
       <b>${esc(bill.department)}</b><br>
       ${prettyDate(bill.dateEpochDay)}<br>
@@ -3075,8 +3213,10 @@ async function saveOtherBill(){
      future date / deactivated department / closed month ki rok bhi
      nahi (ye sirf record hai). */
   if(!expenseBillsLoaded)await loadExpenseBills().catch(()=>{});
-  if(isDuplicateExpenseBill(built.bill,built.bill.id)&&
-     !confirm(duplicateBillConfirmText(built.bill))){
+  const dupCrossOther=duplicateMatchesForItem(billDuplicateItem(built.bill));
+  if((isDuplicateExpenseBill(built.bill,built.bill.id)||dupCrossOther.length)&&
+     !confirm(dupCrossOther.length&&!isDuplicateExpenseBill(built.bill,built.bill.id)
+       ?duplicateConfirmText(dupCrossOther):duplicateBillConfirmText(built.bill))){
     msg("Not saved — possible duplicate other bill. Change the details, or tap Save Other Bill again and choose OK to save it anyway.","err");return}
   otherBillSaving=true;
   const btn=$("otherBillSaveBtn");if(btn)btn.disabled=true;
@@ -3145,15 +3285,18 @@ function renderOtherBills(){
       depts.map(d=>`<button type="button" data-action="otherBillChip" data-dept="${esc(d)}" class="${deptMergeKey(d)===deptMergeKey(otherBillDeptFilter)?"active":""}">${esc(d)}</button>`).join("");
   }
   const query=($("otherBillSearch")||{}).value||"";
+  const dupMap=duplicateBillMap();
   const visible=expenseBillsVisible(expenseBills,otherBillDeptFilter,query,"other");
   const totalCount=expenseBills.filter(b=>!b.deleted&&!isPendingBill(b)&&b.type==="other").length;
   const summary=$("otherBillSummary");
   if(summary)summary.textContent=
     "Other bills: "+totalCount+" | Showing: "+visible.length+
     " | Record only — amounts are not counted in income, expense or "+
-    "any total, and no daily entry is created.";
+    "any total, and no daily entry is created."+
+    (visible.some(b=>dupMap.has("bill:"+b.id))
+      ?" ⚠ Duplicate? warning: a bill below may duplicate another bill — both are shown, check both and Edit or Delete the extra one.":"");
   const sig=[expenseBillsLoaded,expenseBillsLoading,expenseBillsError||"",
-    otherBillDeptFilter,query,
+    otherBillDeptFilter,query,duplicateMapSig(dupMap),
     visible.map(b=>b.id+":"+b.updatedAt).join(",")].join("|");
   if(sig===otherBillRenderSig)return;
   otherBillRenderSig=sig;
@@ -3172,7 +3315,7 @@ function renderOtherBills(){
     listEl.innerHTML='<p class="muted">No other bills match this department / search.</p>';
     return;
   }
-  listEl.innerHTML='<div class="expBillGrid">'+visible.map(billCardHtml).join("")+"</div>";
+  listEl.innerHTML='<div class="expBillGrid">'+visible.map(b=>billCardHtml(b,dupMap)).join("")+"</div>";
 }
 
 /* ---------- Print har bill par (v5.7) ----------
@@ -3330,6 +3473,7 @@ function renderExpenseBills(){
     fillBillCategorySelect(catSel,typeVal,keepCat);
   }
   const query=($("expBillSearch")||{}).value||"";
+  const dupMap=duplicateBillMap();
   const visible=expenseBillsVisible(expenseBills,expBillDeptFilter,query,expBillTypeFilter);
   const totalCount=expenseBills.filter(b=>!b.deleted&&!isPendingBill(b)&&b.type!=="other").length;
   const summary=$("expBillSummary");
@@ -3339,7 +3483,9 @@ function renderExpenseBills(){
     " | Expense bills total (showing): "+fmt(expenseBillsTotal(visible,"expense"))+
     (visible.some(b=>b.amountPaisa==null)
       ?" (bills without an amount are not counted in the totals)":"")+
-    " | A linked bill amount is counted once, in its daily entry.";
+    " | A linked bill amount is counted once, in its daily entry."+
+    (visible.some(b=>dupMap.has("bill:"+b.id))
+      ?" ⚠ Duplicate? warning: a bill below may duplicate another bill or a pending payment — both are shown, check both and Edit or Delete the extra one.":"");
   const status=$("expBillLoadStatus");
   if(status)status.textContent=expenseBillsLoading
     ?"Loading bills from the cloud…"
@@ -3350,6 +3496,7 @@ function renderExpenseBills(){
         :"Bills load after login. Tap Refresh bills to load them now.";
   const sig=[expenseBillsLoaded,expenseBillsLoading,expenseBillsError||"",
     expBillSection,expBillDeptFilter,expBillTypeFilter,query,
+    duplicateMapSig(dupMap),
     visible.map(b=>b.id+":"+b.updatedAt+":"+(b.linkedEntryId||"")).join(",")].join("|");
   if(sig===expBillRenderSig)return;
   expBillRenderSig=sig;
@@ -3368,7 +3515,7 @@ function renderExpenseBills(){
     listEl.innerHTML='<p class="muted">No bills match this type / department / search.</p>';
     return;
   }
-  listEl.innerHTML='<div class="expBillGrid">'+visible.map(billCardHtml).join("")+"</div>";
+  listEl.innerHTML='<div class="expBillGrid">'+visible.map(b=>billCardHtml(b,dupMap)).join("")+"</div>";
 }
 
 /* ---------- Render helpers ---------- */
@@ -5570,6 +5717,7 @@ function renderCashPending(all){
   }
   updatePendRemainingPreview();
   const pend=pendingPaymentsList();
+  const dupMap=duplicateBillMap();
   const pendQuery=String(($("pendSearch")||{}).value||"").trim().toLowerCase();
   const pendMatchesSearch=p=>{
     if(!pendQuery)return true;
@@ -5577,7 +5725,9 @@ function renderCashPending(all){
     const hay=[p.name||"",v.department,p.note||"",v.status,v.billDate,
       v.dueDate||"",prettyDate(v.billDay),fmt(v.total),fmt(v.paid),
       fmt(v.remaining),v.direction==="receive"?"to receive":"to pay",
-      v.overdue?"overdue":""].join(" ").toLowerCase();
+      v.overdue?"overdue":"",
+      dupMap.has("pend:"+p.id)?"duplicate duplicate? warning":""]
+      .join(" ").toLowerCase();
     return pendQuery.split(/\s+/).every(w=>hay.includes(w));
   };
   const pendVisible=pend.filter(p=>pendingMatchesDept(p,pendDeptFilter)&&
@@ -5614,6 +5764,11 @@ function renderCashPending(all){
           ' | Total Remaining '+fmt(r.total)+' ('+r.count+' open)')
           .join('<br>')+'</span>'
       :'<br><span class="small">No pending payments. Add the first pending payment above.</span>')+
+    (duplicateCountIn(dupMap,"pend")
+      ?'<br><span class="red" style="font-weight:bold">⚠ Duplicate? warning: '+
+        duplicateCountIn(dupMap,"pend")+
+        ' pending bill(s) may duplicate another bill — both are shown with a Duplicate? badge, check both and Edit or Delete the extra one.</span>'
+      :"")+
     '<br><span class="small muted">Pending totals show the remaining amount only. '+
     'They do not change income or expense totals.</span></div>';
   const pendChips=$("pendDeptChips");
@@ -5640,7 +5795,7 @@ function renderCashPending(all){
       ?"Bill pictures could not load: "+expenseBillsError+" Tap Sync now to try again."
       :expenseBillsLoaded?"":"Bill pictures load after login. Tap Sync now if a picture does not appear.";
   const pendSig=[pendDeptFilter,pendQuery,pendPayOpenId||"",
-    expenseBillsLoaded,expenseBillsLoading,
+    expenseBillsLoaded,expenseBillsLoading,duplicateMapSig(dupMap),
     pendVisible.map(p=>p.id+":"+(p.updatedAt||0)+":"+(p.billId||"")).join(","),
     expenseBills.filter(b=>isPendingBill(b))
       .map(b=>b.id+":"+(b.updatedAt||0)+":"+(b.deleted?1:0)).join(",")
@@ -5649,14 +5804,14 @@ function renderCashPending(all){
     pendRenderSig=pendSig;
     const pl=$("pendList");
     if(pl)pl.innerHTML=pendOpen.length
-      ?'<div class="expBillGrid">'+pendOpen.map(p=>pendingCardHtml(p)).join("")+"</div>"
+      ?'<div class="expBillGrid">'+pendOpen.map(p=>pendingCardHtml(p,dupMap)).join("")+"</div>"
       :'<p class="muted">'+(pend.length
           ?"No open pending payments match this department / search."
           :"Nothing pending. Add the first pending payment above.")+"</p>";
     const dl=$("pendDoneList");
     if(dl)dl.innerHTML=pendDone.length
       ?'<div class="expBillGrid">'+pendDone.slice(0,50)
-          .map(p=>pendingCardHtml(p)).join("")+"</div>"
+          .map(p=>pendingCardHtml(p,dupMap)).join("")+"</div>"
       :'<p class="muted">No paid / done payments yet.</p>';
   }
   const cm=$("closedMonthsList");
@@ -5711,6 +5866,18 @@ function buildPendingPayment(input,now,id,existing){
   if(paid>total)
     return{error:"Paid amount ("+fmt(paid)+") cannot be more than the total amount ("+
       fmt(total)+"). Please correct the amounts."};
+  /* v6.3 full-paid rule: naya pending bill paid = total ho to save
+     ruk jata hai. Fully paid bill sirf Expense (To Pay) / Income
+     (To Receive) me bill picture ke sath rehta hai, Pending me
+     duplicate nahi banta. Existing record exempt hai: jo pending
+     bill payments se baad me full paid ho, wo Paid history me
+     rehta hai aur us ki edit bhi save hoti hai. */
+  if(!existing&&paid>=total)
+    return{error:"This bill is fully paid, so it will not be added in Pending Payments. "+
+      "Please add this bill in "+
+      (input&&input.direction==="receive"?"Income":"Expense")+
+      " with its bill picture. Pending Payments is only for unpaid or "+
+      "partially paid bills, so no duplicate bill is created."};
   const dueText=String((input&&input.dueDate)||"").trim();
   const dueDate=dueText?validDateStr(dueText):null;
   if(dueText&&!dueDate)
@@ -5760,8 +5927,9 @@ function pendingBillFor(p){
   return expenseBills.find(b=>b&&!b.deleted&&isPendingBill(b)&&
     (b.id===v.billId||b.pendingPaymentId===p.id))||null;
 }
-function pendingCardHtml(p){
+function pendingCardHtml(p,dupMap){
   const v=pendingView(p);
+  const dupInfo=(dupMap||duplicateBillMap()).get("pend:"+p.id);
   const bill=pendingBillFor(p);
   const isFile=bill&&isExpenseBillFile(bill);
   const thumb=bill?(isFile
@@ -5802,8 +5970,9 @@ function pendingCardHtml(p){
   return `
   <div class="card expBillCard">
     ${thumb}
-    <span class="pendStatus ${statusClass}">${v.status}</span>${v.overdue?'<span class="pendOverdue">Overdue</span>':""}
+    <span class="pendStatus ${statusClass}">${v.status}</span>${v.overdue?'<span class="pendOverdue">Overdue</span>':""}${duplicateBadgeHtml(dupInfo)}
     <h4>${esc(p.name||"Pending payment")}</h4>
+    ${duplicateWarningHtml(dupInfo)}
     <div class="expBillMeta">
       <b>${esc(v.department||"No Department")}</b> — ${v.direction==="receive"?"To Receive":"To Pay"}<br>
       Bill Date: ${prettyDate(v.billDay)} (${esc(v.billDate)})<br>
@@ -5841,6 +6010,13 @@ function updatePendRemainingPreview(){
   if(paid==null||paid<0){el.textContent="Enter a correct paid amount";return}
   if(paid>total){el.textContent="Paid amount is more than total amount";return}
   const remaining=total-paid;
+  if(remaining<=0&&!pendEditId){
+    const dir=$("pendDirection")?$("pendDirection").value:"pay";
+    el.textContent=fmt(remaining)+" — Fully paid: add this bill in "+
+      (dir==="receive"?"Income":"Expense")+
+      " with its bill picture, not in Pending Payments.";
+    return;
+  }
   el.textContent=fmt(remaining)+" — Status: "+
     (remaining<=0?"Paid":paid>0?"Partially Paid":"Unpaid");
 }
@@ -5858,7 +6034,7 @@ function resetPendingForm(){
   if($("pendAmount"))$("pendAmount").value="";
   if($("pendPaid")){$("pendPaid").value="";$("pendPaid").disabled=false}
   if($("pendPaidHint"))$("pendPaidHint").textContent=
-    "Write the total bill amount. If some amount is already paid, write it in Paid Amount — the remaining amount and status (Unpaid / Partially Paid / Paid) are calculated automatically.";
+    "Write the total bill amount. If some amount is already paid, write it in Paid Amount — the remaining amount and status (Unpaid / Partially Paid) are calculated automatically. If the bill is fully paid, do not add it here: add it in Expense with its bill picture, because Pending Payments is only for unpaid or partially paid bills.";
   if($("pendDueDate"))$("pendDueDate").value="";
   if($("pendNote"))$("pendNote").value="";
   if($("pendBillFile"))$("pendBillFile").value="";
@@ -5941,6 +6117,19 @@ async function addPendingPayment(){
   }
   const record=built.record;
   const photo=pendingPendPhoto,file=pendingPendFile;
+  /* Duplicate warning: wahi department+amount+date ya wahi picture
+     kisi bill/pending me pehle se ho to pehle confirm; save ho to
+     dono Duplicate? badge ke sath show honge. Edit par apna record
+     khud match nahi hota (key same hai). */
+  const dupMatches=duplicateMatchesForItem(
+    pendingDuplicateItem(record,photo?photo.base64:undefined));
+  if(dupMatches.length&&!confirm(duplicateConfirmText(dupMatches))){
+    msg("Not saved — possible duplicate bill. Change the details, or tap "+
+      (existing?"Save Changes":"Add Pending Payment")+
+      " again and choose OK to save it anyway. Both bills will then "+
+      "show with a Duplicate? badge.","err");
+    return;
+  }
   const oldBill=existing?pendingBillFor(existing):null;
   if(photo||file){
     if(!session){
@@ -9475,6 +9664,8 @@ $("dailyDate").value=todayStr();
   ["pendAmount","pendPaid"].forEach(id=>{
     if($(id))$(id).addEventListener("input",updatePendRemainingPreview);
   });
+  if($("pendDirection"))$("pendDirection").addEventListener("change",
+    updatePendRemainingPreview);
   if($("pendSearch"))$("pendSearch").addEventListener("input",
     ()=>renderCashPending(entries()));
   if($("pendBillFile"))$("pendBillFile").addEventListener("change",async()=>{
