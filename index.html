@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- CarePlus Web v6.9 (Sync + Pie Chart download/share fix): define the missing INC_SW/EXP_SW/NET_SW legend gradient constants (Sample 1 royal blue / gold / green, same as Columns legend) whose absence threw 'INC_SW is not defined' when the Pie/Histogram comparison legend rendered, making a completed sync show 'Sync failed — cached data' and stopping the Pie Chart body/download/share/print flow; sync now renders through renderSafe() so a display error can never mark data sync as failed or block scheduling, the chart legend is isolated so the chart body and export data always update, Share/Print/Download are fully guarded with download fallbacks, and a stray extra quote in the exported SVG header (font-weight) that made the SVG invalid as an image — so PNG download always failed and Share fell back to an SVG file — is removed, so PNG download and PNG share work again. Data, totals and Balance Sheet unchanged, noindex/no analytics, cache v80. Previous CarePlus Web v6.8 (Charts exactly as samples): Line Chart shows exactly as Sample 3 Violet & Cyan and Columns exactly as Sample 1 Royal Blue & Gold — same titles, axis titles, background, grid, gradients, trend arrows, legend position, marker shapes, end labels / totals box and footer; only the data changes, from the actual Daily / Weekly / Monthly entries. Income Only / Expense Only / Comparison buttons work on both. No new or duplicate chart section, overlap fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex/no analytics, cache v79. Previous CarePlus Web v6.7 (Line Chart Violet & Cyan theme, Sample 3): the EXISTING Line Chart is updated in place to Sample 3 — light lavender background, light violet vertical and horizontal grid lines, cumulative Income Trend thick violet line with arrow head, Expense Trend cyan line, Net Balance Trend orange dashed line, legend at the top-left inside the chart and boxed end labels with exact total amounts; Daily / Weekly / Monthly grouping from the actual entries, Income Only / Expense Only / Comparison buttons work on both Line and Columns. Columns, Pie and Histogram keep the Sample 1 Royal Blue & Gold theme. No new or duplicate chart section, legend/label overlap fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v78. Previous CarePlus Web v6.6 (Charts Royal Blue & Gold theme, Sample 1): the EXISTING Charts (Line Chart, Columns, Pie Chart, Histogram) are restyled in place — no new or duplicate chart section. White/light chart background, Income columns/bars/slices in a sky-blue to royal/navy-blue gradient, Expense in a light-gold to orange-gold gradient, Net Balance green (red when negative), a thick navy Income Trend line with an arrow head and white-ring dots on the Line and Columns charts, navy titles and gold-bordered totals. A clear Chart Shows selector (Income Only / Expense Only / Comparison — Income vs Expense vs Net Balance) and a Grouping selector (Daily / Weekly / Monthly, from the actual entries, existing department and period selection kept) are added to the same graph card. Legend/label text overlap and double-bold fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v77. Previous CarePlus Web v6.5 (Charts legend text overlap fix): selecting or hovering a Pie Chart legend row (or any chart legend/label) no longer makes its text double, overwritten or extra bold. The selected outline now applies only to chart shapes (bars, slices, points), never to text: chart text always has no stroke and no text-shadow, legend rows show a light background highlight when hovered/selected, and every chart legend/label uses normal bold (font-weight 700 maximum). The same fix covers Pie Chart (Income vs Expense vs Net Balance main view and the Department Income/Expense Share extra views, including the department comparison rows), Line Chart, Columns and Histogram legend, labels and axis rows. On the live page only one tooltip shows (the custom tooltip; the browser title is kept as an aria-label, and downloaded/printed SVG keeps its titles). Totals, amounts, percents and Balance Sheet unchanged. Previous CarePlus Web v6.4 (Charts Income vs Expense vs Net Balance Comparison): every Charts graph type (Line Chart, Columns, Pie Chart, Histogram) now shows the Income vs Expense vs Net Balance comparison clearly for the selected department(s) and period as the main/default view. Pie Chart main view has three slices — Income, Expense and Net Balance — each with its exact full amount and percent in the legend (a negative Net Balance is shown red as a loss with its exact negative amount; the slice size uses the amount without the minus sign); Department Income Share / Department Expense Share are kept as secondary views, so one department no longer shows only a single 100% share slice. Columns show Income, Expense and Net Balance columns for every department (negative Net Balance column below the axis in red). Line Chart with multiple departments adds a dotted Net Balance line per department (solid Income, dashed Expense). Histogram main view compares Daily Income, Expense and Net Balance amount ranges side by side (negative Net Balance loss ranges included); Daily Income / Daily Expense department ranges are kept as secondary views. Department comparison stays in every view and in the values table. Share / Print / Download carry the comparison with exact amounts. English UI only, noindex and no analytics unchanged, Balance Sheet unchanged. Previous CarePlus Web v6.3 (Pending Full-Paid Rule + Duplicate Bill Badge): if any bill may be a duplicate — same department, amount and date, or the same bill picture — both bills stay shown in their lists (Income/Expense/Other Bills and Pending Payments, checked across both) with a red Duplicate? badge and warning line giving the reason, and Edit/Delete options on both cards; saving a matching new bill first shows a confirm warning; nothing is auto-deleted, hidden or changed in any total.  Pending Payments is only for unpaid or partially paid bills. Adding a new pending payment whose paid amount equals the total amount (fully paid) is blocked with a clear English message to add that bill in Expense (To Pay) or Income (To Receive) with its bill picture, so a fully paid bill stays in Expense/Income only and no duplicate pending record or bill picture is created. A pending bill that becomes fully paid later through payments stays in Paid / Done with its payment history, and editing an existing Paid record still saves. Expense bills never create a pending copy. English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
+<!-- CarePlus Web v7.0 (performance + full audit + words never cut/overlap): instant open from cache, active-tab-only rendering, parallel sync with no-change skip, bills metadata-first with picture/file fetched only when opened, every label/button wraps on small screens. v6.9 (Sync + Pie Chart download/share fix): define the missing INC_SW/EXP_SW/NET_SW legend gradient constants (Sample 1 royal blue / gold / green, same as Columns legend) whose absence threw 'INC_SW is not defined' when the Pie/Histogram comparison legend rendered, making a completed sync show 'Sync failed — cached data' and stopping the Pie Chart body/download/share/print flow; sync now renders through renderSafe() so a display error can never mark data sync as failed or block scheduling, the chart legend is isolated so the chart body and export data always update, Share/Print/Download are fully guarded with download fallbacks, and a stray extra quote in the exported SVG header (font-weight) that made the SVG invalid as an image — so PNG download always failed and Share fell back to an SVG file — is removed, so PNG download and PNG share work again. Data, totals and Balance Sheet unchanged, noindex/no analytics, cache v80. Previous CarePlus Web v6.8 (Charts exactly as samples): Line Chart shows exactly as Sample 3 Violet & Cyan and Columns exactly as Sample 1 Royal Blue & Gold — same titles, axis titles, background, grid, gradients, trend arrows, legend position, marker shapes, end labels / totals box and footer; only the data changes, from the actual Daily / Weekly / Monthly entries. Income Only / Expense Only / Comparison buttons work on both. No new or duplicate chart section, overlap fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex/no analytics, cache v79. Previous CarePlus Web v6.7 (Line Chart Violet & Cyan theme, Sample 3): the EXISTING Line Chart is updated in place to Sample 3 — light lavender background, light violet vertical and horizontal grid lines, cumulative Income Trend thick violet line with arrow head, Expense Trend cyan line, Net Balance Trend orange dashed line, legend at the top-left inside the chart and boxed end labels with exact total amounts; Daily / Weekly / Monthly grouping from the actual entries, Income Only / Expense Only / Comparison buttons work on both Line and Columns. Columns, Pie and Histogram keep the Sample 1 Royal Blue & Gold theme. No new or duplicate chart section, legend/label overlap fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v78. Previous CarePlus Web v6.6 (Charts Royal Blue & Gold theme, Sample 1): the EXISTING Charts (Line Chart, Columns, Pie Chart, Histogram) are restyled in place — no new or duplicate chart section. White/light chart background, Income columns/bars/slices in a sky-blue to royal/navy-blue gradient, Expense in a light-gold to orange-gold gradient, Net Balance green (red when negative), a thick navy Income Trend line with an arrow head and white-ring dots on the Line and Columns charts, navy titles and gold-bordered totals. A clear Chart Shows selector (Income Only / Expense Only / Comparison — Income vs Expense vs Net Balance) and a Grouping selector (Daily / Weekly / Monthly, from the actual entries, existing department and period selection kept) are added to the same graph card. Legend/label text overlap and double-bold fix, full amounts, English UI, totals, data and Balance Sheet unchanged, noindex and no analytics unchanged, cache v77. Previous CarePlus Web v6.5 (Charts legend text overlap fix): selecting or hovering a Pie Chart legend row (or any chart legend/label) no longer makes its text double, overwritten or extra bold. The selected outline now applies only to chart shapes (bars, slices, points), never to text: chart text always has no stroke and no text-shadow, legend rows show a light background highlight when hovered/selected, and every chart legend/label uses normal bold (font-weight 700 maximum). The same fix covers Pie Chart (Income vs Expense vs Net Balance main view and the Department Income/Expense Share extra views, including the department comparison rows), Line Chart, Columns and Histogram legend, labels and axis rows. On the live page only one tooltip shows (the custom tooltip; the browser title is kept as an aria-label, and downloaded/printed SVG keeps its titles). Totals, amounts, percents and Balance Sheet unchanged. Previous CarePlus Web v6.4 (Charts Income vs Expense vs Net Balance Comparison): every Charts graph type (Line Chart, Columns, Pie Chart, Histogram) now shows the Income vs Expense vs Net Balance comparison clearly for the selected department(s) and period as the main/default view. Pie Chart main view has three slices — Income, Expense and Net Balance — each with its exact full amount and percent in the legend (a negative Net Balance is shown red as a loss with its exact negative amount; the slice size uses the amount without the minus sign); Department Income Share / Department Expense Share are kept as secondary views, so one department no longer shows only a single 100% share slice. Columns show Income, Expense and Net Balance columns for every department (negative Net Balance column below the axis in red). Line Chart with multiple departments adds a dotted Net Balance line per department (solid Income, dashed Expense). Histogram main view compares Daily Income, Expense and Net Balance amount ranges side by side (negative Net Balance loss ranges included); Daily Income / Daily Expense department ranges are kept as secondary views. Department comparison stays in every view and in the values table. Share / Print / Download carry the comparison with exact amounts. English UI only, noindex and no analytics unchanged, Balance Sheet unchanged. Previous CarePlus Web v6.3 (Pending Full-Paid Rule + Duplicate Bill Badge): if any bill may be a duplicate — same department, amount and date, or the same bill picture — both bills stay shown in their lists (Income/Expense/Other Bills and Pending Payments, checked across both) with a red Duplicate? badge and warning line giving the reason, and Edit/Delete options on both cards; saving a matching new bill first shows a confirm warning; nothing is auto-deleted, hidden or changed in any total.  Pending Payments is only for unpaid or partially paid bills. Adding a new pending payment whose paid amount equals the total amount (fully paid) is blocked with a clear English message to add that bill in Expense (To Pay) or Income (To Receive) with its bill picture, so a fully paid bill stays in Expense/Income only and no duplicate pending record or bill picture is created. A pending bill that becomes fully paid later through payments stays in Paid / Done with its payment history, and editing an existing Paid record still saves. Expense bills never create a pending copy. English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.2 (Pending Payments Upgrade): Pending Payments now has a bill picture/file (same upload system as Bills: camera/gallery picture or any file up to 100 MB in chunks, stored as a hidden record-only bill with pendingPaymentId, never linked to a daily expense/income entry and never counted in any total), department select, bill date, total amount, paid amount and remaining amount calculated automatically, status automatically Unpaid / Partially Paid / Paid, due date OPTIONAL with a red Overdue mark only when a due date is given, payment history (every payment date + amount) with Add Payment, all departments bills in one place with a department filter, view/download/share/print of the bill, Pending TOTAL for all departments and separately for the selected department, and old pending records keep working (amountPaisa stays the remaining amount; new fields department/billDate/totalAmountPaisa/paidAmountPaisa/payments/billId are backward-compatible and preserved through merge if an old app strips them; Firebase sync unchanged). English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.1 (Pie Chart + Histogram + Vertical Columns): Charts graph toggle is now Line Chart (default) / Columns / Pie Chart / Histogram, and every graph includes all selected departments for comparison (All Departments by default, department chips unchanged). Pie Chart is a professional donut with one slice per department and separate Department Income Share / Department Expense Share views (slice percent, full amount, legend and centre total). Columns are clear vertical bars for every department (Income in the department colour, Expense gold, Net Balance and Profit Margin labels). Histogram shows daily Income or Expense amount ranges with one column per department in each range counting the days in that range (Rs 0 no-income/no-expense range included). Share Graph, Print / Save as PDF, Download PNG Image and Download SVG Image work on every view with exact amounts. Hand-built SVG, no CDN or chart library, English UI only, noindex and no analytics unchanged. Previous CarePlus Web v6.0 (Line Chart Plus): Charts graph adds (1) trend arrows with percent vs the previous period on the Income/Expense/Net totals cards, (2) Best Day and Worst Day markers on the graph, (3) dashed Daily Average lines with exact amounts, (4) Profit Margin percent for every department (margin chips, values table column and Net card), (5) red warning markers on days where Expense is more than Income, (6) Share Graph + Print / Save as PDF + Download PNG Image + Download SVG Image buttons on every graph view (Columns, Line Chart, Previous Month and Previous Year comparison) with exact amounts in the shared/printed/downloaded graph, and (7) Compare with Previous Month / Previous Year line comparison (current period solid lines, previous period dashed lines in the same colours, clear legend). Columns / Line Chart toggle kept with Line Chart default, smooth curved gradient glow design kept, English UI only, noindex and no analytics unchanged. Previous v5.9 (Line Chart): Charts graph now has a Columns / Line Chart toggle (Line Chart is the default): hand-built smooth curved SVG lines (Catmull-Rom to Bezier, no CDN or chart library), light gradient area fill, glow points with halo, dashed grid, full-amount axis labels, hover/tap tooltip with exact date + Income + Expense + Net Balance, selected point grows, draw animation with reduced-motion support; one department shows Income (navy-blue) + Expense (gold) + Net Balance (green) lines date-wise, multiple/all departments show one Income line per department in its own colour with a dashed Expense line in the same colour and a colour-dot legend; totals cards, values table, English UI only, noindex and no analytics unchanged. Previous v5.8 (Charts Graph System): Charts tab graph with department chips multi-select + All Departments, period This Month / Select Month or Dates (choose a month, or Start-End dates); one department shows an Income vs Expense time-series graph (daily columns up to 62 days, monthly columns for longer ranges) with a Net Balance line, multiple or all departments show grouped Income vs Expense bars per department with Net; totals cards, legend, full value labels (never abbreviated), hover/tap/focus details and a full values table; hand-built SVG, no external chart library or CDN, English UI only, noindex and no analytics unchanged; old month-wise/category-wise/all-departments chart views kept below. Previous v5.7 (Other Bills + Print): Bills portion me do sub-portions — "Income & Expense Bills" (linked system, v5.6 jaisa) aur "Other Bills" (irrelevant bills ka sirf record: type:"other", linkedEntryId hamesha "", daily income/expense entry se KOI link nahi, entry kabhi nahi banti, amount likha ho tab bhi kisi total me count nahi hota, department + date-wise add, record sirf Other Bills sub-section me dikhta hai — main Bills list/search/totals me kabhi nahi). Har bill (income/expense/other) par Print button (card + View dialog): print-ready page, picture bari, PDF embed, file details ke sath. Previous v5.6 (linked Bills): ONE system both sides — a bill picture/file added on a Daily Income/Expense entry appears in the Bills portion as the same record, and a bill added in the Bills portion with an amount creates the linked Daily entry (amount counted once, in the entry; amount left empty = bill record only, no entry). Link fields: expenseBills.linkedEntryId (entry uid, "" = new standalone record, absent = old standalone bill whose totals never change unless the user ticks create-entry in Edit) and entry.linkedBillId; both preserved through merge even if an old app strips them. Edit/delete on either side syncs to the other (delete always confirms; deleting a linked bill also deletes its entry and vice versa, entry restore revives its bill). Duplicate bill/entry warning before save. Previous v5.5/v5.4 (file upload): one Bills portion for Income Bills and Expense Bills together (add bill in the same portion: big clear required Bill Type Income/Expense selector + big clear required Department selector with Select Department placeholder, camera/gallery picture OR any bill file (PDF, Word, Excel or any other file, up to 100 MB: gzip-compressed when that helps and uploaded in 600 KB chunks to users/{uid}/expenseBills/{billId}/chunks/{n}, never rejected for size under that limit), date, optional amount/title/note; every bill card has a clear View Bill button (picture opens large, PDF opens in the browser viewer, Word/Excel/other files open/download/share from the view dialog); list filter All/Income/Expense + department chips + search, big picture view, download, share, delete with confirm, income bills total and expense bills total shown separately in the header). Bills sync through their own Firestore collection users/{uid}/expenseBills/{billId} {id, type:"income"|"expense", department, date, dateEpochDay, amountPaisa, title, note, imageBase64, fileName, mimeType, fileSize, chunkCount, fileEncoding ("" or "gzip"), fileBase64 (small inline file written by mobile, "" on web), createdAt, updatedAt, deleted} (collection name unchanged so Android sync does not break; old bills without type are treated as expense and old picture bills keep working through imageBase64; file bills have imageBase64:"" and their bytes in the chunks subcollection {index, data:base64, updatedAt}); delete is deleted:true + newer updatedAt, merge by id + newest updatedAt, so mobile and PC show the same bills. Balance Sheet builder untouched; old standalone bills never create entries or change totals by themselves. Previous: v5.3: Dept Summary and Daily Report duplicate tabs removed (Departments cards kept; Daily Report inside Reports), dashboard duplicate Highest/Total Balance cards removed, WhatsApp+Share merged into one Share Report (WhatsApp summary inside the share picker), About & Privacy one link, one Search (Entries). Added Cash Check, Pending Payments, Month Close, sync pending count and bill-photo-missing list in the Cash & Pending tab, stored as backward-compatible state fields cashChecks / pendingPayments / closedMonths (same Firebase payload, old data untouched). Previous: v5.1 (Departments tab update): every department as a card in the Departments tab (Net/Income/Expense/+Income/+Expense/Income View/Expense View/View Report/Share Report) with a Period select (This Month / Select Month or Dates) two-way connected to the Dashboard period, so Dashboard and Departments totals always reconcile. Plus v5.1: save errors shown inside the entry dialog + saved tick + double-tap guard, live date/time clock, This Month default with automatic month rollover, Select Month or Dates period select (choose a month, or Start-End dates; Start = End shows one day) with labels on totals/cards/reports, month comparison vs previous month, daily average and best/worst day. Plus v5.0 Share Report + Calculator tab, v4.9 custom categories, Save & Add Next, Balance/Income/Expense/Summary sheets, department Income/Expense View, Charts. English UI only. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +19,9 @@
 <meta name="twitter:title" content="CarePlus — Hospital Accounts">
 <meta name="twitter:description" content="Private hospital accounts app for authorised users. Sign in to view and manage your hospital income, expenses and reports.">
 <meta name="twitter:image" content="https://monitizationus-coder.github.io/Careplus-web/icon-cp.svg">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="preconnect" href="https://securetoken.googleapis.com">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d47a1">
 <link rel="apple-touch-icon" href="icon-cp.svg">
@@ -230,6 +233,45 @@ button.viewExpBtn{background:#fde8e7;color:var(--red);border:1.5px solid var(--r
 :focus-visible{outline:3px solid #0b2a5b;outline-offset:2px}
 img{max-width:100%}
 button,input,select,textarea{overflow-wrap:break-word}
+/* v7.0 words-complete rule (dost): koi lafz kabhi cut/overlap na ho.
+   Flex/grid items apne text se chhote ho kar lafz kaat dete thay
+   (Monthly Report/Share, Select Month or Dates, All Departments);
+   ab har item wrap hota hai ya agli line par chala jata hai. */
+*{min-width:0}
+button{white-space:normal;max-width:100%;line-height:1.35}
+select,input,textarea{max-width:100%}
+h1,h2,h3,h4,label,p,span,div{overflow-wrap:break-word}
+.row>div{min-width:min(190px,100%)}
+.row .narrow{flex:0 1 auto;max-width:100%}
+.row>button{flex:1 1 auto}
+.periodBtns{max-width:100%}
+.periodBtns button{flex:1 1 auto}
+.heroControls>*{flex:1 1 200px;min-width:min(200px,100%)}
+.heroControls button{flex:1 1 140px}
+.heroControls input,.heroControls select{min-width:0;width:100%}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.heroGrid{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.dashDeptGrid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.expBillGrid{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.pendAmounts{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
+.chartMarginChip{min-width:min(210px,100%)}
+.dashDeptCard h3,.deptCard h3{overflow-wrap:break-word}
+.dashDeptBtns{flex-wrap:wrap}
+.dashDeptBtns button{flex:1 1 120px}
+.tabs button{flex:1 1 auto}
+header .row{flex-wrap:wrap;flex:1 1 300px;justify-content:flex-end}
+#syncState{flex:1 1 160px;text-align:right;overflow-wrap:normal}
+header .row button{flex:0 1 auto}
+dialog{max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto}
+.tblWrap{max-width:100%}
+@media(max-width:640px){
+  .dashDeptGrid{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}
+  main{padding:10px}
+  .card{padding:12px}
+  .heroCard{padding:16px}
+  .heroCard h2{font-size:25px}
+  button{padding:9px 12px}
+}
 .expBillGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .expBillCard{margin-bottom:0}
 .expBillThumb{width:100%;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer;display:block;background:#e8eef6}
@@ -1087,7 +1129,7 @@ let hasSyncedThisSession=false;
 let syncing=false,syncQueued=false,syncShowMsg=false,localDirty=false,syncTimer=null;
 let pendingSyncChanges=0; /* unsynced local changes count (v5.3) */
 let dailyFilter=null;          /* null = sab din grouped; warna "yyyy-mm-dd" */
-let dailyLimit=60;
+let dailyLimit=14;
 let deptPeriod="month";        /* today | month | year | all | range */
 let deptMonthSel=null;          /* YYYY-MM monthly report month */
 let deptYearSel=null;           /* yearly report year */
@@ -1098,6 +1140,8 @@ let dailyView="detail";        /* detail = tafseeli daily report, summary = comp
 let daySummaryMonth="";        /* "" = sab mahine, warna "yyyy-mm" */
 let selectedSummaryDay=null;   /* din summary me khula hua din (epochDay) */
 let daySummaryLimit=60;
+let activeTab="dashboard"; /* v7.0: sirf khula tab render hota hai */
+let entriesShowLimit=300;
 let deptTypeView=null;          /* {dept,type,source,search,limit} khula hua Income/Expense View */
 
 function emptyState(){return{version:1,hospitalName:"CarePlus Medical Center",departments:[],incomeCategories:[],expenseCategories:[],paymentCategories:[],income:[],expenses:[],tombstones:[],cashChecks:[],pendingPayments:[],closedMonths:[],updatedAt:0}}
@@ -1656,40 +1700,54 @@ async function sync(showMsg,opts={}){
   try{
     do{
       syncQueued=false;
-      /* Compare-and-swap: write only if the cloud document is still
-         exactly the version we merged. On a precondition failure
-         another device wrote first — re-read, merge its changes in
-         and retry, so nothing from either device is lost. */
+      /* v7.0 fast sync: state + deleted archive ek sath (parallel)
+         parhe aur likhe jate hain. Compare-and-swap waisa hi hai:
+         write sirf tab jab cloud doc wahi version ho jo merge hua;
+         precondition fail = dusri device pehle likh gayi, dobara
+         parh kar merge karke retry — kisi ka data nahi khota.
+         Agar merge se local data bilkul na badla ho to render/cache
+         dobara nahi banta (auto-sync har minute screen nahi hilata). */
       for(let attempt=1;;attempt++){
-        const remoteDoc=await fetchPayloadDoc(stateDocUrl());
+        const [remoteDoc,archiveDoc]=await Promise.all([
+          fetchPayloadDoc(stateDocUrl()),fetchDeletedArchiveDoc()]);
         if(!session||!stateOwner)return; /* logout ho gaya darmiyan me */
+        const localBefore=canonical(state);
+        const archiveBefore=canonical(deletedArchive);
         const remote=remoteDoc.payload;
         state=mergeStates(state,remote||emptyState());
-        saveCache();renderSafe();
-        if(remote&&canonical(state)===canonical(remote))break;
-        try{
-          await pushPayloadDoc(stateDocUrl(),state,remoteDoc);
-          break;
-        }catch(e){
-          if(!isPreconditionError(e)||attempt>=5)throw e;
+        if(!archiveSyncError)
+          deletedArchive=mergeArchive(deletedArchive,archiveDoc.payload);
+        const mergedCanon=canonical(state);
+        const archiveCanon=canonical(deletedArchive);
+        if(mergedCanon!==localBefore||archiveCanon!==archiveBefore){
+          saveCache();renderSafe();
         }
+        const needStatePush=localDirty||
+          !(remote&&mergedCanon===canonical(remote));
+        const needArchivePush=!archiveSyncError&&
+          !(archiveDoc.payload&&archiveCanon===canonical(archiveDoc.payload));
+        const jobs=[];
+        if(needStatePush)jobs.push({kind:"state",
+          run:pushPayloadDoc(stateDocUrl(),state,remoteDoc)});
+        if(needArchivePush)jobs.push({kind:"archive",
+          run:pushPayloadDoc(deletedDocUrl(),deletedArchive,archiveDoc)});
+        const results=await Promise.allSettled(jobs.map(j=>j.run));
+        let retry=false;
+        for(let i=0;i<jobs.length;i++){
+          const r=results[i];
+          if(r.status!=="rejected")continue;
+          if(jobs[i].kind==="state"){
+            if(isPreconditionError(r.reason)&&attempt<5){retry=true;continue}
+            throw r.reason;
+          }
+          if(isPreconditionError(r.reason)&&attempt<5){retry=true;continue}
+          archiveSyncError=r.reason.message;
+        }
+        if(!retry)break;
       }
       if(!session||!stateOwner)return;
-      for(let attempt=1;;attempt++){
-        const archiveDoc=await fetchDeletedArchiveDoc();
-        if(archiveSyncError)break;
-        const remoteArchive=archiveDoc.payload;
-        deletedArchive=mergeArchive(deletedArchive,remoteArchive);
-        if(remoteArchive&&canonical(deletedArchive)===canonical(remoteArchive))break;
-        try{
-          await pushPayloadDoc(deletedDocUrl(),deletedArchive,archiveDoc);
-          break;
-        }catch(e){
-          if(isPreconditionError(e)&&attempt<5)continue;
-          archiveSyncError=e.message;break;
-        }
-      }
-      localDirty=false;pendingSyncChanges=0;hasSyncedThisSession=true;lastSyncAt=Date.now();saveCache();
+      localDirty=false;pendingSyncChanges=0;hasSyncedThisSession=true;lastSyncAt=Date.now();
+      try{localStorage.setItem(LS.lastSync(stateOwner),String(lastSyncAt))}catch(e){}
     }while(syncQueued);
     setSyncStatus("ok");
     if(showMsg||syncShowMsg)msg("Data synced successfully.","ok");
@@ -1888,6 +1946,12 @@ const EXP_BILL_FIELDS=["id","type","department","date","dateEpochDay","amountPai
   "title","note","imageBase64","fileName","mimeType","fileSize","chunkCount",
   "fileEncoding","fileBase64","linkedEntryId","pendingPaymentId",
   "createdAt","updatedAt","deleted"];
+/* v7.0: bills list sirf metadata (picture/file base64 NAHI) — pehle har
+   login par tamam bills ki pictures (har ek ~900KB tak) download hoti
+   theen, yehi sync/open susti ki sab se bari wajah thi. Picture/file
+   sirf tab aata hai jab bill khola/download/print/share/edit ho. */
+const EXP_BILL_META_FIELDS=EXP_BILL_FIELDS.filter(
+  f=>f!=="imageBase64"&&f!=="fileBase64");
 function expenseBillType(raw){
   const t=String(raw??"").trim().toLowerCase();
   return t==="income"?"income":t==="other"?"other":"expense";
@@ -2011,8 +2075,14 @@ function mergeExpenseBills(a,b){
         item.pendingPaymentId=old.pendingPaymentId;
         item.type="other";item.linkedEntryId="";
       }
+      if(!item.imageBase64&&old&&old.imageBase64)item.imageBase64=old.imageBase64;
+      if(!item.fileBase64&&old&&old.fileBase64)item.fileBase64=old.fileBase64;
       m.set(item.id,item);
     }else{
+      /* Full bill (picture ke sath) metadata wale purane copy ko
+         picture de de — warna lazy-load ki picture merge me kho jati. */
+      if(old&&!old.imageBase64&&item.imageBase64)old.imageBase64=item.imageBase64;
+      if(old&&!old.fileBase64&&item.fileBase64)old.fileBase64=item.fileBase64;
       if(old&&old.linkedEntryId===null&&item.linkedEntryId)
         old.linkedEntryId=item.linkedEntryId;
       if(old&&!old.pendingPaymentId&&item.pendingPaymentId){
@@ -2081,15 +2151,22 @@ function duplicateBillConfirmText(cand){
    apni list me rehte hain, dono par Duplicate? badge + wajah wali
    warning, Edit/Delete dono par. Kuch auto-delete/hide nahi hota,
    totals/entries kabhi nahi badalte. */
+const billPictureKeyCache=new Map();
 function billPictureKey(bill){
   const data=String((bill&&(bill.imageBase64||bill.fileBase64))||"");
   if(data.length<32)return "";
+  const cacheKey=(bill.id||"")+":"+(bill.updatedAt||0)+":"+data.length;
+  const cached=billPictureKeyCache.get(cacheKey);
+  if(cached)return cached;
   let h1=5381,h2=52711;
   for(let i=0;i<data.length;i++){
     const c=data.charCodeAt(i);
     h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0;
   }
-  return data.length+":"+h1.toString(36)+":"+h2.toString(36);
+  const key=data.length+":"+h1.toString(36)+":"+h2.toString(36);
+  if(billPictureKeyCache.size>500)billPictureKeyCache.clear();
+  billPictureKeyCache.set(cacheKey,key);
+  return key;
 }
 function billDuplicateItem(bill){
   return{key:"bill:"+bill.id,kind:"bill",id:bill.id,
@@ -2538,6 +2615,19 @@ function parseExpenseBillDoc(doc){
   return normalizeExpenseBill(raw,docId);
 }
 async function writeExpenseBill(bill){
+  /* Metadata-only bill likhne se pehle asal picture/file cloud se
+     mehfooz rakho — warna edit/sync picture mita sakta tha. */
+  if(session&&!bill.imageBase64&&!bill.fileBase64&&!(bill.chunkCount>0)){
+    try{
+      const cur=parseExpenseBillDoc(await fbGetDoc(expenseBillDocUrl(bill.id)));
+      if(cur&&(cur.imageBase64||cur.fileBase64))
+        bill={...bill,imageBase64:cur.imageBase64||"",
+          fileBase64:cur.fileBase64||"",
+          fileName:bill.fileName||cur.fileName||"",
+          mimeType:bill.mimeType||cur.mimeType||"image/jpeg",
+          fileSize:bill.fileSize||cur.fileSize||0};
+    }catch(e){/* naya bill: cloud me abhi nahi hai */}
+  }
   const mask=EXP_BILL_FIELDS.map(f=>"updateMask.fieldPaths="+f).join("&");
   await fbWrite(expenseBillDocUrl(bill.id)+"?"+mask,
     {method:"PATCH",body:JSON.stringify({fields:expenseBillFirestoreFields(bill)})});
@@ -2669,17 +2759,65 @@ async function fetchExpenseBillFileBlob(bill){
   expBillFileCache.set(bill.id,blob);
   return blob;
 }
+async function ensureExpenseBillData(bill){
+  if(!bill||!session)return bill;
+  const needPicture=!isExpenseBillFile(bill)&&!bill.imageBase64;
+  const needFile=isExpenseBillFile(bill)&&!(bill.chunkCount>0)&&!bill.fileBase64;
+  if(!needPicture&&!needFile)return bill;
+  const full=parseExpenseBillDoc(await fbGetDoc(expenseBillDocUrl(bill.id)));
+  if(!full)throw new Error("This bill could not be loaded from the cloud. Tap Refresh bills and try again.");
+  expenseBills=mergeExpenseBills(expenseBills,[full]);
+  return findExpenseBill(bill.id)||full;
+}
 async function expenseBillBlob(bill){
+  bill=await ensureExpenseBillData(bill);
   if(isExpenseBillFile(bill))return fetchExpenseBillFileBlob(bill);
   return base64ToBlob(bill.imageBase64,"image/jpeg");
 }
+/* Bill cards ki pictures sirf jab Bills/Cash screen khuli ho, batches
+   me aati hain — login/open par nahi. */
+let billThumbLoading=false,billThumbQueued=false;
+async function lazyLoadBillThumbs(){
+  if(billThumbLoading){billThumbQueued=true;return}
+  if(!session)return;
+  if(activeTab!=="bills"&&activeTab!=="cash")return;
+  const holders=[...document.querySelectorAll("[data-bill-thumb]")];
+  if(!holders.length)return;
+  billThumbLoading=true;
+  try{
+    let i=0;
+    const worker=async()=>{
+      while(i<holders.length){
+        const el=holders[i++];
+        const bill=findExpenseBill(el.dataset.billThumb);
+        if(!bill||bill.imageBase64&&el.tagName==="IMG")continue;
+        try{
+          const full=await ensureExpenseBillData(bill);
+          if(full&&full.imageBase64&&el.isConnected){
+            const img=document.createElement("img");
+            img.className="expBillThumb";img.src=expenseBillDataUrl(full);
+            img.alt=expenseBillTypeLabel(full)+" picture — "+full.department;
+            img.dataset.action="expBillView";img.dataset.id=full.id;
+            el.replaceWith(img);
+          }
+        }catch(e){/* View Bill par dobara try hoga */}
+      }
+    };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+  }finally{
+    billThumbLoading=false;
+    if(billThumbQueued){billThumbQueued=false;lazyLoadBillThumbs()}
+  }
+}
 async function loadExpenseBills(){
   if(!session||expenseBillsLoading)return;
-  expenseBillsLoading=true;expenseBillsError=null;renderExpenseBills();
+  expenseBillsLoading=true;expenseBillsError=null;
+  if(activeTab==="bills")renderExpenseBills();
   try{
     const remote=[];let pageToken=null,pages=0;
     do{
-      let url=expenseBillsUrl()+"?pageSize=50";
+      let url=expenseBillsUrl()+"?pageSize=300&"+
+        EXP_BILL_META_FIELDS.map(f=>"mask.fieldPaths="+f).join("&");
       if(pageToken)url+="&pageToken="+encodeURIComponent(pageToken);
       const data=await fbGetDoc(url);
       for(const doc of(data&&data.documents)||[]){
@@ -2694,8 +2832,9 @@ async function loadExpenseBills(){
   }catch(e){
     expenseBillsError=e.message;
   }finally{
-    expenseBillsLoading=false;renderExpenseBills();
-    renderCashPending(entries());
+    expenseBillsLoading=false;
+    if(activeTab==="bills")renderExpenseBills();
+    if(activeTab==="cash")renderCashPending(entries());
   }
 }
 function expenseBillDataUrl(bill){
@@ -2958,7 +3097,7 @@ function expenseBillMetaText(bill){
       ?" — "+expenseBillFileKind(bill)+" file: "+(bill.fileName||"")+
         (bill.fileSize?" ("+formatBillFileSize(bill.fileSize)+")":"")
       :" — picture size about "+
-        Math.round((bill.imageBase64||"").length*3/4/1024)+" KB")+
+        Math.round((bill.fileSize||(bill.imageBase64||"").length*3/4)/1024)+" KB")+
     (isPendingBill(bill)
       ?" — Pending payment bill: no daily entry, not counted in income or expense totals"
       :bill.type==="other"
@@ -2988,8 +3127,20 @@ async function openExpenseBill(id){
   if(dlg&&dlg.showModal&&!dlg.open)dlg.showModal();
   if(!isFile){
     img.classList.remove("hidden");
-    img.src=expenseBillDataUrl(bill);
     img.alt=expenseBillTypeLabel(bill)+" picture — "+bill.department;
+    if(bill.imageBase64){img.src=expenseBillDataUrl(bill);return}
+    img.removeAttribute("src");
+    $("expBillDlgMeta").textContent=expenseBillMetaText(bill)+" — Loading picture…";
+    try{
+      const full=await ensureExpenseBillData(bill);
+      if(currentExpBillId!==id)return;
+      img.src=expenseBillDataUrl(full);
+      $("expBillDlgMeta").textContent=expenseBillMetaText(full);
+    }catch(e){
+      if(currentExpBillId===id)
+        $("expBillDlgMeta").textContent=expenseBillMetaText(bill)+
+          " — Picture could not load: "+e.message;
+    }
     return;
   }
   img.classList.add("hidden");img.removeAttribute("src");
@@ -3194,9 +3345,13 @@ function billCardHtml(bill,dupMap){
       <div class="expBillFileName">${esc(bill.fileName||"Bill file")}</div>
       <div class="small">${esc(formatBillFileSize(bill.fileSize))}</div>
     </div>`
-    :`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
+    :bill.imageBase64?`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
       alt="${expenseBillTypeLabel(bill)} picture — ${esc(bill.department)}"
-      data-action="expBillView" data-id="${esc(bill.id)}">`;
+      data-action="expBillView" data-id="${esc(bill.id)}">`
+    :`<div class="expBillFileThumb" data-bill-thumb="${esc(bill.id)}" data-action="expBillView" data-id="${esc(bill.id)}" role="button" aria-label="View bill picture">
+      <div class="expBillFileExt">BILL</div>
+      <div class="small">Bill picture loading… tap View Bill</div>
+    </div>`;
   return `
   <div class="card expBillCard">
     ${thumb}
@@ -3354,6 +3509,7 @@ function renderOtherBills(){
     return;
   }
   listEl.innerHTML='<div class="expBillGrid">'+visible.map(b=>billCardHtml(b,dupMap)).join("")+"</div>";
+  lazyLoadBillThumbs();
 }
 
 /* ---------- Print har bill par (v5.7) ----------
@@ -3431,11 +3587,19 @@ ${media}
 </body></html>`;
 }
 async function printExpenseBill(id){
-  const bill=findExpenseBill(id);if(!bill)return;
+  let bill=findExpenseBill(id);if(!bill)return;
   /* Tab pehle (click ke sath) kholo taake popup blocker na roke;
      file blob baad me load hokar isi tab me likha jata hai. */
   const win=window.open("","_blank");
-  let mediaKind="picture",mediaSrc=expenseBillDataUrl(bill);
+  let mediaKind="picture",mediaSrc="";
+  if(!isExpenseBillFile(bill)){
+    try{bill=await ensureExpenseBillData(bill);mediaSrc=expenseBillDataUrl(bill)}
+    catch(e){
+      if(win)try{win.close()}catch(_){}
+      msg("Bill could not load for printing: "+e.message,"err");
+      return "error";
+    }
+  }
   if(isExpenseBillFile(bill)){
     try{
       const blob=await expenseBillBlob(bill);
@@ -3554,6 +3718,7 @@ function renderExpenseBills(){
     return;
   }
   listEl.innerHTML='<div class="expBillGrid">'+visible.map(b=>billCardHtml(b,dupMap)).join("")+"</div>";
+  lazyLoadBillThumbs();
 }
 
 /* ---------- Render helpers ---------- */
@@ -5870,6 +6035,7 @@ function renderCashPending(all){
       ?'<p class="small" style="font-weight:bold">'+missing.length+' expense(s) without a bill photo'+(missing.length>100?" (showing first 100)":"")+'</p>'+entriesTableHtml(missing.slice(0,100))
       :'<p class="muted">All expense entries have a bill photo ✓</p>';
   }
+  lazyLoadBillThumbs();
 }
 function saveCashCheck(){
   const ds=($("cashDate")&&$("cashDate").value)||todayStr();
@@ -5976,9 +6142,13 @@ function pendingCardHtml(p,dupMap){
       <div class="expBillFileName">${esc(bill.fileName||"Bill file")}</div>
       <div class="small">${esc(formatBillFileSize(bill.fileSize))}</div>
     </div>`
-    :`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
+    :bill.imageBase64?`<img class="expBillThumb" src="${expenseBillDataUrl(bill)}"
       alt="Pending payment bill picture — ${esc(v.department||"No Department")}"
-      data-action="pendBillView" data-id="${esc(p.id)}">`)
+      data-action="pendBillView" data-id="${esc(p.id)}">`
+    :`<div class="expBillFileThumb" data-bill-thumb="${esc(bill.id)}" data-action="pendBillView" data-id="${esc(p.id)}" role="button" aria-label="View pending bill picture">
+      <div class="expBillFileExt">BILL</div>
+      <div class="small">Bill picture loading… tap to view</div>
+    </div>`)
     :`<div class="pendNoBill"><div>No bill picture</div>
       <div class="small">${v.billId?"Bill picture is loading from the cloud. Tap Sync now if it does not appear.":"Tap Edit or Add Bill Picture to add the bill picture or file."}</div></div>`;
   const statusClass=v.status==="Paid"?"paid":v.status==="Partially Paid"?"partial":"unpaid";
@@ -6112,8 +6282,15 @@ function openPendingEdit(id){
   const bill=pendingBillFor(p);
   if(bill){
     if(!isExpenseBillFile(bill)&&$("pendBillPreview")){
-      $("pendBillPreview").src=expenseBillDataUrl(bill);
-      $("pendBillPreview").classList.remove("hidden");
+      if(bill.imageBase64){
+        $("pendBillPreview").src=expenseBillDataUrl(bill);
+        $("pendBillPreview").classList.remove("hidden");
+      }else ensureExpenseBillData(bill).then(full=>{
+        if(full&&full.imageBase64&&$("pendBillPreview")){
+          $("pendBillPreview").src=expenseBillDataUrl(full);
+          $("pendBillPreview").classList.remove("hidden");
+        }
+      }).catch(()=>{});
     }
     if($("pendBillPhotoStatus"))$("pendBillPhotoStatus").textContent=
       isExpenseBillFile(bill)
@@ -6395,12 +6572,13 @@ function render(){
     $("dashDept").value=(keepDashDept&&deptIsActive(keepDashDept))?keepDashDept:"";
   }
   const dashDeptSel=$("dashDept")?$("dashDept").value:"";
-  if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
-  if($("dashMonthWrap"))$("dashMonthWrap").classList.toggle("hidden",dashPeriod!=="custom");
   const dashRange=dashPeriodRange();
   syncMonthInputs(dashRange);
   const rangeStart=dashRange.from,rangeEnd=dashRange.to;
   const periodLabel=dashRange.periodLabel,rangeLabel=dashRange.rangeLabel;
+  if(activeTab==="dashboard"){
+  if($("dashCustomWrap"))$("dashCustomWrap").classList.toggle("hidden",dashPeriod!=="custom");
+  if($("dashMonthWrap"))$("dashMonthWrap").classList.toggle("hidden",dashPeriod!=="custom");
   const dashDeptName=dashDeptSel?canonicalDeptName(dashDeptSel):"All Departments";
   const dashList=all.filter(e=>e.dateEpochDay>=rangeStart&&e.dateEpochDay<=rangeEnd&&
     (!dashDeptSel||deptMergeKey(e.departmentName)===deptMergeKey(dashDeptSel)));
@@ -6458,7 +6636,8 @@ function render(){
   $("dashDayTotals").textContent=periodLabel+" ("+rangeLabel+") — "+dashDeptName+
     " — Income "+fmt(dInc)+" | Expense "+fmt(dExp)+" | Net "+fmt(dInc-dExp);
   $("dashDeptCards").innerHTML=deptCardsHtml(dashList,dashDeptSel||null,dashRange.label);
-
+  }
+  if(activeTab==="entries"){
   /* Entries + search/filters */
   renderCategories();
   const q=$("searchBox").value,tf=$("typeFilter").value,df=$("deptFilter").value,
@@ -6469,9 +6648,9 @@ function render(){
     (!pf||catKeyOf(e.paymentMethod)===catKeyOf(pf))&&
     (!mf||dayToDate(e.dateEpochDay).startsWith(mf))&&
     (!dtf||dayToDate(e.dateEpochDay)===dtf)&&entryMatches(e,q));
-  const CAP=1000;
+  const CAP=entriesShowLimit;
   $("entriesCount").textContent=filtered.length+" entries"+
-    (filtered.length>CAP?" (showing the first "+CAP+", use search to narrow down)":"");
+    (filtered.length>CAP?" (showing the first "+CAP+" — tap Show more entries below, or use search)":"");
   const fInc=sum(filtered.filter(e=>e.type==="income")),fExp=sum(filtered.filter(e=>e.type==="expense"));
   const monthLabel=mf?new Date(mf+"-02T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"}):"All time";
   $("entriesTotals").innerHTML="Total"+(q.trim()?' for &quot;'+esc(q.trim())+'&quot;':"")+" — "+monthLabel+
@@ -6489,8 +6668,11 @@ function render(){
       return label+" — Income "+fmt(r.inc)+" | Expense "+fmt(r.exp)+" | Net "+fmt(r.inc-r.exp);
     }).join("<br>")):"";
   }else{$("entriesMonthWise").innerHTML="";}
-  $("entriesTable").innerHTML=filtered.length?entriesTableHtml(filtered.slice(0,CAP))
+  $("entriesTable").innerHTML=filtered.length?entriesTableHtml(filtered.slice(0,CAP))+
+    (filtered.length>CAP?'<p style="margin-top:10px"><button type="button" class="secondary" data-action="entriesMore">Show more entries ('+(filtered.length-CAP)+' remaining)</button></p>':"")
     :'<p class="muted">No entries found.</p>';
+  }
+  if(activeTab==="reports"){
 
   /* Daily report: din-wise group, naya din pehle */
   const dailyStr=$("dailyDate").value||todayStr();
@@ -6530,7 +6712,9 @@ function render(){
     ?"Showing entries for "+prettyDate(epochDayStr(dailyFilter))+" only."
     :"Showing all days' entries grouped by day (newest day first).";
   renderDaySummary(all);
-
+  }
+  if(activeTab==="departments"){
+  renderCategories();
   /* Departments tab: sab departments ke cards, wahi period jo
      Dashboard par chuna hai (controls dono taraf synced), is liye
      cards ka kul Dashboard All Departments kul se exact milta hai.
@@ -6554,7 +6738,8 @@ function render(){
     <td>${d.isActive===false?"Inactive — deactivated":"Active"}</td>
     <td class="actions"><button class="secondary small" data-action="toggleDept" data-name="${esc(d.name)}">${d.isActive===false?"Activate":"Deactivate"}</button></td></tr>`).join("")+"</table></div>"
     :'<p class="muted">No departments yet. Add one above, or sync from the mobile app.</p>';
-
+  }
+  if(activeTab==="reports"){
   /* Reports: monthly / yearly / department */
   const rm=$("reportMonth").value||todayStr().slice(0,7);
   const ry=parseInt($("reportYear").value||new Date().getFullYear(),10);
@@ -6599,14 +6784,16 @@ function render(){
     `display:flex;justify-content:space-between;gap:16px;font-weight:bold">`+
     `<span>NET INCOME FOR THE MONTH</span><span>PKR ${fmtPlain(rInc-rExp)}</span></div>`;
   $("reportYearDeptTable").innerHTML=deptTable(yearList,false);
-
-  renderDeptSummary(all);
-  renderDeptTypeView();
-  renderCashPending(all);
-  renderExpenseBills();
-  renderCharts(all);
-  renderDeleted();
-  const keep=$("deptFilter").value;deptOptions($("deptFilter"),"All");$("deptFilter").value=keep;
+  }
+  if(activeTab==="departments")renderDeptSummary(all);
+  if(activeTab==="dashboard"||activeTab==="departments")renderDeptTypeView();
+  if(activeTab==="cash")renderCashPending(all);
+  if(activeTab==="bills")renderExpenseBills();
+  if(activeTab==="charts")renderCharts(all);
+  if(activeTab==="deleted")renderDeleted();
+  if(activeTab==="entries"){
+    const keep=$("deptFilter").value;deptOptions($("deptFilter"),"All");$("deptFilter").value=keep;
+  }
 }
 
 /* ---------- Charts: income vs expense (v4.9) ----------
@@ -6616,46 +6803,49 @@ function render(){
    reconcile exactly (integer paisa). Eye aliases are one department. */
 function chartData(all,deptName,monthStr,period){
   const year=parseInt((monthStr||todayStr().slice(0,7)).slice(0,4),10);
-  const inDept=e=>!deptName||deptMergeKey(e.departmentName)===deptMergeKey(deptName);
-  const inPeriod=e=>{
-    const d=dayToDate(e.dateEpochDay);
-    if(period==="month")return d.startsWith(monthStr);
-    if(period==="year")return d.startsWith(year+"-");
-    return true;
+  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const months=monthNames.map((name,m)=>({
+    key:year+"-"+String(m+1).padStart(2,"0"),label:name+" "+year,inc:0,exp:0}));
+  const deptKey=deptName?deptMergeKey(deptName):"";
+  const keyCache=new Map();
+  const keyOf=name=>{
+    if(!keyCache.has(name))keyCache.set(name,deptMergeKey(name));
+    return keyCache.get(name);
   };
-  const months=[];
-  for(let m=1;m<=12;m++){
-    const key=year+"-"+String(m).padStart(2,"0");
-    const list=all.filter(e=>inDept(e)&&dayToDate(e.dateEpochDay).startsWith(key));
-    months.push({key,label:["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]+" "+year,
-      inc:sum(list.filter(e=>e.type==="income")),
-      exp:sum(list.filter(e=>e.type==="expense"))});
-  }
-  const periodList=all.filter(e=>inDept(e)&&inPeriod(e));
-  const catBars=type=>{
-    const map=new Map();
-    for(const e of periodList)if(e.type===type){
-      const name=String(e.category||"").trim()||"Uncategorised";
-      const old=map.get(name)||{name,amount:0,count:0};
-      old.amount+=paisaOf(e);old.count++;map.set(name,old);
+  const monthRange=period==="month"&&validMonthStr(monthStr)?monthRangeOf(monthStr):null;
+  const yearFrom=epochDayStr(year+"-01-01"),yearTo=epochDayStr(year+"-12-31");
+  const incomeCats=new Map(),expenseCats=new Map(),deptMap=new Map();
+  let inc=0,exp=0,incCount=0,expCount=0;
+  for(const e of all||[]){
+    const day=e.dateEpochDay,amt=paisaOf(e),isInc=e.type==="income";
+    const inPeriod=period==="month"
+      ?(monthRange?day>=monthRange.from&&day<=monthRange.to:false)
+      :period==="year"?(day>=yearFrom&&day<=yearTo):true;
+    if(inPeriod){
+      const name=canonicalDeptName(e.departmentName)||"Other Department";
+      const row=deptMap.get(name)||{name,inc:0,exp:0};
+      if(isInc)row.inc+=amt;else row.exp+=amt;
+      deptMap.set(name,row);
     }
-    return[...map.values()].sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name));
-  };
-  const deptMap=new Map();
-  for(const e of all)if(inPeriod(e)){
-    const name=canonicalDeptName(e.departmentName)||"Other Department";
-    const old=deptMap.get(name)||{name,inc:0,exp:0};
-    if(e.type==="income")old.inc+=paisaOf(e);else old.exp+=paisaOf(e);
-    deptMap.set(name,old);
+    if(deptKey&&keyOf(e.departmentName)!==deptKey)continue;
+    if(day>=yearFrom&&day<=yearTo){
+      const m=new Date(day*86400000).getUTCMonth();
+      if(isInc)months[m].inc+=amt;else months[m].exp+=amt;
+    }
+    if(!inPeriod)continue;
+    if(isInc){inc+=amt;incCount++}else{exp+=amt;expCount++}
+    const catMap=isInc?incomeCats:expenseCats;
+    const catName=String(e.category||"").trim()||"Uncategorised";
+    const cat=catMap.get(catName)||{name:catName,amount:0,count:0};
+    cat.amount+=amt;cat.count++;catMap.set(catName,cat);
   }
+  const catRows=map=>[...map.values()]
+    .sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name));
   const deptRows=[...deptMap.values()]
     .sort((a,b)=>b.inc-a.inc||b.exp-a.exp||a.name.localeCompare(b.name));
-  const inc=sum(periodList.filter(e=>e.type==="income"));
-  const exp=sum(periodList.filter(e=>e.type==="expense"));
-  return{year,months,incomeCats:catBars("income"),expenseCats:catBars("expense"),
-    deptRows,totals:{inc,exp,net:inc-exp,
-      incCount:periodList.filter(e=>e.type==="income").length,
-      expCount:periodList.filter(e=>e.type==="expense").length}};
+  return{year,months,incomeCats:catRows(incomeCats),
+    expenseCats:catRows(expenseCats),deptRows,
+    totals:{inc,exp,net:inc-exp,incCount,expCount}};
 }
 function chartBarHtml(label,amount,max,kind){
   const pct=amount>0&&max>0?Math.max(2,Math.round(amount*10000/max)/100):0;
@@ -7457,11 +7647,13 @@ function chartLineAreaDef(id,color,topOpacity){
     '<stop offset="1" stop-color="'+color+'" stop-opacity="0.03"/>'+
     "</linearGradient>";
 }
-function chartLinePoints(buckets,lay,valueOf,color,detailKeyOf,titleOf,radius,shape){
+function chartLinePoints(buckets,lay,valueOf,color,detailKeyOf,titleOf,radius,shape,step){
   /* Sample 3 marker shapes: Income circle, Expense square,
      Net Balance diamond, each with a white ring. */
   let out="";
+  const stride=Math.max(1,step||1);
   buckets.forEach((b,i)=>{
+    if(stride>1&&i%stride!==0&&i!==buckets.length-1)return;
     const cx=lay.x(i),cy=lay.y(valueOf(b,i)),key=detailKeyOf(i);
     const title="<title>"+esc(titleOf(b,i))+"</title>";
     const common='class="cgBar cgPoint" data-chart-detail="'+esc(key)+
@@ -7732,6 +7924,8 @@ function chartLineCompareSvg(d){
     if(chartGraphSeriesKind==="expense")
       out+=chartTrendArrowHead(expPts,color,16);
   });
+  const pointStep=Math.max(1,Math.ceil(
+    rows.length*3*Math.max(1,buckets.length)/450));
   rows.forEach((r,i)=>{
     const color=colorOf(i),cum=rowCum[i];
     const title=(b,j)=>r.name+" — "+b.fullLabel+" — Income "+fmt(b.inc)+
@@ -7740,13 +7934,13 @@ function chartLineCompareSvg(d){
       " (Cumulative "+fmt(cum[j].net)+")";
     if(chartGraphSeriesKind!=="income")
       out+=chartLinePoints(r.buckets,lay,(b,j)=>cum[j].exp,color,
-        j=>"deptbucket:"+r.name+":"+j,title,3.5);
+        j=>"deptbucket:"+r.name+":"+j,title,3.5,undefined,pointStep);
     if(chartGraphSeriesKind==="comparison")
       out+=chartLinePoints(r.buckets,lay,(b,j)=>cum[j].net,color,
-        j=>"deptbucket:"+r.name+":"+j,title,4);
+        j=>"deptbucket:"+r.name+":"+j,title,4,undefined,pointStep);
     if(chartGraphSeriesKind!=="expense")
       out+=chartLinePoints(r.buckets,lay,(b,j)=>cum[j].inc,color,
-        j=>"deptbucket:"+r.name+":"+j,title,4.5);
+        j=>"deptbucket:"+r.name+":"+j,title,4.5,undefined,pointStep);
   });
   out+=chartLineLegendSvg(rows.map((r,i)=>({label:r.name,
     color:colorOf(i),width:4})),lay);
@@ -9589,7 +9783,8 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest?ev.target.closest("[data-action]"):null;
   if(!b)return;
   const a=b.dataset.action;
-  if(a==="edit")openEntry(b.dataset.type,findEntry(b.dataset.type,b.dataset.uid));
+  if(a==="entriesMore"){entriesShowLimit+=300;render()}
+  else if(a==="edit")openEntry(b.dataset.type,findEntry(b.dataset.type,b.dataset.uid));
   else if(a==="delete")deleteEntry(b.dataset.type,b.dataset.uid);
   else if(a==="restore")restoreEntry(b.dataset.uid);
   else if(a==="bill"){
@@ -9664,7 +9859,7 @@ document.addEventListener("click",ev=>{
   else if(a==="daySummaryMore"){daySummaryLimit+=60;render()}
   else if(a==="dayOpenDaily"){
     const ds=dayToDate(Number(b.dataset.day));
-    dailyView="detail";$("dailyDate").value=ds;dailyFilter=ds;dailyLimit=60;render();
+    dailyView="detail";$("dailyDate").value=ds;dailyFilter=ds;dailyLimit=14;render();
     window.scrollTo({top:0,behavior:"smooth"});
   }
   else if(a==="catAdd")openAddCategory(b.dataset.kind,null);
@@ -10343,6 +10538,7 @@ $("syncBtn").onclick=()=>{sync(true,{refreshBills:true});loadExpenseBills()};
 
 /* ---------- Tabs / filters / daily controls ---------- */
 function switchTab(name){
+  activeTab=name;
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
   ["dashboard","entries","departments","reports","charts","calculator","cash","bills","deleted"]
     .forEach(t=>{const el=$("tab-"+t);if(el)el.classList.toggle("hidden",t!==name)});
@@ -10350,8 +10546,17 @@ function switchTab(name){
   render();
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["searchBox","typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod","chartGraphPeriod","chartGraphMonth","chartGraphFrom","chartGraphTo"]
+["typeFilter","deptFilter","catFilter","payFilter","monthFilter","dateFilter","dashPeriod","dashFrom","dashTo","dashDept","reportMonth","reportYear","reportDept","chartDept","chartMonth","chartPeriod","chartGraphPeriod","chartGraphMonth","chartGraphFrom","chartGraphTo"]
   .forEach(id=>$(id).addEventListener("input",render));
+/* Search typing: 120ms ruk kar render, taake har harf par table na bane.
+   Filter badalte hi entries ki limit wapas pehli screen par. */
+let searchRenderTimer=null;
+function scheduleSearchRender(){
+  entriesShowLimit=300;
+  clearTimeout(searchRenderTimer);
+  searchRenderTimer=setTimeout(render,120);
+}
+if($("searchBox"))$("searchBox").addEventListener("input",scheduleSearchRender);
 if($("chartGraphMonth"))$("chartGraphMonth").addEventListener("input",()=>{
   const ym=validMonthStr($("chartGraphMonth").value);
   if(ym&&$("chartGraphFrom")&&$("chartGraphTo")){
@@ -10459,9 +10664,9 @@ $("exportMonthBtn").onclick=()=>{
     "careplus-"+rm+".csv");
 };
 $("dailyDate").addEventListener("change",()=>{
-  dailyFilter=$("dailyDate").value||null;dailyLimit=60;render();
+  dailyFilter=$("dailyDate").value||null;dailyLimit=14;render();
 });
-$("dailyAllBtn").onclick=()=>{dailyFilter=null;dailyLimit=60;render()};
+$("dailyAllBtn").onclick=()=>{dailyFilter=null;dailyLimit=14;render()};
 $("dailyPrevBtn").onclick=()=>{
   $("dailyDate").value=addDaysStr($("dailyDate").value||todayStr(),-1);
   dailyFilter=$("dailyDate").value;render();
@@ -10471,7 +10676,7 @@ $("dailyNextBtn").onclick=()=>{
   if(next>todayStr()){msg("There is no date after today.","info");return}
   $("dailyDate").value=next;dailyFilter=next;render();
 };
-$("dailyMoreBtn").onclick=()=>{dailyLimit+=60;render()};
+$("dailyMoreBtn").onclick=()=>{dailyLimit+=14;render()};
 document.querySelectorAll("[data-daily-view]").forEach(b=>b.onclick=()=>{
   dailyView=b.dataset.dailyView;render();
 });
@@ -10489,7 +10694,8 @@ setInterval(()=>{
   if(session&&stateOwner&&!document.hidden&&navigator.onLine!==false)sync(false);
 },60000);
 document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&session&&stateOwner)sync(false);
+  if(!document.hidden&&session&&stateOwner&&
+     (localDirty||Date.now()-lastSyncAt>20000))sync(false);
 });
 window.addEventListener("online",()=>{
   if(session&&stateOwner){msg("Internet is back, syncing now.","ok");sync(false)}
